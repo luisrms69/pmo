@@ -156,18 +156,17 @@ class TestOrientationComposer(unittest.TestCase):
 		b = next(r for r in res["recommendations"] if r["family"] == "baseline")
 		self.assertFalse(b["can_act"])
 
-	# --- Exención: operativas sobreviven ---
-	def test_exempt_keeps_operational_families(self):
+	# --- Exención (seguimiento básico): NINGÚN aviso automático, ni operativo ni de gobernanza ---
+	def test_exempt_suppresses_all_recommendations(self):
+		# Aunque haya condiciones operativas (PM sin asignar, tareas sin responsable, planeación
+		# incompleta) Y de gobernanza (acta pendiente), un proyecto EXENTO no muestra avisos en el form.
 		controls = [_control("acta", "pendiente", action_owner="PM", can_create=True)]
 		res, _ = _run(
 			_pgs(project_manager="", exempt=True, controls=controls),
 			_plan(total=3, schedule_incomplete=1, unassigned=2),
 		)
-		fams = self._families(res)
-		self.assertIn("pm_unassigned", fams)
-		self.assertIn("unassigned_tasks", fams)
-		self.assertIn("planning_incomplete", fams)
-		self.assertNotIn("handoff", fams)
+		self.assertFalse(res["has_recommendations"])
+		self.assertEqual(res["recommendations"], [])
 
 	# --- Familia 6: selección por etapa, una sola fila ---
 	def test_governance_single_row(self):

@@ -16,12 +16,13 @@ Reutiliza:
 Distinción deliberada frente a las otras superficies:
   - Orientación PMO → "¿qué atiendo ahora?" (este módulo);
   - Project Control → "¿cómo está?"; Governance → "¿qué controles cumplo?".
-No duplica reglas de Governance/Planning: solo decide qué familias son OPERATIVAS (independientes de la
-exención) vs. de GOBERNANZA (respetan `pmo_governance_exempt`) y las ordena de forma determinista.
+No duplica reglas de Governance/Planning: ordena las familias aplicables de forma determinista.
 
-Exención (decisión de diseño): familias 2/5/6 (gobernanza) se omiten si el proyecto está exento; 1/3/4
-(operativas) siguen disponibles — un proyecto exento igual puede tener tareas sin responsable o sin
-programación completa.
+Exención (decisión funcional — "seguimiento básico", ADR-0014 D14): si el proyecto está
+EXENTO (`pmo_governance_exempt=1`) la Orientación PMO NO muestra ningún aviso automático en el form
+(ni de gobernanza ni operativo). La información se sigue calculando y es consultable en sus pantallas;
+aquí solo se suprime la PRESENTACIÓN como pendientes. `_build_candidates` conserva la distinción
+operativo/gobernanza para el caso NO exento; el corte por exención se aplica antes, en `get_orientation`.
 """
 
 import frappe
@@ -55,6 +56,11 @@ def get_orientation(project: str) -> dict:
 	`project_governance_state` (throw si no hay READ). Devuelve `has_recommendations=False` si no hay nada."""
 	# P4 + contrato de gobernanza (PM, status, started, exempt, controls, baseline). Una sola llamada.
 	pgs = project_governance_state(project)
+	# Seguimiento básico (decisión funcional): un proyecto EXENTO no muestra avisos automáticos PMO en el
+	# form. Corto-circuito de PRESENTACIÓN: no se suprime ningún cálculo (project_governance_state ya se
+	# ejecutó e impone P4; _planning_section sigue disponible para Project Control).
+	if pgs.get("exempt"):
+		return {"project": project, "has_recommendations": False, "recommendations": []}
 	# Orientación operativa al corte de HOY (no pmo_status_date). Stub sin baseline (no se usa aquí).
 	plan = _planning_section(project, {"status_date": today(), "baseline": None})
 

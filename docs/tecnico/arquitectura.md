@@ -659,6 +659,17 @@ gate real de permiso). La exclusión de gobernanza (`pmo/governance_project.py`,
 `guard_governance_exemption`) es autoridad **PMO Manager/System Manager** server-side; `governance_board` filtra
 excluidos, `_evaluate` no.
 
+**Seguimiento básico (decisión funcional, ADR-0014 D14):** cuando `pmo_governance_exempt=1` el proyecto opera
+en modo "seguimiento básico" — gestión operativa y financiera **sin avisos automáticos** propios del seguimiento
+formal. El corte es de **PRESENTACIÓN**, no de cálculo: se suprimen en el **form nativo de Project** el
+encabezado "Pendientes del proyecto" (`get_orientation` → vacío), los indicadores automáticos de riesgo
+(`get_risk_signals` → `{exempt:True}`; el cliente no los pinta) y la advertencia de fin comprometido
+(`validate_project_committed_end`). **NO** se tocan los servicios de cálculo reutilizados por otras superficies:
+`compute_risk_signals`, `_planning_section`, `build_status_report`, Financial Health y PHI (ADR-0013/0013b) siguen
+disponibles y consultables; capacidad, costos/ingresos/rentabilidad, historial, líneas base/compromisos y la
+identificación del proyecto como excluido (Portfolio/Governance Inbox) se conservan. La **edición gobernada** del
+fin comprometido (`change_committed_end_date`) permanece.
+
 ### PMO Project Handoff = Acta de Inicio / Charter (ADR-0014 D3, enmienda Charter + Autorización)
 DocType submittable con snapshot canónico + hash (schema **v2**). Captura en el Acta (validado server-side en
 `before_submit`): `handoff_date`, `handoff_summary`, `project_objective`, `scope_high_level` (alto nivel, no

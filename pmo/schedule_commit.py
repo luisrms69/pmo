@@ -46,6 +46,10 @@ def validate_task_deadline(doc, method=None):
 
 def validate_project_committed_end(doc, method=None):
 	"""ADR-0007 D4: avisa (no bloquea) si el fin calculado del Project excede su fecha comprometida."""
+	# Seguimiento básico (proyecto excluido): no emitir advertencias automáticas de desviación PMO. La
+	# EDICIÓN gobernada del fin comprometido (change_committed_end_date) sigue disponible.
+	if doc.get("pmo_governance_exempt"):
+		return
 	committed = doc.get("pmo_committed_end_date")
 	planned_end = doc.get("expected_end_date")
 	if not committed or not planned_end:

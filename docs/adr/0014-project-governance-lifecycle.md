@@ -220,6 +220,29 @@ El modelo debe **permitir** después (% con Handoff, sin baseline, Completed sin
 Review, categorías de lessons, causas recurrentes) **sin implementar** esos KPIs en esta capacidad; solo no
 impedirlos.
 
+### D14 — Exclusión de gobernanza = "seguimiento básico" (enmienda 2026-11-28)
+
+Un Project con `pmo_governance_exempt=1` opera en **seguimiento básico**: gestión **operativa y financiera**
+del proyecto **sin ningún aviso automático propio del seguimiento formal PMO**. Esto **modifica deliberadamente**
+el alcance original (donde la orientación operativa —PM/tareas/planeación— sobrevivía a la exclusión): el usuario
+que excluye un proyecto espera que PMO **deje de molestar** con pendientes e indicadores automáticos.
+
+- **Se suprime (solo PRESENTACIÓN, en el form nativo de Project):** encabezado "Pendientes del proyecto"
+  (`orientation.get_orientation` → vacío), indicadores automáticos de riesgo (`risk_signals.get_risk_signals`
+  → `{exempt:True}`; el cliente no los pinta) y la advertencia de desviación de fin comprometido
+  (`schedule_commit.validate_project_committed_end`). Los controles/pendientes de gobernanza ya se suprimían.
+- **Se conserva (la EXCLUSIÓN no apaga cálculo ni datos):** gestión/asignación de tareas; Planificación de
+  Capacidad (incluidas las horas de proyectos excluidos); costos/ingresos/facturación/rentabilidad; Financial
+  Health (ADR-0013b D8, independiente de gobernanza) y PHI "Basic tracking" (ADR-0013); **consulta voluntaria**
+  de ejecución y riesgos existentes (`compute_risk_signals`, `build_status_report`, listas); historial,
+  líneas base y compromisos previos; **edición gobernada** del fin comprometido (`change_committed_end_date`);
+  identificación como excluido en Portfolio y Governance Inbox; y la autoridad/justificación/auditoría del
+  mecanismo.
+- **Principio:** distinguir **generación de información** (se conserva; reutilizada por otras superficies) de su
+  **presentación como advertencia automática** (se suprime). El corte se aplica en los endpoints del form y en el
+  cliente, nunca en los servicios de cálculo compartidos. Al desactivar la exclusión, los avisos y controles se
+  restablecen sin indicadores obsoletos (los endpoints se re-consultan en cada refresh del form).
+
 ## Fuera de alcance
 **Risk Analysis (toda la capa: `PMO Project Risk`, riesgos iniciales del Handoff, señales de riesgo en
 Closure/Review/Dashboard/Project Control) — diferido a una iniciativa posterior (D6).** `PMO Project`; segundo

@@ -54,10 +54,19 @@ def compute_risk_signals(project: str) -> dict:
 
 @frappe.whitelist()
 def get_risk_signals(project: str) -> dict:
-	"""Endpoint P4-safe para el form de Project. Verifica visibilidad del Project y devuelve las señales."""
+	"""Endpoint P4-safe para el form de Project. Verifica visibilidad del Project y devuelve las señales.
+
+	Seguimiento básico (decisión funcional): un proyecto EXENTO no muestra indicadores automáticos de
+	riesgo en el form → devuelve `{exempt: True}`. Es un corte de PRESENTACIÓN del endpoint del form; el
+	CÁLCULO (`compute_risk_signals`) permanece disponible para Project Control, PHI y Governance Inbox, y
+	el usuario puede consultar los riesgos existentes por sus pantallas/listas."""
 	if not project:
 		return {}
 	user = frappe.session.user
 	if user != "Administrator" and not is_project_visible(project, user):
 		frappe.throw(frappe._("Not permitted to read this project."), frappe.PermissionError)
+	from pmo.governance_project import is_governance_exempt
+
+	if is_governance_exempt(project):
+		return {"exempt": True}
 	return compute_risk_signals(project)

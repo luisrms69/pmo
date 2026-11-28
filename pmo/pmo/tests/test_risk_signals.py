@@ -144,3 +144,13 @@ class TestRiskSignals(IntegrationTestCase):
 		ctx = build_project_control(p, sections=[SECTION_RISK])
 		self.assertIn(SECTION_RISK, ctx)
 		self.assertEqual(dict(ctx[SECTION_RISK]), compute_risk_signals(p))
+
+	def test_exempt_project_suppresses_form_signals_but_keeps_calc(self):
+		# Seguimiento básico: el endpoint del form devuelve {exempt:True} (sin indicadores automáticos),
+		# pero el CÁLCULO reutilizado por Project Control/PHI/Inbox permanece intacto.
+		p = _project("RS Exempt")
+		_assessment(p)
+		_risk(p, status="Open", high=True)
+		frappe.db.set_value("Project", p, "pmo_governance_exempt", 1)
+		self.assertEqual(get_risk_signals(p), {"exempt": True})
+		self.assertEqual(compute_risk_signals(p)["open"], 1)
