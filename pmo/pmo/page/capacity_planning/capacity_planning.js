@@ -246,6 +246,11 @@ class CapacityPlanning {
 		return frappe
 			.call("frappe.desk.query_report.run", {
 				report_name: REPORT,
+				// Ejecución SÍNCRONA: la Page renderiza inline y no implementa el flujo async de
+				// Prepared Report. Sin esto, si Frappe auto-activa `prepared_report` (watcher de 15s en
+				// reportes lentos; ver report.py), query_report.run devuelve result=[] y la pantalla
+				// queda vacía aunque execute() tenga datos.
+				ignore_prepared_report: 1,
 				filters: {
 					from_date: f.from_date,
 					to_date: f.to_date,
@@ -732,6 +737,7 @@ class CapacityPlanning {
 		frappe
 			.call("frappe.desk.query_report.run", {
 				report_name: REPORT_BY_PROJECT,
+				ignore_prepared_report: 1, // síncrono (ver _load_rows)
 				filters: {
 					from_date: f.from_date,
 					to_date: f.to_date,
@@ -1028,6 +1034,7 @@ class CapacityPlanning {
 		frappe
 			.call("frappe.desk.query_report.run", {
 				report_name: REPORT_WORK,
+				ignore_prepared_report: 1, // síncrono (ver _load_rows)
 				filters: { from_date: f.from_date, to_date: f.to_date, employee: emp.employee },
 			})
 			.then((r) => {
