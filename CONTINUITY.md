@@ -1,86 +1,69 @@
 # CONTINUITY.md — pmo
 
-**Fecha:** 2026-11-27
-**Rama activa:** `feat/capacity-ui-semantics` (base `version-16` @ v0.23.2 → objetivo PR **v0.23.3**, PATCH)
-**Tarea actual:** `/ship pr` → merge → release v0.23.3 de la mejora de **semántica y presentación** de
-planificación de capacidad (sin cambios en el motor).
+**Fecha:** 2026-11-28
+**Rama activa:** `fix/capacity-prepared-report` (base `version-16` @ v0.23.3 → objetivo PR **v0.24.0**, MINOR)
+**Tarea actual:** `/ship pr` → merge → release **v0.24.0** de un lote de 4 cambios de Planificación de
+Capacidad + gobernanza (seguimiento básico), con equivalencia exacta del motor.
 
 ---
 
 ## Recuperación rápida
 
 Estoy trabajando en:
-El **cierre `/ship`** de la rama `feat/capacity-ui-semantics` hacia `version-16` (objetivo v0.23.3,
-PATCH). El cambio hace visible el trabajo asignado **sin fechas** ("Sin programar") y unifica la
-terminología de capacidad de cara al usuario. **El motor de cálculo NO se tocó.**
+El **cierre `/ship`** de la rama `fix/capacity-prepared-report` hacia `version-16` (objetivo v0.24.0,
+MINOR). La rama agrupa 4 cambios ya aprobados funcionalmente por el usuario.
 
 Plan que estoy siguiendo:
-`/ship pr` (commit 10d2f97 ya hecho) → gate pr-ready → push + PR hacia `version-16` → CI verde →
-`/ship comentario-pr` → `/ship merge` (merge manual del usuario en GitHub) → `/sync-check` →
-`/ship release` v0.23.3 → limpieza de rama.
+`/ship pr` (bump 0.23.3→0.24.0 + CHANGELOG + CONTINUITY ya commiteados) → gate pr-ready → push + PR hacia
+`version-16` → CI verde → `/ship comentario-pr` → `/ship merge` (merge manual del usuario en GitHub) →
+`/sync-check` → `/ship release` v0.24.0 → limpieza de la rama.
 
 Objetivo inmediato:
-PR OPEN contra `version-16` con la mejora, listo para revisión y CI.
+PR OPEN único contra `version-16` con los 4 cambios + release prep, listo para revisión y CI.
 
 Criterio de avance:
-PR creado y CI verde; tras merge, las 4 fuentes de verdad alineadas (versión 0.23.3 · mergeCommit ·
-tag v0.23.3 · GitHub Release v0.23.3).
+PR creado y CI verde; tras merge, las 4 fuentes de verdad alineadas (versión 0.24.0 · mergeCommit · tag
+v0.24.0 · GitHub Release v0.24.0).
 
 ---
 
 ## Estado actual
 
-### Ya cerrado
-- Diagnóstico Tony/PROJ-0080 (comportamiento correcto; 12h sin programar no consumen capacidad libre).
-- Implementación local aprobada por el usuario; QA visual OK; 144/144 tests + suite completa en verde.
-- Commit `10d2f97` creado (9 archivos: reportes, page JS, tests, es.po, docs, bump 0.23.3).
-
-### En progreso
-- `/ship pr`: CONTINUITY (este archivo) → gate pr-ready → push + PR.
+### Ya cerrado (commits de la rama, aprobados)
+- `b61c3dd` fix(capacity): Prepared Reports modo síncrono (recupera la pantalla).
+- `95336c8` feat(governance): seguimiento básico para proyectos excluidos (ADR-0014 D14).
+- `2209ed4` perf(capacity): opt-A (reutilizar capacidad).
+- `c5bfa1e` perf(capacity): opt-C (ausencias por rango).
+- `42e6c74` chore(release): bump 0.24.0 + CHANGELOG.
 
 ### Pendiente inmediato
-1. Gate pr-ready (push + creación del PR hacia `version-16`).
+1. Gate pr-ready → push + creación del PR hacia `version-16`.
 2. CI verde del PR.
-3. `/ship comentario-pr` → `/ship merge` (merge manual) → `/sync-check` → `/ship release` v0.23.3.
+3. `/ship comentario-pr` → `/ship merge` (merge manual) → `/sync-check` → `/ship release` v0.24.0 → limpieza.
 
 ### No repetir / no ampliar
-- **No** tocar el motor de capacidad (`capacity.py`, `availability.py`, `planned_load.py`): matemática intacta.
-- **No** incorporar `unscheduled_hours` a `planned_total`/`free` ni a las series temporales.
-- **No** modificar `erpnext_proposals` ni los datos de PROJ-0080 (pruebas aprobadas).
-- **No** nombrar el festivo en el tooltip de disponibilidad (limitación aceptada; sería ampliar alcance).
-- **No** introducir CHANGELOG nuevo fuera de `docs/CHANGELOG.md` (ya actualizado).
+- **No** implementar B/D/E/F ni otras optimizaciones.
+- **No** tocar la matemática del motor ni contratos públicos (`get_availability`, `get_availability_range`).
+- **No** modificar otras apps ni Proposals; **no** desplegar en producción.
 
 ---
 
 ## Decisiones vigentes
-- `unscheduled_hours` se expone **una sola vez por empleado** (1ª fila del reporte) → sumar la columna no
-  duplica al cambiar granularidad/agregar/exportar.
-- La separación programado/sin-programar se resuelve **en servidor** (flag `scheduled` + split del bucket
-  confidencial), porque el cliente no puede distinguir una tarea sin fechas de la fila confidencial. P4 intacto.
-- Gráfica: 3 series (Disponibilidad, Programado, Capacidad libre punteada); se retira capacidad teórica.
-- SemVer **PATCH** (0.23.2 → 0.23.3): semántica/presentación, sin motor ni API nueva.
+- Equivalencia exacta exigida y demostrada (golden byte a byte) en los 4 cambios; 782 tests OK.
+- SemVer MINOR (0.23.3 → 0.24.0) por el `feat` de seguimiento básico.
+- Merge = acción **manual** del usuario en GitHub (Squash & Merge); Claude prepara y se detiene.
 
 ---
 
 ## Archivos relevantes ahora
-
-### Leer primero
-- `docs/usuario/capacity-planning.md` (terminología/vistas actualizadas) · `docs/CHANGELOG.md` (0.23.3).
-
-### Del PR (ya commiteados en 10d2f97)
-- `pmo/pmo/report/pmo_capacity_planning/pmo_capacity_planning.py` · `pmo/pmo/report/pmo_work_by_resource/pmo_work_by_resource.py`
-- `pmo/pmo/page/capacity_planning/capacity_planning.js` · `pmo/locale/es.po` · tests · `pmo/__init__.py`.
-
-### No tocar
-- Motor: `pmo/capacity.py`, `pmo/availability.py`, `pmo/planned_load.py`.
-
----
+- Reporte/motor: `pmo/pmo/report/pmo_capacity_planning/pmo_capacity_planning.py` · `pmo/availability.py`.
+- Página: `pmo/pmo/page/capacity_planning/capacity_planning.js` · `pmo/public/js/project_pmo.js`.
+- Gobernanza: `pmo/orientation.py` · `pmo/risk_signals.py` · `pmo/schedule_commit.py`.
+- Docs: `docs/adr/0014-project-governance-lifecycle.md` (D14) · `docs/tecnico/arquitectura.md` · `docs/CHANGELOG.md`.
 
 ## Riesgos / cuidados
-- `es.po` requiere `bench compile-po-to-mo` para surtir efecto (ya compilado local; CI recompila).
-- Línea punteada depende de la clase interna `line-graph-path` de frappe-charts (confirmada esta versión;
-  si cambia, degrada sin romper).
-- `pyproject.toml` deriva versión vía flit; tocar solo `pmo/__init__.py::__version__`.
+- `es.po`/i18n no cambió en este lote; sin `compile-po-to-mo` requerido.
+- La línea punteada de la gráfica depende de `line-graph-path` (frappe-charts) — ya vigente desde v0.23.3.
 
 ## Información faltante
 - Ninguna para continuar; tras el PR, el merge es manual del usuario en GitHub.

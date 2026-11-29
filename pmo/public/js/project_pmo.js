@@ -650,6 +650,9 @@ function pmo_risk_indicators(frm) {
 		.xcall("pmo.risk_signals.get_risk_signals", { project: frm.doc.name })
 		.then((s) => {
 			if (!s) return;
+			// Seguimiento básico: proyecto excluido → sin indicadores automáticos de riesgo en el form
+			// (el endpoint devuelve {exempt:true}). Los riesgos existentes siguen consultables por lista.
+			if (s.exempt) return;
 			if (s.assessment_state === "none") {
 				frm.dashboard.add_indicator(__("Risk: not assessed"), "orange");
 				return;

@@ -28,11 +28,21 @@ from frappe.utils import flt, getdate
 from pmo.capacity import get_capacity
 
 
-def get_availability(employee: str, date=None) -> float | None:
-	"""Horas disponibles del `employee` en `date`; None si no hay capacidad configurada."""
-	on_date = getdate(date)
+def _availability_from_capacity(
+	employee: str, on_date, base: float | None, preloaded_leaves: list[dict] | None = None
+) -> float | None:
+	"""Disponibilidad a partir de una capacidad `base` YA resuelta (no re-consulta `get_capacity`).
 
-	base = get_capacity(employee, on_date)
+	Contiene EXACTAMENTE las reglas de `get_availability` (festivo/ausencia); es la FUENTE ÚNICA de esa
+	lógica. Permite a consumidores que ya resolvieron la capacidad del día (p. ej. el reporte Capacity
+	Planning) evitar una segunda resolución idéntica, sin caché ni estado: solo paso de parámetro. `on_date`
+	debe venir ya normalizado (`getdate`).
+
+	Opt-C: `preloaded_leaves` opcional — lista de ausencias aprobadas del empleado precargadas por rango
+	(`_approved_leaves_range`). Si se pasa, se filtra en memoria por el día (mismo predicado de fecha que la
+	consulta diaria) en vez de re-consultar `_approved_leaves(employee, on_date)` por día. Si es `None`, cae
+	al camino diario (contrato intacto para los demás consumidores). No es caché: la lista vive solo en el
+	bucle del caller."""
 	if base is None:
 		return None  # sin capacidad → sin disponibilidad derivable (no 0)
 
@@ -40,12 +50,30 @@ def get_availability(employee: str, date=None) -> float | None:
 	if holiday_list and _is_holiday(holiday_list, on_date):
 		return 0.0
 
-	leave = _classify_leave(_approved_leaves(employee, on_date), on_date)
+	if preloaded_leaves is None:
+		leaves = _approved_leaves(employee, on_date)
+	else:
+		# Mismo predicado que la consulta diaria (`from_date <= día <= to_date`); mismos registros aprobados.
+		leaves = [
+			leave
+			for leave in preloaded_leaves
+			if getdate(leave["from_date"]) <= on_date <= getdate(leave["to_date"])
+		]
+	leave = _classify_leave(leaves, on_date)
 	if leave == "full":
 		return 0.0
 	if leave == "half":
 		return flt(base / 2, 2)
 	return flt(base, 2)
+
+
+def get_availability(employee: str, date=None) -> float | None:
+	"""Horas disponibles del `employee` en `date`; None si no hay capacidad configurada.
+
+	Contrato SIN cambios: resuelve la capacidad del día y aplica las reglas de festivo/ausencia (ahora en
+	`_availability_from_capacity`, fuente única)."""
+	on_date = getdate(date)
+	return _availability_from_capacity(employee, on_date, get_capacity(employee, on_date))
 
 
 def get_availability_range(employee: str, from_date, to_date) -> dict:
@@ -95,6 +123,27 @@ def _approved_leaves(employee: str, on_date) -> list[dict]:
 			"to_date": [">=", on_date],
 		},
 		fields=["half_day", "half_day_date"],
+	)
+
+
+def _approved_leaves_range(employee: str, from_date, to_date) -> list[dict]:
+	"""Opt-C: ausencias aprobadas del `employee` cuyo periodo INTERSECTA `[from_date, to_date]`, en UNA
+	consulta por empleado (en vez de una por día). Mismos filtros de aprobación que `_approved_leaves`
+	(`status="Approved"`, `docstatus=1`); añade `from_date`/`to_date` para redistribuir cada registro a sus
+	días en memoria (`_availability_from_capacity`). Mismo modelo de permisos (`get_all`, acotado por
+	`employee`)."""
+	if not frappe.db.exists("DocType", "Leave Application"):
+		return []
+	return frappe.get_all(
+		"Leave Application",
+		filters={
+			"employee": employee,
+			"status": "Approved",
+			"docstatus": 1,
+			"from_date": ["<=", getdate(to_date)],
+			"to_date": [">=", getdate(from_date)],
+		},
+		fields=["from_date", "to_date", "half_day", "half_day_date"],
 	)
 
 
