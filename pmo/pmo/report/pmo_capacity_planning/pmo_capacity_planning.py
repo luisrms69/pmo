@@ -19,7 +19,7 @@ import frappe
 from frappe.utils import add_days, flt, formatdate, get_first_day, getdate
 
 from pmo.actual import get_actual_by_project
-from pmo.availability import _availability_from_capacity
+from pmo.availability import _approved_leaves_range, _availability_from_capacity
 from pmo.capacity import get_capacity
 from pmo.permissions import _is_global_reader, is_project_visible
 from pmo.planned_load import get_planned_load_by_project
@@ -107,6 +107,9 @@ def _employee_rows(emp, observer, from_date, to_date, granularity):
 	planned = get_planned_load_by_project(emp, from_date, to_date)
 	actual = get_actual_by_project(emp, from_date, to_date)
 	planned_days = planned["days_by_project"]
+	# Opt-C: una sola consulta de ausencias por empleado para todo el rango; se filtra por día en memoria
+	# dentro de _availability_from_capacity (sin caché; la lista vive solo en esta llamada).
+	emp_leaves = _approved_leaves_range(emp, from_date, to_date)
 
 	buckets = {}
 	day = from_date
@@ -129,8 +132,9 @@ def _employee_rows(emp, observer, from_date, to_date, granularity):
 
 		cap = get_capacity(emp, day)
 		# Opt-A: reutiliza la capacidad ya resuelta (`day` ya es fecha) en vez de re-consultarla dentro de
-		# get_availability. Mismas reglas (fuente única `_availability_from_capacity`); sin caché ni estado.
-		avail = _availability_from_capacity(emp, day, cap)
+		# get_availability. Opt-C: pasa las ausencias precargadas del empleado (filtro por día en memoria).
+		# Mismas reglas (fuente única `_availability_from_capacity`); sin caché ni estado.
+		avail = _availability_from_capacity(emp, day, cap, preloaded_leaves=emp_leaves)
 		bucket = buckets.setdefault(
 			_bucket_key(day, granularity),
 			{"cap": 0.0, "avail": 0.0, "pv": 0.0, "pc": 0.0, "av": 0.0, "ac": 0.0, "has_cap": False},
