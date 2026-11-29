@@ -133,3 +133,66 @@ class TestAvailability(IntegrationTestCase):
 	def test_range_invalid_raises(self):
 		with self.assertRaises(frappe.ValidationError):
 			get_availability_range(self.emp, "2026-01-07", "2026-01-05")
+
+
+class TestAvailabilityOptAEquivalence(IntegrationTestCase):
+	"""Opt-A: reutilizar la capacidad ya resuelta debe dar EXACTAMENTE lo mismo que `get_availability`.
+
+	Invariante probada en todos los casos (día laborable, festivo, sin capacidad, ausencia completa/parcial,
+	capacidad variable tipo cambio de turno):
+	    `_availability_from_capacity(emp, getdate(d), get_capacity(emp, d)) == get_availability(emp, d)`
+	"""
+
+	def setUp(self):
+		frappe.db.delete("PMO Capacity")
+		frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", 0)
+		_holiday_list()
+		self.emp = _employee()
+
+	def _assert_equiv(self, d):
+		import pmo.availability as av
+
+		on = frappe.utils.getdate(d)
+		reused = av._availability_from_capacity(self.emp, on, av.get_capacity(self.emp, on))
+		self.assertEqual(reused, av.get_availability(self.emp, d), f"divergencia en {d}")
+
+	def test_equiv_working_day(self):
+		_global_capacity(8.0)
+		self._assert_equiv("2026-01-05")
+
+	def test_equiv_holiday(self):
+		_global_capacity(8.0)
+		self._assert_equiv("2026-01-06")  # festivo → 0.0 en ambos caminos
+
+	def test_equiv_no_capacity_none(self):
+		# default 0 → capacidad None → disponibilidad None en ambos caminos (día laborable y festivo)
+		self._assert_equiv("2026-01-05")
+		self._assert_equiv("2026-01-06")
+
+	def test_equiv_full_leave(self):
+		from unittest.mock import patch
+
+		_global_capacity(8.0)
+		with patch(
+			"pmo.availability._approved_leaves", return_value=[{"half_day": 0, "half_day_date": None}]
+		):
+			self._assert_equiv("2026-01-05")  # baja completa → 0.0
+
+	def test_equiv_half_leave(self):
+		from unittest.mock import patch
+
+		_global_capacity(8.0)
+		with patch(
+			"pmo.availability._approved_leaves",
+			return_value=[{"half_day": 1, "half_day_date": frappe.utils.getdate("2026-01-05")}],
+		):
+			self._assert_equiv("2026-01-05")  # medio día → 4.0
+
+	def test_equiv_varying_capacity_shift_change(self):
+		# Simula una capacidad distinta del default (como produciría un cambio de turno): ambos caminos usan
+		# el MISMO get_capacity, así que el valor reutilizado coincide sea cual sea la fuente de la jornada.
+		from unittest.mock import patch
+
+		for hours in (6.0, 7.5, 4.0):
+			with patch("pmo.availability.get_capacity", return_value=hours):
+				self._assert_equiv("2026-01-05")

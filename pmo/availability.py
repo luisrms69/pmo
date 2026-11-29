@@ -28,11 +28,13 @@ from frappe.utils import flt, getdate
 from pmo.capacity import get_capacity
 
 
-def get_availability(employee: str, date=None) -> float | None:
-	"""Horas disponibles del `employee` en `date`; None si no hay capacidad configurada."""
-	on_date = getdate(date)
+def _availability_from_capacity(employee: str, on_date, base: float | None) -> float | None:
+	"""Disponibilidad a partir de una capacidad `base` YA resuelta (no re-consulta `get_capacity`).
 
-	base = get_capacity(employee, on_date)
+	Contiene EXACTAMENTE las reglas de `get_availability` (festivo/ausencia); es la FUENTE ÚNICA de esa
+	lógica. Permite a consumidores que ya resolvieron la capacidad del día (p. ej. el reporte Capacity
+	Planning) evitar una segunda resolución idéntica, sin caché ni estado: solo paso de parámetro. `on_date`
+	debe venir ya normalizado (`getdate`)."""
 	if base is None:
 		return None  # sin capacidad → sin disponibilidad derivable (no 0)
 
@@ -46,6 +48,15 @@ def get_availability(employee: str, date=None) -> float | None:
 	if leave == "half":
 		return flt(base / 2, 2)
 	return flt(base, 2)
+
+
+def get_availability(employee: str, date=None) -> float | None:
+	"""Horas disponibles del `employee` en `date`; None si no hay capacidad configurada.
+
+	Contrato SIN cambios: resuelve la capacidad del día y aplica las reglas de festivo/ausencia (ahora en
+	`_availability_from_capacity`, fuente única)."""
+	on_date = getdate(date)
+	return _availability_from_capacity(employee, on_date, get_capacity(employee, on_date))
 
 
 def get_availability_range(employee: str, from_date, to_date) -> dict:

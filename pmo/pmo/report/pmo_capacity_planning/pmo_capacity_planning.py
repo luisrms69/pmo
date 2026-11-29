@@ -19,7 +19,7 @@ import frappe
 from frappe.utils import add_days, flt, formatdate, get_first_day, getdate
 
 from pmo.actual import get_actual_by_project
-from pmo.availability import get_availability
+from pmo.availability import _availability_from_capacity
 from pmo.capacity import get_capacity
 from pmo.permissions import _is_global_reader, is_project_visible
 from pmo.planned_load import get_planned_load_by_project
@@ -128,7 +128,9 @@ def _employee_rows(emp, observer, from_date, to_date, granularity):
 					ac += hours
 
 		cap = get_capacity(emp, day)
-		avail = get_availability(emp, day)
+		# Opt-A: reutiliza la capacidad ya resuelta (`day` ya es fecha) en vez de re-consultarla dentro de
+		# get_availability. Mismas reglas (fuente única `_availability_from_capacity`); sin caché ni estado.
+		avail = _availability_from_capacity(emp, day, cap)
 		bucket = buckets.setdefault(
 			_bucket_key(day, granularity),
 			{"cap": 0.0, "avail": 0.0, "pv": 0.0, "pc": 0.0, "av": 0.0, "ac": 0.0, "has_cap": False},
