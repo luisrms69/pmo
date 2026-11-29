@@ -1,5 +1,33 @@
 # Changelog — pmo
 
+## [0.24.0] — 2026-11-28
+
+Recuperación y endurecimiento de Planificación de Capacidad, nueva modalidad de **seguimiento básico**
+para proyectos excluidos de gobernanza, y optimizaciones de rendimiento del motor de capacidad — todo con
+**equivalencia exacta de resultados** (golden byte a byte) y **782 pruebas** en verde.
+
+### Fixed
+- **Planificación de Capacidad dejaba de mostrarse** cuando el Report `PMO Capacity Planning` quedaba con
+  `prepared_report=1` (auto-activado por HRMS/Frappe a los 15 s en reportes lentos): la Page recibía
+  `result=[]`. Las 3 llamadas `query_report.run` de la Page pasan a **ejecución síncrona**
+  (`ignore_prepared_report: 1`), inmunes al flag, sin tocar BD.
+
+### Added
+- **Seguimiento básico para proyectos excluidos** (`pmo_governance_exempt=1`, ADR-0014 **D14**): gestión
+  operativa y financiera **sin avisos automáticos PMO** en el form nativo de Project. Se suprime (solo
+  presentación) el encabezado "Pendientes del proyecto", los indicadores automáticos de riesgo y la
+  advertencia de desviación de fin comprometido. Se conserva el cálculo (Financial Health, PHI "Basic
+  tracking", capacidad, consulta voluntaria de ejecución/riesgos, historial/baselines/compromisos) y la
+  edición gobernada del fin comprometido.
+
+### Changed / Performance
+- **Opt-A — reutilizar la capacidad ya resuelta** en Availability (helper puro `_availability_from_capacity`;
+  `get_availability` delega, contrato intacto).
+- **Opt-C — ausencias por rango** (`_approved_leaves_range`, una consulta por empleado en vez de por día).
+- **Reducción comprobada de ~39.8 % de consultas SQL** (53 emp × Day × 1 mes: 16,454 → 9,910) y **mejora
+  acumulada estimada ~53 %** del tiempo de procesamiento. Sin caché ni SQL crudo; matemática del motor y
+  contratos públicos sin cambios (A/C medidas con equivalencia byte a byte).
+
 ## [0.23.3] — 2026-11-27
 
 Mejora de **semántica y presentación** de la planificación de capacidad (sin cambios en el motor de
