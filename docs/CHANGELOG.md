@@ -1,5 +1,16 @@
 # Changelog — pmo
 
+## [0.24.1] — 2026-11-29
+
+Regularización documental conforme al estándar del ecosistema. Sin cambios de código ni de comportamiento.
+
+### Changed
+- Estructura **MkDocs** con navegación completa e índices por sección (usuario / técnico / ADR).
+- **CHANGELOG** retro-poblado desde los GitHub Releases históricos.
+- **CLAUDE.md**: baseline real del app (versión, `required_apps`, apps del site de tests) y hostnames de
+  entorno genericados a placeholders para cumplir el guard de datos de cliente del repositorio público.
+- Material histórico (roadmap, inventario de rescate) movido a `working_docs/archive/`.
+
 ## [0.24.0] — 2026-11-28
 
 Recuperación y endurecimiento de Planificación de Capacidad, nueva modalidad de **seguimiento básico**
