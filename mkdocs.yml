@@ -1,0 +1,70 @@
+site_name: "PMO"
+site_description: "Project Management Office — gestión de proyectos sobre el Project nativo de ERPNext"
+site_author: "Consultoria en Negocios y Aplicaciones"
+docs_dir: docs
+
+nav:
+  - Inicio: index.md
+  - Manual de usuario:
+    - Índice: usuario/index.md
+    - Panel PMO: usuario/panel-pmo.md
+    - Portafolio: usuario/portafolio.md
+    - Project Control: usuario/project-control.md
+    - Planificación de capacidad: usuario/capacity-planning.md
+    - Acta de inicio (Handoff): usuario/acta-de-inicio.md
+    - Líneas base: usuario/baselines.md
+    - Control de cambios: usuario/change-control.md
+    - Fechas comprometidas: usuario/fechas-comprometidas.md
+    - Fecha de corte (Status Date): usuario/status-date.md
+    - Planificado vs Real: usuario/planificado-vs-real.md
+    - Cierre y revisión: usuario/cierre-y-revision.md
+    - Reporte de estado presentable: usuario/reporte-status-presentable.md
+    - Privacidad de proyectos y tareas: usuario/privacidad-proyectos.md
+    - Importar tags: usuario/importar-tags.md
+  - Documentación técnica:
+    - Índice: tecnico/index.md
+    - Arquitectura: tecnico/arquitectura.md
+    - UI native-first: tecnico/native-first-ui.md
+    - Internacionalización (i18n): tecnico/i18n.md
+  - Decisiones (ADR):
+    - Índice: adr/index.md
+    - ADR-0000 Estado inicial: adr/0000-estado-inicial-app.md
+    - ADR-0001 Gantt lft y tag import: adr/0001-gantt-lft-y-tag-import.md
+    - ADR-0002 Privacidad Project/Task: adr/0002-project-task-privacy.md
+    - ADR-0003 Capacidad de recursos: adr/0003-resource-capacity.md
+    - ADR-0004 Gobernanza de cronograma y líneas base: adr/0004-schedule-governance-and-baselines.md
+    - ADR-0005 Control de cambios integrado: adr/0005-integrated-change-control.md
+    - ADR-0006 Status Date: adr/0006-status-date.md
+    - ADR-0007 Fechas comprometidas de cronograma: adr/0007-schedule-committed-dates.md
+    - ADR-0008 Planificado vs Real: adr/0008-planned-vs-actual.md
+    - ADR-0009 Forecast y desviaciones: adr/0009-forecast-and-deviations.md
+    - ADR-0010 Confiabilidad de capacidad: adr/0010-capacity-reliability.md
+    - ADR-0011 Contexto canónico de Project Control: adr/0011-project-control-canonical-context.md
+    - ADR-0012 Integración de economía del proyecto: adr/0012-project-economics-integration.md
+    - ADR-0013 Project Health Index: adr/0013-project-health-index.md
+    - ADR-0013a Calibración del PHI: adr/0013a-project-health-index-calibration.md
+    - ADR-0013b Salud financiera: adr/0013b-financial-health.md
+    - ADR-0014 Ciclo de gobernanza del proyecto: adr/0014-project-governance-lifecycle.md
+    - ADR-0015 Control de cambios v2 (addenda-céntrico): adr/0015-change-control-v2-addenda-centrico.md
+    - ADR-0016 Análisis de riesgos: adr/0016-risk-analysis.md
+    - ADR-0017 Schedule Intelligence: adr/0017-schedule-intelligence.md
+    - ADR-0018 Schedule Constraints: adr/0018-schedule-constraints.md
+  - Releases:
+    - Changelog: CHANGELOG.md
+
+theme:
+  name: material
+  language: es
+  palette:
+    primary: indigo
+    accent: blue
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - toc.integrate
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+  - admonition

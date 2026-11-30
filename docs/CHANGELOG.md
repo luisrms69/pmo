@@ -1,5 +1,16 @@
 # Changelog — pmo
 
+## [0.24.1] — 2026-11-29
+
+Regularización documental conforme al estándar del ecosistema. Sin cambios de código ni de comportamiento.
+
+### Changed
+- Estructura **MkDocs** con navegación completa e índices por sección (usuario / técnico / ADR).
+- **CHANGELOG** retro-poblado desde los GitHub Releases históricos.
+- **CLAUDE.md**: baseline real del app (versión, `required_apps`, apps del site de tests) y hostnames de
+  entorno genericados a placeholders para cumplir el guard de datos de cliente del repositorio público.
+- Material histórico (roadmap, inventario de rescate) movido a `working_docs/archive/`.
+
 ## [0.24.0] — 2026-11-28
 
 Recuperación y endurecimiento de Planificación de Capacidad, nueva modalidad de **seguimiento básico**
@@ -50,6 +61,64 @@ usuario.
   (punteada para distinguirla cuando coincide con Disponibilidad); se retira la serie de capacidad teórica.
 - **Desglose de disponibilidad**: tooltip que explica la reducción por fines de semana, festivos y
   ausencias (capacidad teórica − no disponible = disponibilidad), reutilizando datos ya calculados.
+
+## [0.23.2] — 2026-10-26
+
+Fix de locale (PATCH). Corrige el offset de timezone inválido (`-0723` → `-0600`, America/Mexico_City) en
+las cabeceras RFC 822 de la plantilla `pmo/locale/main.pot` (`POT-Creation-Date`/`PO-Revision-Date`); no
+regenera mensajes ni toca `msgid`s. Follow-up de v0.23.1. (PR #30)
+
+## [0.23.1] — 2026-10-26
+
+Fix de locale (PATCH). Corrige los offsets de timezone inválidos en las cabeceras de `pmo/locale/es.po`;
+incluye reconversión del guard de drift por alineación con ERPNext upstream post-16.34.2
+(`validate_parent_project_dates`, campos `act_*`). (PR #29)
+
+## [0.23.0] — 2026-10-11
+
+**Pendientes del proyecto** (MINOR) — encabezado de excepciones accionables en el form de Project.
+
+### Added
+- Panel superior «Pendientes del proyecto»: hasta 3 excepciones accionables (PM/PMO · situación · acción),
+  compositor read-only `pmo.orientation.get_orientation` (P4), corte = `today()`. Exención = operativas
+  visibles, gobernanza suprimida.
+- `_planning_section`: claves aditivas `total` y `schedule_incomplete`.
+
+### Changed
+- Encabezado único vía `set_headline`; se retiran los `set_intro` de baseline. 18 tests nuevos. (PR #28)
+
+## [0.22.1] — 2026-10-10
+
+Corrección de portabilidad de fixtures (PATCH). Alinea el filtro `fixtures` de `hooks.py` con
+`fixtures/custom_field.json` (20 Custom Fields), retira dos residuos sin uso (`pmo_committed_html`,
+`pmo_sec_ctrl`) y agrega el guard de regresión `test_fixture_integrity.py`. Sin cambios funcionales. (PR #27)
+
+## [0.22.0] — 2026-10-09
+
+**Capacity — jornada neta desde HRMS Shift** (HRMS requerido). ADR-0003/0010.
+
+### Changed
+- Capacidad por Employee = jornada neta del Shift de HRMS (Shift Assignment → `Employee.default_shift`)
+  menos `Shift Type.pmo_unpaid_break_minutes`; fallback al default de PMO Settings; `None` si no hay nada.
+  No consulta `PMO Capacity` (deprecado).
+- **HRMS pasa a dependencia requerida** (`required_apps = ["erpnext","hrms"]`). Calendario por
+  `Holiday List Assignment`.
+
+### Added
+- Reporte `PMO Resource Capacity` (origen Turno/Predeterminado/Faltante). (PR #26)
+
+## [0.21.0] — 2026-10-07
+
+**Schedule Constraints — SNET + FNLT** (ADR-0018). ERPNext sigue siendo el único propagador FS.
+
+### Added
+- **SNET** (write-path acotado): normaliza solo la Task que se guarda (`before_validate`), nunca propaga.
+- **FNLT** (diagnóstico read-only): no mueve fechas ni bloquea; clasificador SSOT + endpoint + indicador en
+  Task y contadores en Project Control.
+
+### Changed
+- Adaptación de navegación a Workspaces de Frappe v16.5+; retiro de Workspaces legacy `PMO Capacity`/`PMO
+  Control`. (PR #25)
 
 ## [0.20.0] — 2026-10-05
 
@@ -213,6 +282,28 @@ económico** que consume el contrato de `erpnext_proposals` sin recalcular econo
   como fuente única de salud.
 - `impact_amount`/`impact_days` de `PMO Change Request`: descripción explícita de **estimación no
   vinculante** (la valuación autoritativa vive en la Quotation).
+
+## [0.15.0] — 2026-09-12
+
+**PMO product UI** — tablero operativo native-first en `/desk/pmo` (MINOR).
+
+### Added
+- Sidebar PMO de acceso único (PMO · Portfolio · Project Control · Capacity Planning).
+- Dashboard híbrido (7 secciones): Number Cards, donuts de salud/capacidad, top projects, "Requires
+  attention", portfolio por cliente, PMO Governance, Explore. Charts solo Report-type.
+- **Gantt estático imprimible** en el Print Format `PMO Project Status`; política técnica `native-first`
+  documentada. P4 preservado (sin `get_all` sobre datos P4, caché por usuario). (PR #19)
+
+## [0.14.0] — 2026-09-11
+
+**Navegación PMO** — Pages Portfolio & Project Control + agrupación de reportes (MINOR).
+
+### Added
+- Page `pmo_portfolio` (salud multi-proyecto) sobre el Script Report `PMO Portfolio`.
+- Page `pmo_project_control` (Status/Schedule · Planned vs Actual · Baseline Comparison · Change Control)
+  sobre los reportes existentes; P4 respetado.
+- Navegación Portfolio → Project Control → Project; Script Reports agrupados en la card **Reports**.
+  Sin cambios en motores ni Capacity Planning. (PR #18)
 
 ## [0.13.0] — 2026-09-10
 

@@ -158,7 +158,7 @@ Todos **Preservados**.
 `economics_block` (y `resource_kpi` amplía métrica `utilization`). No se tocó Portfolio, Project Control,
 Capacity, Governance, Risk ni los 13 reportes (solo consumo de lectura para la Home).
 
-**Validación (1ª pasada):** suite completa 521 tests OK; validación funcional en `pmo-v16.dev`.
+**Validación (1ª pasada):** suite completa 521 tests OK; validación funcional en `<site-dev>`.
 **1ª pasada RECHAZADA en QA visual** (HTML literal, inglés, sin jerarquía, lista de reportes/shortcuts en Home).
 
 ### BLOQUE 1 — 2ª pasada de presentación (aprobada; solo presentación, es-MX)
@@ -191,7 +191,7 @@ Bloque `PMO Economics` reemplazado por `PMO Situación Económica`. **Endpoints 
 **Sidebar (es-MX):** `PMO | Portafolio | Control de Proyecto | Planificación de capacidad`. Sin "Reportes"
 todavía (se define al final del replanteamiento). Reportes actuales preservados exactamente como están.
 
-**Validación (2ª pasada):** suite completa **519 tests OK**; funcional en `pmo-v16.dev` (18 activos ·
+**Validación (2ª pasada):** suite completa **519 tests OK**; funcional en `<site-dev>` (18 activos ·
 en riesgo/desviados 4 · vencidas 2 · utilización 0% · autorizado 12 700 USD, 8 sin propuesta excluidos ·
 gate económico OK · sidebar sin Gobernanza · Workspace Governance preservado).
 
