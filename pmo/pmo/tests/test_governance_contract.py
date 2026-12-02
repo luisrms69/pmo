@@ -303,7 +303,7 @@ class TestGovernanceContract(IntegrationTestCase):
 		devs = {r["control"]: r for r in compute_deviations(p)}
 		self.assertIn(CONTROL_RISK, devs)
 		self.assertEqual(devs[CONTROL_RISK]["action_owner"], "PM")
-		self.assertIn("sin evaluación de riesgos", devs[CONTROL_RISK]["situation"])
+		self.assertIn("no risk assessment", devs[CONTROL_RISK]["situation"])
 
 	def test_high_risk_well_managed_is_not_deviation(self):
 		p = _project("GC-RISK-OK")

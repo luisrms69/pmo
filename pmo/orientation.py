@@ -91,8 +91,8 @@ def _build_candidates(pgs: dict, plan: dict) -> dict:
 		out["pm_unassigned"] = {
 			"family": "pm_unassigned",
 			"owner": PMO,
-			"message": _("Project Manager sin asignar"),
-			"action": {"label": _("Asignar responsable"), "kind": "scroll_field"},
+			"message": _("Project Manager unassigned"),
+			"action": {"label": _("Assign owner"), "kind": "scroll_field"},
 			"can_act": True,
 		}
 
@@ -103,8 +103,8 @@ def _build_candidates(pgs: dict, plan: dict) -> dict:
 			"family": "unassigned_tasks",
 			"owner": PM,
 			# Mensaje NEUTRO: la lista muestra todas las tareas del proyecto, no solo las sin responsable.
-			"message": _("{0} actividad(es) sin responsable").format(ua),
-			"action": {"label": _("Ver actividades"), "kind": "task_list"},
+			"message": _("{0} activity(ies) without owner").format(ua),
+			"action": {"label": _("View activities"), "kind": "task_list"},
 			"can_act": True,
 		}
 
@@ -114,8 +114,8 @@ def _build_candidates(pgs: dict, plan: dict) -> dict:
 		out["planning_incomplete"] = {
 			"family": "planning_incomplete",
 			"owner": PM,
-			"message": _("{0} actividad(es) sin programación completa (fechas/estimación)").format(n),
-			"action": {"label": _("Revisar planeación"), "kind": "project_control_status"},
+			"message": _("{0} activity(ies) with incomplete scheduling (dates/estimate)").format(n),
+			"action": {"label": _("Review planning"), "kind": "project_control_status"},
 			"can_act": True,
 		}
 
@@ -126,8 +126,8 @@ def _build_candidates(pgs: dict, plan: dict) -> dict:
 			out["handoff"] = {
 				"family": "handoff",
 				"owner": acta.get("action_owner") or PM,
-				"message": acta.get("situation") or _("Acta de inicio pendiente"),
-				"action": {"label": _("Crear acta de inicio"), "kind": "create_handoff"},
+				"message": acta.get("situation") or _("Start record pending"),
+				"action": {"label": _("Create start record"), "kind": "create_handoff"},
 				"can_act": bool(acta.get("can_create")),
 			}
 
@@ -136,8 +136,8 @@ def _build_candidates(pgs: dict, plan: dict) -> dict:
 			out["baseline"] = {
 				"family": "baseline",
 				"owner": baseline.get("action_owner") or PM,
-				"message": baseline.get("situation") or _("Línea base pendiente"),
-				"action": {"label": _("Establecer línea base"), "kind": "establish_baseline"},
+				"message": baseline.get("situation") or _("Baseline pending"),
+				"action": {"label": _("Set baseline"), "kind": "establish_baseline"},
 				"can_act": bool(baseline.get("can_create")),
 			}
 
@@ -169,10 +169,10 @@ def _governance_candidate(controls: dict, status: str) -> dict | None:
 		"review": "create_review",
 	}
 	labels = {
-		"risk": _("Gestionar riesgos"),
-		"change": _("Ver cambios"),
-		"closure": _("Emitir cierre"),
-		"review": _("Realizar revisión posterior"),
+		"risk": _("Manage risks"),
+		"change": _("View changes"),
+		"closure": _("Issue closure"),
+		"review": _("Perform post-project review"),
 	}
 	for key in order:
 		c = controls.get(key) or {}
@@ -181,7 +181,7 @@ def _governance_candidate(controls: dict, status: str) -> dict | None:
 				"family": "governance",
 				"control": key,
 				"owner": c.get("action_owner") or PM,
-				"message": c.get("situation") or c.get("label") or _("Control de gobernanza pendiente"),
+				"message": c.get("situation") or c.get("label") or _("Governance control pending"),
 				"action": {"label": labels[key], "kind": nav[key], "existing": c.get("existing")},
 				"can_act": bool(c.get("can_create") or c.get("existing") or key in ("change", "risk")),
 			}

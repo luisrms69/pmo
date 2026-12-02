@@ -45,7 +45,7 @@ function pmo_hof_set_dynamic_link(frm) {
 function pmo_hof_customer_hint(frm) {
 	if (frm.doc.docstatus === 0 && frm.doc.project && !frm.doc.customer) {
 		frm.set_intro(
-			"Define el Cliente en el Proyecto para poder seleccionar el Contacto principal del cliente.",
+			__("Set the Customer on the Project to be able to select the client's main contact."),
 			"orange"
 		);
 	} else {

@@ -19,7 +19,7 @@ por rol). PMO = decisión de un cambio en revisión + revisión posterior; PM = 
 """
 
 import frappe
-from frappe import N_
+from frappe import N_, _
 from frappe.utils import cint, getdate, today
 
 # Cadenas visibles del Custom Block "PMO Governance" (JS en fixture → gettext no las extrae del JSON). Se
@@ -84,21 +84,21 @@ CONTROL_ORDER = (
 	CONTROL_REVIEW,
 )
 CONTROL_LABELS = {
-	CONTROL_ACTA: "Acta de inicio",
-	CONTROL_BASELINE: "Línea base",
-	CONTROL_RISK: "Riesgos",
-	CONTROL_CHANGE: "Cambios",
-	CONTROL_CLOSURE: "Cierre",
-	CONTROL_REVIEW: "Revisión posterior",
+	CONTROL_ACTA: N_("Start record"),
+	CONTROL_BASELINE: N_("Baseline"),
+	CONTROL_RISK: N_("Risks"),
+	CONTROL_CHANGE: N_("Changes"),
+	CONTROL_CLOSURE: N_("Closure"),
+	CONTROL_REVIEW: N_("Post-project review"),
 }
 # Descripción muy breve de cada etapa del ciclo (es-MX) para las tarjetas del dashboard. Solo presentación.
 CONTROL_DESCRIPTIONS = {
-	CONTROL_ACTA: "Formaliza la transferencia del proyecto a ejecución.",
-	CONTROL_BASELINE: "Congela el plan comprometido de referencia.",
-	CONTROL_RISK: "Evalúa y gestiona los riesgos del proyecto.",
-	CONTROL_CHANGE: "Controla formalmente los cambios de alcance/plan.",
-	CONTROL_CLOSURE: "Cierre formal del proyecto ya terminado.",
-	CONTROL_REVIEW: "Revisión posterior y lecciones aprendidas.",
+	CONTROL_ACTA: N_("Formalizes the project's transfer to execution."),
+	CONTROL_BASELINE: N_("Freezes the committed reference plan."),
+	CONTROL_RISK: N_("Assesses and manages the project's risks."),
+	CONTROL_CHANGE: N_("Formally controls scope/plan changes."),
+	CONTROL_CLOSURE: N_("Formal closure of the finished project."),
+	CONTROL_REVIEW: N_("Post-project review and lessons learned."),
 }
 # Ícono (sprite de Frappe) por etapa, para el encabezado de cada tarjeta. Solo presentación.
 CONTROL_ICONS = {
@@ -217,7 +217,7 @@ def _change_rows(f: dict) -> list:
 			rows.append(
 				{
 					**base,
-					"situation": f"Cambio en preparación: {title}",
+					"situation": _("Change in preparation: {0}").format(title),
 					"action_owner": PM,
 					"since_date": cr.get("request_date"),
 				}
@@ -227,7 +227,7 @@ def _change_rows(f: dict) -> list:
 			rows.append(
 				{
 					**base,
-					"situation": f"Cambio en revisión, espera decisión PMO: {title}",
+					"situation": _("Change under review, awaiting PMO decision: {0}").format(title),
 					"action_owner": PMO,
 					"since_date": cr.get("request_date"),
 				}
@@ -236,7 +236,7 @@ def _change_rows(f: dict) -> list:
 			rows.append(
 				{
 					**base,
-					"situation": f"Cambio aprobado sin aplicar: {title}",
+					"situation": _("Approved change not yet applied: {0}").format(title),
 					"action_owner": PM,
 					"since_date": cr.get("approved_at"),
 				}
@@ -251,7 +251,7 @@ def _change_rows(f: dict) -> list:
 				rows.append(
 					{
 						**base,
-						"situation": f"Cambio implementado sin re-baseline: {title}",
+						"situation": _("Change implemented without re-baseline: {0}").format(title),
 						"action_owner": PM,
 						"since_date": cr.get("applied_at"),
 					}
@@ -283,7 +283,7 @@ def _evaluate(f: dict) -> dict:
 	elif started:
 		controls[CONTROL_ACTA] = {
 			"state": STATE_PENDIENTE,
-			"situation": "Proyecto iniciado sin Acta de inicio",
+			"situation": _("Project started without a start record"),
 			"action_owner": PM,
 			"since_date": f["actual_start_date"],
 			"target_doctype": "PMO Project Handoff",
@@ -303,7 +303,7 @@ def _evaluate(f: dict) -> dict:
 		since = (f["handoff"] or {}).get("handoff_date") or f["actual_start_date"]
 		controls[CONTROL_BASELINE] = {
 			"state": STATE_PENDIENTE,
-			"situation": "Proyecto en ejecución sin línea base vigente",
+			"situation": _("Project in execution without an effective baseline"),
 			"action_owner": PM,
 			"since_date": since,
 			"route": "pmo_project_control",
@@ -320,7 +320,7 @@ def _evaluate(f: dict) -> dict:
 		# Con baseline pero sin ninguna evaluación de riesgos → control ausente (no basta con no tener riesgos).
 		controls[CONTROL_RISK] = {
 			"state": STATE_PENDIENTE,
-			"situation": "Proyecto con línea base sin evaluación de riesgos",
+			"situation": _("Project with a baseline but no risk assessment"),
 			"action_owner": PM,
 			"since_date": None,  # sin fecha canónica del nacimiento de la carencia (gap reportado)
 			"target_doctype": "PMO Project Risk Assessment",
@@ -337,14 +337,14 @@ def _evaluate(f: dict) -> dict:
 		else:
 			parts = []
 			if cint(risk.get("pending_evaluation")) > 0:
-				parts.append(f"{cint(risk['pending_evaluation'])} identificado(s) sin evaluar")
+				parts.append(_("{0} identified not assessed").format(cint(risk["pending_evaluation"])))
 			if cint(risk.get("no_owner")) > 0:
-				parts.append(f"{cint(risk['no_owner'])} sin responsable")
+				parts.append(_("{0} without owner").format(cint(risk["no_owner"])))
 			if cint(risk.get("no_response")) > 0:
-				parts.append(f"{cint(risk['no_response'])} sin plan de respuesta")
+				parts.append(_("{0} without response plan").format(cint(risk["no_response"])))
 			controls[CONTROL_RISK] = {
 				"state": STATE_PENDIENTE,
-				"situation": "Riesgos con gestión incompleta: " + ", ".join(parts),
+				"situation": _("Risks with incomplete management: ") + ", ".join(parts),
 				"action_owner": PM,
 				"since_date": None,  # sin fecha canónica del nacimiento de la carencia (gap reportado)
 				"target_doctype": "PMO Project Risk Assessment",
@@ -369,7 +369,7 @@ def _evaluate(f: dict) -> dict:
 	else:
 		controls[CONTROL_CLOSURE] = {
 			"state": STATE_PENDIENTE,
-			"situation": "Proyecto terminado sin cierre formal",
+			"situation": _("Finished project without formal closure"),
 			"action_owner": PM,
 			"since_date": f[
 				"actual_end_date"
@@ -387,7 +387,7 @@ def _evaluate(f: dict) -> dict:
 	else:
 		controls[CONTROL_REVIEW] = {
 			"state": STATE_PENDIENTE,
-			"situation": "Cierre emitido sin revisión posterior",
+			"situation": _("Closure issued without a post-project review"),
 			"action_owner": PMO,
 			"since_date": (f["closure"] or {}).get("closure_date"),
 			"target_doctype": "PMO Post-Project Review",
@@ -416,7 +416,7 @@ def compute_deviations(project: str) -> list:
 					"project_name": f["project_name"],
 					"project_manager": f["project_manager"],
 					"control": key,
-					"control_label": CONTROL_LABELS[key],
+					"control_label": _(CONTROL_LABELS[key]),
 					"situation": d.get("situation"),
 					"action_owner": d.get("action_owner"),
 					"since_date": str(since) if since else None,
@@ -503,8 +503,8 @@ def governance_board() -> dict:
 		stages.append(
 			{
 				"control": key,
-				"control_label": CONTROL_LABELS[key],
-				"description": CONTROL_DESCRIPTIONS[key],
+				"control_label": _(CONTROL_LABELS[key]),
+				"description": _(CONTROL_DESCRIPTIONS[key]),
 				"icon": CONTROL_ICONS[key],
 				"completo": s["completo"],
 				"pendiente": s["pendiente"],
@@ -514,7 +514,7 @@ def governance_board() -> dict:
 		compliance.append(
 			{
 				"control": key,
-				"control_label": CONTROL_LABELS[key],
+				"control_label": _(CONTROL_LABELS[key]),
 				"completos": s["completo"],
 				"pendientes": s["pendiente"],
 				"no_aplica": s["no_aplica"],

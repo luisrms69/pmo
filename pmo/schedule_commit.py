@@ -78,13 +78,13 @@ def change_committed_end_date(project: str, new_date: str | None = None, reason:
 	Toda obligatoriedad se valida SERVER-SIDE: ocultar el botón en la UI NO es control de permisos.
 	"""
 	if not project or not frappe.db.exists("Project", project):
-		frappe.throw(_("El Project indicado no existe."))
+		frappe.throw(_("The specified Project does not exist."))
 	# P4: visibilidad del Project (lectura). La autoridad de escritura del compromiso se valida aparte.
 	frappe.has_permission("Project", ptype="read", doc=project, throw=True)
 	# Autoridad PMO transversal (reutiliza la autoridad canónica; no se inventa rol nuevo).
 	if not _has_pmo_authority(frappe.session.user):
 		frappe.throw(
-			_("Solo una autoridad PMO (PMO Manager o System Manager) puede cambiar el Fin comprometido."),
+			_("Only a PMO authority (PMO Manager or System Manager) can change the committed finish date."),
 			frappe.PermissionError,
 		)
 
@@ -92,16 +92,16 @@ def change_committed_end_date(project: str, new_date: str | None = None, reason:
 	if not current:
 		frappe.throw(
 			_(
-				"El Project no tiene un Fin comprometido vigente que modificar. Se establece al emitir el Acta de Inicio (Handoff)."
+				"The Project has no committed finish date to change. It is set when the start record (Handoff) is issued."
 			)
 		)
 	if not new_date:
-		frappe.throw(_("Indica la nueva fecha de Fin comprometido."))
+		frappe.throw(_("Provide the new committed finish date."))
 	reason = (reason or "").strip()
 	if not reason:
-		frappe.throw(_("Indica el motivo del cambio."))
+		frappe.throw(_("Provide the reason for the change."))
 	if getdate(new_date) == getdate(current):
-		frappe.throw(_("La nueva fecha debe ser diferente de la fecha comprometida actual."))
+		frappe.throw(_("The new date must be different from the current committed date."))
 
 	old_str = str(getdate(current))
 	new_str = str(getdate(new_date))

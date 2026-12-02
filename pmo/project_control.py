@@ -19,7 +19,7 @@ interna, pero primero se aplica P4.
 """
 
 import frappe
-from frappe import N_
+from frappe import N_, _
 from frappe.utils import cint, flt, getdate, today
 
 from pmo.actual import get_actual_hours_by_task_asof
@@ -1252,8 +1252,8 @@ def project_governance_state(project: str) -> dict:
 		out.append(
 			{
 				"control": key,
-				"label": CONTROL_LABELS[key],
-				"description": CONTROL_DESCRIPTIONS[key],
+				"label": _(CONTROL_LABELS[key]),
+				"description": _(CONTROL_DESCRIPTIONS[key]),
 				"icon": CONTROL_ICONS[key],
 				"state": state,
 				"situation": c.get("situation"),

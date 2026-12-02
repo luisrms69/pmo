@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PMO VERSION\n"
 "Report-Msgid-Bugs-To: it@buzola.mx\n"
-"POT-Creation-Date: 2026-12-02 16:03-0923\n"
+"POT-Creation-Date: 2026-12-02 16:52-0923\n"
 "PO-Revision-Date: 2026-09-10 02:54-0600\n"
 "Last-Translator: it@buzola.mx\n"
 "Language: es\n"
@@ -140,7 +140,7 @@ msgid "A commercial Quotation/Addendum will be created from the original contrac
 msgstr "Se creará una Cotización/Addenda comercial del contrato original. Requiere autoría comercial (Proposals Manager). ¿Continuar?"
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:811
-#: pmo/public/js/project_pmo.js:656
+#: pmo/public/js/project_pmo.js:661
 msgid "A formal substitution needs an approved, implemented Change Request. A PMO replan (without a Change Request) requires an authorized PMO role."
 msgstr "Una sustitución formal requiere una Solicitud de Cambio aprobada e implementada. Una replaneación PMO (sin Solicitud de Cambio) requiere un rol PMO autorizado."
 
@@ -161,10 +161,6 @@ msgstr "Fecha de aceptación"
 #: pmo/pmo/doctype/pmo_project_closure/pmo_project_closure.py:168
 msgid "Accepted on cannot be later than the Closure date."
 msgstr "La fecha de aceptación no puede ser posterior a la fecha de cierre."
-
-#: pmo/orientation.py:129
-msgid "Acta de inicio pendiente"
-msgstr ""
 
 #. Label of the action_owner (Link) field in DocType 'PMO Lessons Learned'
 #: pmo/pmo/doctype/pmo_lessons_learned/pmo_lessons_learned.json:46
@@ -428,6 +424,11 @@ msgstr "Aprobado el"
 msgid "Approved by"
 msgstr "Aprobado por"
 
+#: pmo/governance_inbox.py:239
+#, python-brace-format
+msgid "Approved change not yet applied: {0}"
+msgstr "Cambio aprobado sin aplicar: {0}"
+
 #. Label of the approved_delta_fingerprint (Data) field in DocType 'PMO Change
 #. Request'
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.json:307
@@ -443,9 +444,9 @@ msgstr ""
 msgid "As of date"
 msgstr "A la fecha"
 
-#: pmo/orientation.py:95
-msgid "Asignar responsable"
-msgstr ""
+#: pmo/public/js/project_pmo.js:374
+msgid "Assess"
+msgstr "Evaluar"
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:690
 msgid "Assess risks"
@@ -455,11 +456,19 @@ msgstr "Evaluar riesgos"
 msgid "Assessed"
 msgstr "Evaluado"
 
+#: pmo/governance_inbox.py:98
+msgid "Assesses and manages the project's risks."
+msgstr "Evalúa y gestiona los riesgos del proyecto."
+
 #. Description of the 'Source assessment' (Link) field in DocType 'PMO Project
 #. Risk'
 #: pmo/pmo/doctype/pmo_project_risk/pmo_project_risk.json:173
 msgid "Assessment that identified this risk (empty for manually created risks)."
 msgstr "Análisis que identificó este riesgo (vacío para riesgos creados manualmente)."
+
+#: pmo/orientation.py:95
+msgid "Assign owner"
+msgstr "Asignar responsable"
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:441
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:577
@@ -571,16 +580,17 @@ msgid "Average planned utilization"
 msgstr "Utilización planificada media"
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:824
-#: pmo/public/js/project_pmo.js:669
+#: pmo/public/js/project_pmo.js:674
 msgid "Backing Change Request"
 msgstr "Solicitud de cambio que respalda"
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:823
-#: pmo/public/js/project_pmo.js:668
+#: pmo/public/js/project_pmo.js:673
 msgid "Backing Change Request (optional)"
 msgstr "Solicitud de cambio que respalda (opcional)"
 
-#: pmo/project_control.py:83 pmo/templates/project_control/estado.html:139
+#: pmo/governance_inbox.py:88 pmo/project_control.py:83
+#: pmo/templates/project_control/estado.html:139
 #: pmo/templates/project_control/executive.html:74
 msgid "Baseline"
 msgstr "Línea base"
@@ -607,7 +617,7 @@ msgstr "La Comparación de línea base necesita dos líneas base emitidas de est
 msgid "Baseline finish"
 msgstr "Fin línea base"
 
-#: pmo/public/js/project_pmo.js:495
+#: pmo/public/js/project_pmo.js:500
 msgid "Baseline history"
 msgstr "Historial de líneas base"
 
@@ -620,6 +630,10 @@ msgstr "Línea base vigente al formalizar el cambio (congelada al enviar a revis
 #: pmo/phi.py:34
 msgid "Baseline missing"
 msgstr "Falta línea base"
+
+#: pmo/orientation.py:139
+msgid "Baseline pending"
+msgstr "Línea base pendiente"
 
 #. Label of the revision (Data) field in DocType 'PMO Project Baseline'
 #: pmo/pmo/doctype/pmo_project_baseline/pmo_project_baseline.json:46
@@ -687,10 +701,6 @@ msgstr "Límite en día no laborable"
 msgid "Branch {0}"
 msgstr "Rama {0}"
 
-#: pmo/public/js/project_pmo.js:161
-msgid "Cambiar fin comprometido"
-msgstr ""
-
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.py:291
 #, python-brace-format
 msgid "Cannot cancel a Change Request in a terminal state ({0}). Record a new Change Request."
@@ -742,18 +752,6 @@ msgstr "Mapa de calor de capacidad"
 msgid "Capacity — current month"
 msgstr "Capacidad — mes actual"
 
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:154
-msgid "Captura el Alcance de alto nivel antes de emitir el Handoff."
-msgstr ""
-
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:152
-msgid "Captura el Objetivo del proyecto antes de emitir el Handoff."
-msgstr ""
-
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:158
-msgid "Captura la Fecha comprometida de terminación (Fin comprometido) antes de emitir el Handoff."
-msgstr ""
-
 #. Label of the causes (Small Text) field in DocType 'PMO Post-Project Review'
 #: pmo/pmo/doctype/pmo_post_project_review/pmo_post_project_review.json:85
 msgid "Causes"
@@ -777,7 +775,21 @@ msgstr "Change Request (contexto)"
 msgid "Change Requests"
 msgstr "Solicitudes de cambio"
 
-#: pmo/public/js/project_pmo.js:521
+#: pmo/public/js/project_pmo.js:161
+msgid "Change committed date"
+msgstr "Cambiar fin comprometido"
+
+#: pmo/governance_inbox.py:254
+#, python-brace-format
+msgid "Change implemented without re-baseline: {0}"
+msgstr "Cambio implementado sin re-baseline: {0}"
+
+#: pmo/governance_inbox.py:220
+#, python-brace-format
+msgid "Change in preparation: {0}"
+msgstr "Cambio en preparación: {0}"
+
+#: pmo/public/js/project_pmo.js:526
 #: pmo/templates/project_control/resumen.html:232
 msgid "Change requests"
 msgstr "Solicitudes de cambio"
@@ -785,6 +797,11 @@ msgstr "Solicitudes de cambio"
 #: pmo/pmo/report/pmo_baseline_comparison/pmo_baseline_comparison.py:54
 msgid "Change type"
 msgstr "Tipo de cambio"
+
+#: pmo/governance_inbox.py:230
+#, python-brace-format
+msgid "Change under review, awaiting PMO decision: {0}"
+msgstr "Cambio en revisión, espera decisión PMO: {0}"
 
 #: pmo/project_control.py:146 pmo/templates/project_control/executive.html:143
 msgid "Changes:"
@@ -805,6 +822,10 @@ msgstr ""
 msgid "Circular dependencies"
 msgstr "Dependencias circulares"
 
+#: pmo/public/js/project_pmo.js:140
+msgid "Client report"
+msgstr "Reporte para cliente"
+
 #: pmo/pmo/doctype/pmo_project_risk/pmo_project_risk.js:22
 msgid "Close risk"
 msgstr "Cerrar riesgo"
@@ -815,6 +836,7 @@ msgstr "¿Cerrar este riesgo?"
 
 #. Label of the section_result (Section Break) field in DocType 'PMO Project
 #. Closure'
+#: pmo/governance_inbox.py:91
 #: pmo/pmo/doctype/pmo_project_closure/pmo_project_closure.json:141
 #: pmo/templates/project_control/resumen.html:316
 msgid "Closure"
@@ -850,6 +872,10 @@ msgstr "Fecha de cierre"
 #: pmo/pmo/doctype/pmo_project_closure/pmo_project_closure.py:166
 msgid "Closure date cannot be in the future."
 msgstr "La fecha de cierre no puede estar en el futuro."
+
+#: pmo/governance_inbox.py:390
+msgid "Closure issued without a post-project review"
+msgstr "Cierre emitido sin revisión posterior"
 
 #. Label of the closure_observations (Small Text) field in DocType 'PMO Project
 #. Closure'
@@ -929,29 +955,29 @@ msgstr "Fin calculado del proyecto:"
 msgid "Confidential"
 msgstr "Confidencial"
 
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:175
+msgid "Confirm 'Contractual/legal readiness verified' before issuing the Handoff."
+msgstr "Confirma 'Readiness contractual/legal verificada' antes de emitir el Handoff."
+
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:183
+msgid "Confirm 'Explicit authorization obtained' before issuing the Handoff."
+msgstr "Confirma 'Autorización explícita para iniciar obtenida' antes de emitir el Handoff."
+
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:164
+msgid "Confirm 'Internal team informed' before issuing the Handoff."
+msgstr "Confirma 'Equipo interno necesario informado' antes de emitir el Handoff."
+
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:160
+msgid "Confirm 'Project manager informed and transfer coordinated' before issuing the Handoff."
+msgstr "Confirma 'PM informado y transferencia coordinada' antes de emitir el Handoff."
+
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:168
+msgid "Confirm 'Start-up conditions and pending items reviewed' before issuing the Handoff."
+msgstr "Confirma 'Condiciones de arranque y pendientes revisados' antes de emitir el Handoff."
+
 #: pmo/pmo/doctype/pmo_project_closure/pmo_project_closure.py:191
 msgid "Confirm all Closure Checklist items before issuing the Closure."
 msgstr "Confirma todos los puntos de la Lista de verificación de cierre antes de emitir el Closure."
-
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:189
-msgid "Confirma 'Autorización explícita para iniciar obtenida' antes de emitir el Handoff."
-msgstr ""
-
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:172
-msgid "Confirma 'Condiciones de arranque y pendientes revisados' antes de emitir el Handoff."
-msgstr ""
-
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:167
-msgid "Confirma 'Equipo interno necesario informado' antes de emitir el Handoff."
-msgstr ""
-
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:163
-msgid "Confirma 'PM informado y transferencia coordinada' antes de emitir el Handoff."
-msgstr ""
-
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:179
-msgid "Confirma 'Readiness contractual/legal verificada' antes de emitir el Handoff."
-msgstr ""
 
 #. Description of the 'Baseline revision' (Data) field in DocType 'PMO Project
 #. Baseline'
@@ -998,10 +1024,6 @@ msgstr "Control"
 #. Label of a Workspace Sidebar Item
 #: pmo/workspace_sidebar/pmo.json:50
 msgid "Control de Proyecto"
-msgstr ""
-
-#: pmo/orientation.py:184
-msgid "Control de gobernanza pendiente"
 msgstr ""
 
 #. Option for the 'Section' (Select) field in DocType 'PMO Risk Question'
@@ -1069,10 +1091,6 @@ msgstr "No se pudo leer el archivo."
 msgid "Coverage"
 msgstr "Cobertura"
 
-#: pmo/orientation.py:130
-msgid "Crear acta de inicio"
-msgstr ""
-
 #: pmo/dashboard.py:83 pmo/dashboard.py:424
 msgid "Create Handoff"
 msgstr "Crear Handoff"
@@ -1096,6 +1114,10 @@ msgstr "Crear acta"
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:712
 msgid "Create review"
 msgstr "Crear revisión"
+
+#: pmo/orientation.py:130
+msgid "Create start record"
+msgstr "Crear acta de inicio"
 
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.py:221
 msgid "Create the Addendum before sending the Change Request for review (every formal change goes through exactly one Addendum)."
@@ -1287,18 +1309,6 @@ msgstr "Horas de capacidad por día (predeterminado)"
 msgid "Default hours/day for ALL employees without an individual override in PMO Capacity Planning."
 msgstr "Horas/día por defecto para TODOS los empleados sin override individual en PMO Capacity. Es la ÚNICA fuente del default global de capacidad (sustituye al registro PMO Capacity con Employee vacío). Vacío o 0 = sin default global."
 
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:217
-msgid "Define el Customer en el Project antes de emitir el Handoff (requerido para el Contacto del cliente)."
-msgstr ""
-
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:200
-msgid "Define el Project Manager (Responsable del proyecto) en el Project antes de emitir el Handoff."
-msgstr ""
-
-#: pmo/public/js/project_pmo.js:177
-msgid "Define el Project Manager antes de crear el Acta de inicio."
-msgstr ""
-
 #: pmo/dashboard.py:66
 msgid "Delay (d)"
 msgstr "Atraso (d)"
@@ -1472,22 +1482,6 @@ msgstr "Esfuerzo / Recursos"
 msgid "Effort overrun"
 msgstr "Sobreconsumo de esfuerzo"
 
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:231
-msgid "El Contacto principal del cliente no está relacionado con el Customer del Project. Selecciona un contacto del Customer."
-msgstr ""
-
-#: pmo/public/js/project_pmo.js:179
-msgid "El Project Manager se define en Project → PMO."
-msgstr ""
-
-#: pmo/schedule_commit.py:81
-msgid "El Project indicado no existe."
-msgstr ""
-
-#: pmo/schedule_commit.py:95
-msgid "El Project no tiene un Fin comprometido vigente que modificar. Se establece al emitir el Acta de Inicio (Handoff)."
-msgstr ""
-
 #. Label of the issued_at (Datetime) field in DocType 'PMO Project Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:253
 msgid "Emitido el"
@@ -1496,10 +1490,6 @@ msgstr ""
 #. Label of the issued_by (Link) field in DocType 'PMO Project Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:246
 msgid "Emitido por"
-msgstr ""
-
-#: pmo/orientation.py:174
-msgid "Emitir cierre"
 msgstr ""
 
 #. Label of the company (Link) field in DocType 'PMO Project Handoff'
@@ -1523,9 +1513,17 @@ msgstr "Fin (Pronóstico)"
 msgid "End (Project)"
 msgstr "Fin (Proyecto)"
 
-#: pmo/orientation.py:140
-msgid "Establecer línea base"
-msgstr ""
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:152
+msgid "Enter the Project objective before issuing the Handoff."
+msgstr "Captura el Objetivo del proyecto antes de emitir el Handoff."
+
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:156
+msgid "Enter the committed completion date before issuing the Handoff."
+msgstr "Captura la Fecha comprometida de terminación (Fin comprometido) antes de emitir el Handoff."
+
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:154
+msgid "Enter the high-level scope before issuing the Handoff."
+msgstr "Captura el Alcance de alto nivel antes de emitir el Handoff."
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:1158
 msgid "Estimated"
@@ -1573,7 +1571,7 @@ msgid "Exceptions and key items"
 msgstr "Excepciones y elementos clave"
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:600
-#: pmo/public/js/project_pmo.js:466
+#: pmo/public/js/project_pmo.js:471
 msgid "Excluded from PMO governance"
 msgstr "Excluido de gobernanza PMO"
 
@@ -1664,10 +1662,6 @@ msgstr "Dependencias externas"
 msgid "FNLT violated"
 msgstr "FNLT violado"
 
-#: pmo/public/js/project_pmo.js:174
-msgid "Falta el Project Manager"
-msgstr ""
-
 #. Description of the 'Fin comprometido' (Date) field in DocType 'Project'
 #: pmo/fixtures/custom_field.json
 msgid "Fecha comprometida de terminación (compromiso vigente). Se establece desde el Acta/Handoff y se modifica solo por la acción gobernada 'Cambiar fin comprometido'. Read-only en el formulario; visible cuando tiene valor."
@@ -1736,6 +1730,10 @@ msgstr "Fechas de fin que no coinciden (ver detalle)"
 msgid "Finish dates that do not match: computed finish {0} · latest current plan finish {1} · project finish {2}."
 msgstr "Fechas de fin que no coinciden: fin calculado {0} · fin del plan vigente más tardío {1} · fin del proyecto {2}."
 
+#: pmo/governance_inbox.py:372
+msgid "Finished project without formal closure"
+msgstr "Proyecto terminado sin cierre formal"
+
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:351
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:504
 #: pmo/pmo/report/pmo_portfolio/pmo_portfolio.py:195
@@ -1762,11 +1760,27 @@ msgstr "Fin pronosticado"
 msgid "Forecast finish {0} > constraint {1}"
 msgstr "Fin pronosticado {0} > restricción {1}"
 
+#: pmo/governance_inbox.py:100
+msgid "Formal closure of the finished project."
+msgstr "Cierre formal del proyecto ya terminado."
+
+#: pmo/public/js/project_pmo.js:262
+msgid "Formal closure will be required when it is time to close the project."
+msgstr "El cierre formal será requerido cuando corresponda cerrar el proyecto."
+
 #. Description of the 'Closure date' (Date) field in DocType 'PMO Project
 #. Closure'
 #: pmo/pmo/doctype/pmo_project_closure/pmo_project_closure.json:56
 msgid "Formal date used to close the Project and freeze the Closure's operational evidence."
 msgstr "Fecha formal usada para cerrar el Project y congelar la evidencia operativa del Closure."
+
+#: pmo/governance_inbox.py:96
+msgid "Formalizes the project's transfer to execution."
+msgstr "Formaliza la transferencia del proyecto a ejecución."
+
+#: pmo/governance_inbox.py:99
+msgid "Formally controls scope/plan changes."
+msgstr "Controla formalmente los cambios de alcance/plan."
 
 #: pmo/pmo/report/pmo_capacity_snapshot/pmo_capacity_snapshot.py:33
 msgid "Free"
@@ -1791,6 +1805,10 @@ msgstr "Holgura libre"
 msgid "Free-text notes on the impact of the change."
 msgstr "Notas libres sobre el impacto del cambio."
 
+#: pmo/governance_inbox.py:97
+msgid "Freezes the committed reference plan."
+msgstr "Congela el plan comprometido de referencia."
+
 #. Description of the 'Review snapshot (frozen on submit)' (Section Break)
 #. field in DocType 'PMO Post-Project Review'
 #: pmo/pmo/doctype/pmo_post_project_review/pmo_post_project_review.json:106
@@ -1813,10 +1831,6 @@ msgstr "Cumplimiento de los controles PMO requeridos para la etapa actual."
 #: pmo/pmo/doctype/pmo_risk_question/pmo_risk_question.json:42
 msgid "Generic sections apply to any project; specialized sections (e.g. Information Technology) group domain prompts. New sections are added through the app's normal versioned mechanism (never a Property Setter)."
 msgstr "Las secciones generales aplican a cualquier proyecto; las secciones especializadas (p. ej. Tecnologías de Información) agrupan preguntas de dominio. Las secciones nuevas se agregan por el mecanismo versionado normal de la app (nunca un Property Setter)."
-
-#: pmo/orientation.py:172
-msgid "Gestionar riesgos"
-msgstr ""
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:184
 msgid "Go to project"
@@ -1841,6 +1855,10 @@ msgstr "Gobernanza"
 msgid "Governance Weight (auto)"
 msgstr "Peso de Gobernanza (auto)"
 
+#: pmo/orientation.py:184
+msgid "Governance control pending"
+msgstr "Control de gobernanza pendiente"
+
 #: pmo/governance_inbox.py:29
 msgid "Governance cycle of the project"
 msgstr "Ciclo de gobernanza del proyecto"
@@ -1856,7 +1874,7 @@ msgstr "Notas de la decisión de gobernanza. Obligatorias cuando el cambio se re
 msgid "Governance documents"
 msgstr "Documentos de gobernanza"
 
-#: pmo/public/js/project_pmo.js:463
+#: pmo/public/js/project_pmo.js:468
 msgid "Governance: excluded"
 msgstr "Gobernanza: excluido"
 
@@ -1903,12 +1921,13 @@ msgstr "Alta"
 msgid "High-exposure active risk without owner or response."
 msgstr "Riesgo activo de alta exposición sin responsable ni respuesta."
 
-#: pmo/project_control.py:197 pmo/public/js/project_pmo.js:718
+#: pmo/project_control.py:197 pmo/public/js/project_pmo.js:723
 #: pmo/templates/project_control/executive.html:268
 msgid "High-exposure risks"
 msgstr "Riesgos de exposición alta"
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:677
+#: pmo/public/js/project_pmo.js:365
 msgid "History"
 msgstr "Historial"
 
@@ -1955,7 +1974,7 @@ msgstr "Identificado"
 msgid "Identified on"
 msgstr "Identificado el"
 
-#: pmo/public/js/project_pmo.js:704
+#: pmo/public/js/project_pmo.js:709
 msgid "Identified, pending evaluation"
 msgstr "Identificados, pendientes de evaluar"
 
@@ -2066,25 +2085,17 @@ msgstr "Dependencia incoherente"
 msgid "Inconsistent multi-predecessor"
 msgstr "Multi-predecesora inconsistente"
 
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:210
-msgid "Indica el Contacto principal del cliente antes de emitir el Handoff."
-msgstr ""
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:198
+msgid "Indicate the client's main contact before issuing the Handoff."
+msgstr "Indica el Contacto principal del cliente antes de emitir el Handoff."
 
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:208
-msgid "Indica el Responsable operativo interno antes de emitir el Handoff."
-msgstr ""
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:196
+msgid "Indicate the internal operational owner before issuing the Handoff."
+msgstr "Indica el Responsable operativo interno antes de emitir el Handoff."
 
-#: pmo/schedule_commit.py:102
-msgid "Indica el motivo del cambio."
-msgstr ""
-
-#: pmo/schedule_commit.py:99
-msgid "Indica la nueva fecha de Fin comprometido."
-msgstr ""
-
-#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:184
-msgid "Indica quién autorizó el inicio ('Autorizado por') antes de emitir el Handoff."
-msgstr ""
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:180
+msgid "Indicate who authorized the start ('Authorized by') before issuing the Handoff."
+msgstr "Indica quién autorizó el inicio ('Autorizado por') antes de emitir el Handoff."
 
 #. Option for the 'Section' (Select) field in DocType 'PMO Risk Question'
 #: pmo/pmo/doctype/pmo_risk_question/pmo_risk_question.json:48
@@ -2123,11 +2134,12 @@ msgstr "Status Date inválida"
 msgid "Invalid header. Expected: {0}"
 msgstr "Encabezado inválido. Se esperaba: {0}"
 
-#: pmo/dashboard.py:87 pmo/dashboard.py:436 pmo/public/js/project_pmo.js:534
+#: pmo/dashboard.py:87 pmo/dashboard.py:436 pmo/orientation.py:174
+#: pmo/public/js/project_pmo.js:539
 msgid "Issue closure"
 msgstr "Emitir cierre"
 
-#: pmo/public/js/project_pmo.js:529
+#: pmo/public/js/project_pmo.js:534
 msgid "Issue closure: open"
 msgstr "Cierre del proyecto: abrir"
 
@@ -2160,10 +2172,6 @@ msgstr "Elementos que requieren atención del Project Manager."
 msgid "Justificación obligatoria de por qué el proyecto se excluye de la gobernanza PMO. Requerido cuando 'Excluido de gobernanza PMO' está activo."
 msgstr ""
 
-#: pmo/schedule_commit.py:104
-msgid "La nueva fecha debe ser diferente de la fecha comprometida actual."
-msgstr ""
-
 #: pmo/project_control.py:162 pmo/templates/project_control/financial.html:34
 msgid "Labor"
 msgstr "Labor"
@@ -2190,7 +2198,7 @@ msgstr "Fin tardío"
 msgid "Late start"
 msgstr "Inicio tardío"
 
-#: pmo/public/js/project_pmo.js:673
+#: pmo/public/js/project_pmo.js:678
 msgid "Leave empty for a PMO replan (management decision)."
 msgstr "Dejar vacío para una replaneación PMO (decisión de gestión)."
 
@@ -2236,6 +2244,10 @@ msgstr "Riesgo vivo generado desde este item identificado (su estado actual e hi
 msgid "Living risk register entry (ADR-0016). Persistent per-risk entity that evolves during execution (probability/impact/exposure/owner/response/status). Fed by the Project Risk Assessment (applicable prompts) or created manually. Change history is native (track_changes / Version + timeline); the mandatory functional reason is posted as a native timeline Comment from the transient Update note."
 msgstr "Entrada viva del registro de riesgos (ADR-0016). Entidad persistente por riesgo que evoluciona durante la ejecución (probabilidad/impacto/exposición/responsable/respuesta/estado). Alimentada por la Evaluación de riesgos del proyecto (preguntas aplicables) o creada manualmente. La historia de cambios es nativa (track_changes / Version + timeline); el motivo funcional obligatorio se publica como Comment nativo en el timeline desde la Nota de actualización transitoria."
 
+#: pmo/public/js/project_pmo.js:286
+msgid "Loading governance cycle…"
+msgstr "Cargando ciclo de Gobernanza…"
+
 #. Description of the 'PMO — Schedule constraint' (Select) field in DocType
 #. 'Task'
 #: pmo/fixtures/custom_field.json:38
@@ -2264,10 +2276,6 @@ msgstr "Baja"
 msgid "Low likelihood"
 msgstr "Baja"
 
-#: pmo/orientation.py:139
-msgid "Línea base pendiente"
-msgstr ""
-
 #. Description of the 'Contacto principal del cliente' (Link) field in DocType
 #. 'PMO Project Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:109
@@ -2278,8 +2286,9 @@ msgstr "Persona de contacto principal en el cliente. Se muestran los contactos d
 msgid "Malformed row: doctype, document, tags columns are required."
 msgstr "Fila mal formada: se requieren columnas doctype, document, tags."
 
+#: pmo/orientation.py:172
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:696
-#: pmo/project_control.py:202 pmo/public/js/project_pmo.js:514
+#: pmo/project_control.py:202 pmo/public/js/project_pmo.js:519
 #: pmo/templates/project_control/executive.html:277
 msgid "Manage risks"
 msgstr "Gestionar riesgos"
@@ -2415,7 +2424,7 @@ msgstr ""
 msgid "Multiple Tags per document separated by commas."
 msgstr "Varios Tags por documento separados por comas."
 
-#: pmo/public/js/project_pmo.js:595
+#: pmo/public/js/project_pmo.js:600
 msgid "Must be fixed before freezing"
 msgstr "Debe corregirse antes de congelar"
 
@@ -2432,8 +2441,8 @@ msgstr "Capacidad neta h/día"
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:675
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:809
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:853
-#: pmo/public/js/project_pmo.js:489 pmo/public/js/project_pmo.js:654
-#: pmo/public/js/project_pmo.js:681
+#: pmo/public/js/project_pmo.js:360 pmo/public/js/project_pmo.js:494
+#: pmo/public/js/project_pmo.js:659 pmo/public/js/project_pmo.js:686
 msgid "New baseline"
 msgstr "Nueva línea base"
 
@@ -2543,13 +2552,21 @@ msgstr "Sin tareas hoja con esfuerzo."
 msgid "No live Addendum version was found for this Change Request's Proposal Group."
 msgstr "No se encontró una versión viva de la addenda para el Grupo de Propuesta de esta Solicitud de Cambio."
 
-#: pmo/public/js/project_pmo.js:710
+#: pmo/public/js/project_pmo.js:715
 msgid "No open risks"
 msgstr "Sin riesgos abiertos"
+
+#: pmo/public/js/project_pmo.js:257
+msgid "No pending changes. Create or manage requests whenever you need."
+msgstr "Sin cambios pendientes. Crea o gestiona solicitudes cuando lo necesites."
 
 #: pmo/dashboard.py:76 pmo/governance_inbox.py:41
 msgid "No pending governance actions."
 msgstr "No hay acciones de gobernanza pendientes."
+
+#: pmo/public/js/project_pmo.js:255
+msgid "No pending items"
+msgstr "Sin pendientes"
 
 #. Description of the 'Pending items resolved or transferred' (Check) field in
 #. DocType 'PMO Project Closure'
@@ -2669,6 +2686,8 @@ msgid "Nonexistent documents"
 msgstr "Documentos inexistentes"
 
 #: pmo/financial_health.py:40 pmo/governance_inbox.py:52
+#: pmo/public/js/project_pmo.js:238 pmo/public/js/project_pmo.js:272
+#: pmo/public/js/project_pmo.js:277
 msgid "Not applicable"
 msgstr "No aplica"
 
@@ -2704,6 +2723,11 @@ msgstr "No tiene permiso para leer este riesgo."
 #: pmo/templates/project_control/resumen.html:328
 msgid "Not required"
 msgstr "No requerido"
+
+#: pmo/public/js/project_pmo.js:248 pmo/public/js/project_pmo.js:260
+#: pmo/public/js/project_pmo.js:265
+msgid "Not required yet"
+msgstr "Aún no requerido"
 
 #: pmo/financial_health.py:143
 msgid "Not started: no progress or cost recorded yet."
@@ -2751,6 +2775,10 @@ msgstr "En plazo"
 msgid "Only a PMO Manager (or System Manager) can change a project's PMO governance exemption. A Project Manager cannot exempt their own project."
 msgstr "Solo un PMO Manager (o System Manager) puede cambiar la exención de gobernanza PMO de un proyecto. Un Project Manager no puede eximir su propio proyecto."
 
+#: pmo/schedule_commit.py:87
+msgid "Only a PMO authority (PMO Manager or System Manager) can change the committed finish date."
+msgstr "Solo una autoridad PMO (PMO Manager o System Manager) puede cambiar el Fin comprometido."
+
 #: pmo/pmo/doctype/pmo_project_baseline/pmo_project_baseline.py:217
 msgid "Only a Submitted, non-Cancelled baseline can be superseded."
 msgstr "Solo se puede sustituir una baseline Submitted y no Cancelada."
@@ -2762,6 +2790,10 @@ msgstr "Solo se puede sustituir una baseline del mismo Project."
 #: pmo/pmo/doctype/pmo_project_baseline/pmo_project_baseline.py:156
 msgid "Only an Implemented Change Request can back a new baseline (it must be approved and applied, awaiting its new baseline to close)."
 msgstr "Solo una Solicitud de Cambio Implementada puede respaldar una nueva línea base (debe estar aprobada y aplicada, a la espera de su nueva línea base para cerrar)."
+
+#: pmo/public/js/project_pmo.js:274 pmo/public/js/project_pmo.js:279
+msgid "Only applies while the project is in execution (Open/On hold)."
+msgstr "Solo aplica con el proyecto en ejecución (Open/On hold)."
 
 #: pmo/compare.py:132
 msgid "Only baselines from the same Project can be compared."
@@ -2779,7 +2811,7 @@ msgstr "Solicitudes de cambio abiertas"
 msgid "Open requests"
 msgstr "Solicitudes abiertas"
 
-#: pmo/public/js/project_pmo.js:713
+#: pmo/public/js/project_pmo.js:404 pmo/public/js/project_pmo.js:718
 msgid "Open risks"
 msgstr "Riesgos abiertos"
 
@@ -2867,7 +2899,7 @@ msgstr "PHI — Pesos por dimensión"
 #. Label of a Workspace Sidebar Item
 #: pmo/fixtures/custom_field.json:195 pmo/pmo/workspace/pmo/pmo.json:15
 #: pmo/public/js/project_pmo.js:22 pmo/public/js/project_pmo.js:150
-#: pmo/public/js/project_pmo.js:163 pmo/public/js/project_pmo.js:453
+#: pmo/public/js/project_pmo.js:163 pmo/public/js/project_pmo.js:458
 #: pmo/workspace_sidebar/pmo.json:14 pmo/workspace_sidebar/pmo.json:72
 msgid "PMO"
 msgstr ""
@@ -3101,14 +3133,14 @@ msgstr "CONTROL DE PROYECTO"
 msgid "Parent task"
 msgstr "Tarea padre"
 
-#: pmo/public/js/project_pmo.js:91
-msgid "Pendientes del proyecto"
-msgstr ""
-
 #: pmo/project_control.py:189 pmo/templates/project_control/financial.html:79
 #: pmo/templates/project_control/financial.html:85
 msgid "Pending changes"
 msgstr "Cambios pendientes"
+
+#: pmo/public/js/project_pmo.js:406
+msgid "Pending evaluation"
+msgstr "Pendientes de evaluar"
 
 #: pmo/dashboard.py:75
 msgid "Pending governance actions"
@@ -3140,15 +3172,16 @@ msgstr "Personas participando"
 msgid "Perform assessment"
 msgstr "Realizar evaluación"
 
-#: pmo/dashboard.py:88 pmo/dashboard.py:438 pmo/public/js/project_pmo.js:545
+#: pmo/dashboard.py:88 pmo/dashboard.py:438 pmo/orientation.py:175
+#: pmo/public/js/project_pmo.js:550
 msgid "Perform post-project review"
 msgstr "Realizar revisión post-proyecto"
 
-#: pmo/public/js/project_pmo.js:539
+#: pmo/public/js/project_pmo.js:544
 msgid "Perform post-project review: open"
 msgstr "Revisión posterior: abrir"
 
-#: pmo/project_control.py:200 pmo/public/js/project_pmo.js:509
+#: pmo/project_control.py:200 pmo/public/js/project_pmo.js:514
 #: pmo/templates/project_control/executive.html:279
 msgid "Perform risk assessment"
 msgstr "Realizar evaluación de riesgos"
@@ -3275,6 +3308,14 @@ msgstr "Revisión Post-Proyecto"
 msgid "Post-Project Review requires an issued Project Closure for this Project."
 msgstr "La Revisión Post-Proyecto requiere un Cierre de Project emitido para este Project."
 
+#: pmo/governance_inbox.py:92
+msgid "Post-project review"
+msgstr "Revisión posterior"
+
+#: pmo/governance_inbox.py:101
+msgid "Post-project review and lessons learned."
+msgstr "Revisión posterior y lecciones aprendidas."
+
 #: pmo/governance.py:32
 msgid "Post-project reviewed"
 msgstr "Revisado post-proyecto"
@@ -3310,9 +3351,13 @@ msgstr "Control de Proyecto"
 msgid "Project Manager / Responsable del proyecto"
 msgstr ""
 
+#: pmo/public/js/project_pmo.js:174
+msgid "Project Manager missing"
+msgstr "Falta el Project Manager"
+
 #: pmo/orientation.py:94
-msgid "Project Manager sin asignar"
-msgstr ""
+msgid "Project Manager unassigned"
+msgstr "Project Manager sin asignar"
 
 #: pmo/risk_history.py:156
 msgid "Project Risk"
@@ -3338,6 +3383,10 @@ msgstr "Documentación del proyecto completada"
 msgid "Project economics (current)"
 msgstr "Economía del proyecto (actual)"
 
+#: pmo/public/js/project_pmo.js:317
+msgid "Project excluded from the PMO Governance cycle"
+msgstr "Proyecto excluido del ciclo de Gobernanza PMO"
+
 #. Label of a Card Break in the PMO Governance Workspace
 #: pmo/pmo/workspace/pmo_governance/pmo_governance.json:104
 msgid "Project file"
@@ -3355,6 +3404,10 @@ msgstr "Salud del proyecto"
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:88
 msgid "Project health (PHI)"
 msgstr "Salud del proyecto (PHI)"
+
+#: pmo/governance_inbox.py:306
+msgid "Project in execution without an effective baseline"
+msgstr "Proyecto en ejecución sin línea base vigente"
 
 #: pmo/project_link.py:22
 msgid "Project is immutable"
@@ -3381,6 +3434,10 @@ msgstr "Nombre del proyecto"
 msgid "Project objective"
 msgstr "Objetivo del proyecto"
 
+#: pmo/public/js/project_pmo.js:91
+msgid "Project pending items"
+msgstr "Pendientes del proyecto"
+
 #: pmo/project_control.py:87 pmo/templates/project_control/executive.html:81
 msgid "Project planned end (ERPNext)"
 msgstr "Fin planeado del proyecto (ERPNext)"
@@ -3390,9 +3447,17 @@ msgstr "Fin planeado del proyecto (ERPNext)"
 msgid "Project progress"
 msgstr "Avance del proyecto"
 
+#: pmo/governance_inbox.py:286
+msgid "Project started without a start record"
+msgstr "Proyecto iniciado sin Acta de inicio"
+
 #: pmo/health.py:310
 msgid "Project started without an effective baseline."
 msgstr "Proyecto iniciado sin una línea base vigente."
+
+#: pmo/governance_inbox.py:323
+msgid "Project with a baseline but no risk assessment"
+msgstr "Proyecto con línea base sin evaluación de riesgos"
 
 #: pmo/pmo/report/pmo_planned_vs_actual/pmo_planned_vs_actual.py:34
 #: pmo/status_date.py:219
@@ -3461,6 +3526,14 @@ msgstr "Proporciona un motivo para excluir este proyecto de la gobernanza PMO."
 msgid "Provide an Update note explaining this change (closing, materializing, reopening or re-evaluating a risk)."
 msgstr "Proporciona una Nota de actualización que explique este cambio (cerrar, materializar, reabrir o reevaluar un riesgo)."
 
+#: pmo/schedule_commit.py:99
+msgid "Provide the new committed finish date."
+msgstr "Indica la nueva fecha de Fin comprometido."
+
+#: pmo/schedule_commit.py:102
+msgid "Provide the reason for the change."
+msgstr "Indica el motivo del cambio."
+
 #: pmo/project_control.py:175 pmo/templates/project_control/financial.html:56
 msgid "Purchases (registered external)"
 msgstr "Compras (externo registrado)"
@@ -3501,10 +3574,6 @@ msgstr "El costo real comparable supera el costo autorizado."
 msgid "Real cost"
 msgstr "Costo real"
 
-#: pmo/orientation.py:175
-msgid "Realizar revisión posterior"
-msgstr ""
-
 #: pmo/public/js/pmo_change_request.js:76
 msgid "Reapprove addendum version"
 msgstr "Re-aprobar versión de la addenda"
@@ -3515,7 +3584,7 @@ msgstr "Re-aprobando versión de la addenda…"
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:781
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:833
-#: pmo/public/js/project_pmo.js:615
+#: pmo/public/js/project_pmo.js:620
 msgid "Reason (justification)"
 msgstr "Motivo (justificación)"
 
@@ -3600,10 +3669,6 @@ msgstr "¿Reabrir este riesgo?"
 msgid "Replan"
 msgstr "Replaneación aprobada"
 
-#: pmo/public/js/project_pmo.js:140
-msgid "Reporte para cliente"
-msgstr ""
-
 #. Label of the section_detail (Section Break) field in DocType 'PMO Change
 #. Request'
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.json:116
@@ -3616,10 +3681,6 @@ msgstr "Solicitud"
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:468
 msgid "Request date"
 msgstr "Fecha de solicitud"
-
-#: pmo/public/js/project_pmo.js:82
-msgid "Requiere permiso"
-msgstr ""
 
 #: pmo/governance_inbox.py:36
 msgid "Require attention"
@@ -3658,6 +3719,10 @@ msgstr "Requiere acción PMO"
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:96
 msgid "Requires attention"
 msgstr "Requiere atención"
+
+#: pmo/public/js/project_pmo.js:82
+msgid "Requires permission"
+msgstr "Requiere permiso"
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:666
 msgid "Requires the appropriate role/permission"
@@ -3754,7 +3819,7 @@ msgstr "Ingreso — ordenado"
 msgid "Revenues"
 msgstr "Ingresos"
 
-#: pmo/public/js/project_pmo.js:601
+#: pmo/public/js/project_pmo.js:606
 msgid "Review before formalizing (does not block)"
 msgstr "Revisar antes de formalizar (no bloquea)"
 
@@ -3762,6 +3827,10 @@ msgstr "Revisar antes de formalizar (no bloquea)"
 #: pmo/pmo/doctype/pmo_post_project_review/pmo_post_project_review.json:53
 msgid "Review date"
 msgstr "Fecha de revisión"
+
+#: pmo/orientation.py:118
+msgid "Review planning"
+msgstr "Revisar planeación"
 
 #. Label of the section_snapshot (Section Break) field in DocType 'PMO
 #. Post-Project Review'
@@ -3773,10 +3842,6 @@ msgstr "Snapshot de la revisión (congelado al emitir)"
 #: pmo/pmo/doctype/pmo_post_project_review/pmo_post_project_review.json:58
 msgid "Reviewed by"
 msgstr "Revisado por"
-
-#: pmo/orientation.py:118
-msgid "Revisar planeación"
-msgstr ""
 
 #. Label of the impacts_risk (Check) field in DocType 'PMO Change Request'
 #. Label of the section_risk (Section Break) field in DocType 'PMO Project
@@ -3811,7 +3876,11 @@ msgstr "La evaluación de riesgos ya existe"
 msgid "Risk assessment pending"
 msgstr "Evaluación de riesgos pendiente"
 
-#: pmo/public/js/project_pmo.js:506
+#: pmo/public/js/project_pmo.js:250
+msgid "Risk assessment will be required by Governance from the first baseline onward. You can assess and manage risks from now."
+msgstr "La evaluación de riesgos será requerida por Gobernanza a partir de la primera línea base. Puedes evaluar y gestionar riesgos desde ahora."
+
+#: pmo/public/js/project_pmo.js:511
 msgid "Risk assessment: open"
 msgstr "Evaluación de riesgos: abrir"
 
@@ -3859,14 +3928,19 @@ msgstr "Registro de riesgos"
 msgid "Risk update"
 msgstr "Actualización del riesgo"
 
-#: pmo/public/js/project_pmo.js:698
+#: pmo/public/js/project_pmo.js:703
 msgid "Risk: not assessed"
 msgstr "Riesgo: sin evaluar"
 
-#: pmo/project_control.py:192 pmo/templates/project_control/executive.html:263
+#: pmo/governance_inbox.py:89 pmo/project_control.py:192
+#: pmo/templates/project_control/executive.html:263
 #: pmo/templates/project_control/resumen.html:216
 msgid "Risks"
 msgstr "Riesgos"
+
+#: pmo/governance_inbox.py:347
+msgid "Risks with incomplete management: "
+msgstr "Riesgos con gestión incompleta: "
 
 #: pmo/public/js/task_pmo.js:41
 msgid "SNET violated"
@@ -3990,15 +4064,33 @@ msgstr "Se fija automáticamente para riesgos añadidos manualmente (no derivado
 msgid "Set automatically on approval (Submit)."
 msgstr "Fijado automáticamente al aprobar (Submit)."
 
+#: pmo/orientation.py:140
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:680
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:799
-#: pmo/public/js/project_pmo.js:486 pmo/public/js/project_pmo.js:643
+#: pmo/public/js/project_pmo.js:357 pmo/public/js/project_pmo.js:491
+#: pmo/public/js/project_pmo.js:648
 msgid "Set baseline"
 msgstr "Establecer línea base"
+
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:205
+msgid "Set the Customer on the Project before issuing the Handoff (required for the client contact)."
+msgstr "Define el Customer en el Project antes de emitir el Handoff (requerido para el Contacto del cliente)."
+
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.js:48
+msgid "Set the Customer on the Project to be able to select the client's main contact."
+msgstr "Define el Cliente en el Proyecto para poder seleccionar el Contacto principal del cliente."
 
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.py:179
 msgid "Set the Implementation Owner before marking the change as implemented."
 msgstr "Define el Responsable de implementación antes de marcar el cambio como implementado."
+
+#: pmo/public/js/project_pmo.js:177
+msgid "Set the Project Manager before creating the start record."
+msgstr "Define el Project Manager antes de crear el Acta de inicio."
+
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:190
+msgid "Set the Project Manager on the Project before issuing the Handoff."
+msgstr "Define el Project Manager (Responsable del proyecto) en el Project antes de emitir el Handoff."
 
 #. Description of the 'Last reviewed on' (Date) field in DocType 'PMO Project
 #. Risk Assessment'
@@ -4132,10 +4224,6 @@ msgstr "Sello de tiempo del snapshot"
 msgid "Solicitud de cambio"
 msgstr ""
 
-#: pmo/schedule_commit.py:87
-msgid "Solo una autoridad PMO (PMO Manager o System Manager) puede cambiar el Fin comprometido."
-msgstr ""
-
 #. Label of the sort_order (Int) field in DocType 'PMO Risk Question'
 #: pmo/pmo/doctype/pmo_risk_question/pmo_risk_question.json:55
 msgid "Sort order"
@@ -4192,13 +4280,17 @@ msgstr "Inicio (Proyecto)"
 msgid "Start No Earlier Than (SNET)"
 msgstr "No iniciar antes de (SNET)"
 
-#: pmo/public/js/project_pmo.js:482
+#: pmo/governance_inbox.py:87 pmo/public/js/project_pmo.js:487
 msgid "Start record"
 msgstr "Acta de inicio"
 
+#: pmo/orientation.py:129
+msgid "Start record pending"
+msgstr "Acta de inicio pendiente"
+
 # Menú PMO del Project — grupo Gobernanza (variantes abrir + ver estado)
 # (es-MX).
-#: pmo/public/js/project_pmo.js:480
+#: pmo/public/js/project_pmo.js:485
 msgid "Start record: open"
 msgstr "Acta de inicio: abrir"
 
@@ -4417,9 +4509,17 @@ msgstr "La Solicitud de Cambio no tiene una aprobación gobernada (addenda aprob
 msgid "The Change Request must belong to the same Project as the baseline."
 msgstr "La Solicitud de Cambio debe pertenecer al mismo Project que la línea base."
 
+#: pmo/public/js/project_pmo.js:179
+msgid "The Project Manager is set in Project → PMO."
+msgstr "El Project Manager se define en Project → PMO."
+
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.py:446
 msgid "The Project does not come from a proposal (no Quotation with proposal_project); an addendum cannot be created."
 msgstr "El Project no proviene de una propuesta (sin Cotización con proposal_project); no se puede crear una addenda."
+
+#: pmo/schedule_commit.py:95
+msgid "The Project has no committed finish date to change. It is set when the start record (Handoff) is issued."
+msgstr "El Project no tiene un Fin comprometido vigente que modificar. Se establece al emitir el Acta de Inicio (Handoff)."
 
 #: pmo/pmo/doctype/pmo_project_baseline/pmo_project_baseline.py:329
 msgid "The Project has no tasks to freeze into a baseline."
@@ -4473,6 +4573,10 @@ msgstr "El cambio afecta el acuerdo comercial. Si se marca, debe pasar por una C
 msgid "The change was already applied; re-approval no longer applies."
 msgstr "El cambio ya fue aplicado; la re-aprobación ya no aplica."
 
+#: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:219
+msgid "The client's main contact is not linked to the Project's Customer. Select a contact of the Customer."
+msgstr "El Contacto principal del cliente no está relacionado con el Customer del Project. Selecciona un contacto del Customer."
+
 #. Description of the 'Risk description' (Small Text) field in DocType 'PMO
 #. Project Risk Item'
 #: pmo/pmo/doctype/pmo_project_risk_item/pmo_project_risk_item.json:61
@@ -4498,6 +4602,10 @@ msgstr "La integración con erpnext_proposals no está disponible: falta el cont
 msgid "The first critical paths are shown; more combinations exist (bounded enumeration)."
 msgstr "Se muestran las primeras rutas críticas; existen más combinaciones (enumeración acotada)."
 
+#: pmo/schedule_commit.py:104
+msgid "The new date must be different from the current committed date."
+msgstr "La nueva fecha debe ser diferente de la fecha comprometida actual."
+
 #. Description of the 'Project objective' (Small Text) field in DocType 'PMO
 #. Project Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:122
@@ -4508,6 +4616,10 @@ msgstr "El resultado o beneficio que busca lograr el proyecto, en una o dos fras
 #, python-brace-format
 msgid "The planned end ({0}) exceeds the committed date (PMO Deadline: {1})."
 msgstr "El fin planeado ({0}) excede la fecha comprometida (PMO Deadline: {1})."
+
+#: pmo/public/js/project_pmo.js:267
+msgid "The post-project review will be required after the formal closure."
+msgstr "La revisión posterior será requerida después del cierre formal."
 
 #. Description of the 'Responsable informado y transferencia coordinada'
 #. (Check) field in DocType 'PMO Project Handoff'
@@ -4541,6 +4653,10 @@ msgstr "Se verificaron los requisitos para iniciar (contratos, NDAs, autorizacio
 #: pmo/pmo/doctype/pmo_project_baseline/pmo_project_baseline.py:150
 msgid "The selected Change Request does not exist."
 msgstr "La Solicitud de Cambio seleccionada no existe."
+
+#: pmo/schedule_commit.py:81
+msgid "The specified Project does not exist."
+msgstr "El Project indicado no existe."
 
 #: pmo/constraints.py:205
 #, python-brace-format
@@ -4649,6 +4765,10 @@ msgstr "Este proyecto ya tiene una evaluación de riesgos: {0}. Ábrela en lugar
 #: pmo/phi.py:41
 msgid "This project is not subject to formal PMO monitoring. PHI does not apply."
 msgstr "Este proyecto no está sujeto a seguimiento formal PMO. El PHI no aplica."
+
+#: pmo/public/js/project_pmo.js:318
+msgid "This project is not subject to the Governance cycle and does not generate deviations."
+msgstr "Este Project no está sujeto al ciclo de Gobernanza y no genera desviaciones."
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:737
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:1052
@@ -4792,13 +4912,10 @@ msgid "Valor vigente sincronizado desde el Acta/Handoff. Read-only en Project (s
 msgstr ""
 
 #: pmo/orientation.py:107
-msgid "Ver actividades"
-msgstr ""
+msgid "View activities"
+msgstr "Ver actividades"
 
 #: pmo/orientation.py:173
-msgid "Ver cambios"
-msgstr ""
-
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:698
 msgid "View changes"
 msgstr "Ver cambios"
@@ -4810,7 +4927,7 @@ msgstr "Ver cambios"
 msgid "View detail"
 msgstr "Ver detalle"
 
-#: pmo/public/js/project_pmo.js:553
+#: pmo/public/js/project_pmo.js:558
 msgid "View governance status"
 msgstr "Ver estado de gobernanza"
 
@@ -4937,7 +5054,7 @@ msgstr "Sin turno asignado"
 msgid "Without baseline"
 msgstr "Sin línea base"
 
-#: pmo/project_control.py:198 pmo/public/js/project_pmo.js:722
+#: pmo/project_control.py:198 pmo/public/js/project_pmo.js:727
 #: pmo/templates/project_control/executive.html:269
 #: pmo/templates/project_control/resumen.html:221
 msgid "Without owner"
@@ -4947,7 +5064,7 @@ msgstr "Sin responsable"
 msgid "Without resolvable capacity"
 msgstr "Sin capacidad resoluble"
 
-#: pmo/project_control.py:199 pmo/public/js/project_pmo.js:725
+#: pmo/project_control.py:199 pmo/public/js/project_pmo.js:730
 #: pmo/templates/project_control/executive.html:270
 #: pmo/templates/project_control/resumen.html:222
 msgid "Without treatment"
@@ -5134,6 +5251,10 @@ msgstr "global"
 msgid "gross margin basis"
 msgstr "base del margen bruto"
 
+#: pmo/public/js/project_pmo.js:413
+msgid "in review"
+msgstr "en revisión"
+
 #: pmo/pmo/report/pmo_capacity_planning/pmo_capacity_planning.py:209
 msgid "inconsistencies"
 msgstr "inconsistencias"
@@ -5176,6 +5297,7 @@ msgid "no dates"
 msgstr "sin fechas"
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:647
+#: pmo/public/js/project_pmo.js:412
 #: pmo/templates/project_control/resumen.html:218
 msgid "open"
 msgstr "abiertas"
@@ -5281,15 +5403,15 @@ msgstr "{0} tarea(s) exigible(s) sin responsable"
 
 #: pmo/orientation.py:117
 #, python-brace-format
-msgid "{0} actividad(es) sin programación completa (fechas/estimación)"
-msgstr ""
+msgid "{0} activity(ies) with incomplete scheduling (dates/estimate)"
+msgstr "{0} actividad(es) sin programación completa (fechas/estimación)"
 
 #: pmo/orientation.py:106
 #, python-brace-format
-msgid "{0} actividad(es) sin responsable"
-msgstr ""
+msgid "{0} activity(ies) without owner"
+msgstr "{0} actividad(es) sin responsable"
 
-#: pmo/public/js/project_pmo.js:579
+#: pmo/public/js/project_pmo.js:584
 #, python-brace-format
 msgid "{0} assignment(s) without a mapped employee"
 msgstr "{0} asignación(es) sin empleado vinculado"
@@ -5299,17 +5421,17 @@ msgstr "{0} asignación(es) sin empleado vinculado"
 msgid "{0} calendar days (native cascade) vs {1} working days."
 msgstr "{0} días naturales (cascada nativa) vs {1} días hábiles."
 
-#: pmo/public/js/project_pmo.js:575
+#: pmo/public/js/project_pmo.js:580
 #, python-brace-format
 msgid "{0} group summary date(s) out of date"
 msgstr "{0} fecha(s) de resumen de grupo desactualizada(s)"
 
-#: pmo/public/js/project_pmo.js:577
+#: pmo/public/js/project_pmo.js:582
 #, python-brace-format
 msgid "{0} group(s) with assignments"
 msgstr "{0} grupo(s) con asignaciones"
 
-#: pmo/public/js/project_pmo.js:576
+#: pmo/public/js/project_pmo.js:581
 #, python-brace-format
 msgid "{0} group(s) with effort loaded"
 msgstr "{0} grupo(s) con esfuerzo cargado"
@@ -5318,6 +5440,11 @@ msgstr "{0} grupo(s) con esfuerzo cargado"
 #, python-brace-format
 msgid "{0} h of assigned work are pending scheduling (no dates) and are not shown in the detail below. Schedule the tasks to see them here."
 msgstr "{0} h de trabajo asignado están pendientes de programar (sin fechas) y no se muestran en el detalle inferior. Programa las tareas para verlas aquí."
+
+#: pmo/governance_inbox.py:340
+#, python-brace-format
+msgid "{0} identified not assessed"
+msgstr "{0} identificado(s) sin evaluar"
 
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.py:130
 #, python-brace-format
@@ -5344,27 +5471,27 @@ msgstr "{0} tarea(s) con forecast más allá del compromiso"
 msgid "{0} task(s) with baseline but without relevant deviation are not listed (of {1} with baseline)."
 msgstr "{0} tarea(s) con línea base pero sin desviación relevante no se listan (de {1} con baseline)."
 
-#: pmo/public/js/project_pmo.js:582
+#: pmo/public/js/project_pmo.js:587
 #, python-brace-format
 msgid "{0} task(s) with inconsistent hour distribution"
 msgstr "{0} tarea(s) con distribución de horas inconsistente"
 
-#: pmo/public/js/project_pmo.js:578
+#: pmo/public/js/project_pmo.js:583
 #, python-brace-format
 msgid "{0} task(s) with planning issues"
 msgstr "{0} tarea(s) con problemas de planeación"
 
-#: pmo/public/js/project_pmo.js:574
+#: pmo/public/js/project_pmo.js:579
 #, python-brace-format
 msgid "{0} task(s) without dates"
 msgstr "{0} tarea(s) sin fechas"
 
-#: pmo/public/js/project_pmo.js:580
+#: pmo/public/js/project_pmo.js:585
 #, python-brace-format
 msgid "{0} unmet Finish-No-Later-Than (FNLT) constraint(s)"
 msgstr "{0} restricción(es) Finish-No-Later-Than (FNLT) incumplida(s)"
 
-#: pmo/public/js/project_pmo.js:581
+#: pmo/public/js/project_pmo.js:586
 #, python-brace-format
 msgid "{0} unmet Start-No-Earlier-Than (SNET) constraint(s)"
 msgstr "{0} restricción(es) Start-No-Earlier-Than (SNET) incumplida(s)"
@@ -5378,6 +5505,16 @@ msgstr "{0} con datos autorizados inconsistentes"
 #, python-brace-format
 msgid "{0} without linked proposal (excluded)"
 msgstr "{0} sin propuesta vinculada (excluido)"
+
+#: pmo/governance_inbox.py:342
+#, python-brace-format
+msgid "{0} without owner"
+msgstr "{0} sin responsable"
+
+#: pmo/governance_inbox.py:344
+#, python-brace-format
+msgid "{0} without response plan"
+msgstr "{0} sin plan de respuesta"
 
 #: pmo/pmo/report/pmo_status_report/pmo_status_report.py:167
 msgid "«Current» is today's plan evaluated against the cutoff date, not a reconstruction of the plan that existed on that date. Actual comes from dated Timesheet; completeness uses «completed_on» as a proxy."
