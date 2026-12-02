@@ -901,15 +901,17 @@ def _exc_type(r: dict) -> str:
 	NO es un clasificador de composición: «Fuera de línea base» / «Retirada del plan» son cambios de
 	composición del plan (se ven en el Gantt), no desviaciones, y no llegan aquí salvo que además tengan
 	una desviación temporal real (en cuyo caso se etiquetan por ESA razón, p. ej. «Excede compromiso»)."""
+	# Claves de clasificación ESTABLES en inglés (canónicas); la presentación las traduce vía _(). NO es texto
+	# visible crudo: el template compara estas claves y muestra _(type)/_(dev_ref). "—" es neutro (sin desviación).
 	if r.get("overdue_at_status_date"):
-		return "Vencida"
+		return N_("Overdue")
 	slip = r.get("slip_days")
 	if slip is not None and slip > 0:
-		return "Hito desviado" if r.get("is_milestone") else "Desplazada"
+		return N_("Deviated milestone") if r.get("is_milestone") else N_("Shifted")
 	if slip is not None and slip < 0:
-		return "Adelantada"
+		return N_("Ahead")
 	if r.get("exceeds_deadline"):
-		return "Excede compromiso"
+		return N_("Exceeds commitment")
 	return "—"
 
 
@@ -917,13 +919,13 @@ def _exc_deviation(rtype: str, r: dict) -> tuple:
 	"""Desviación CON su referencia inequívoca (2.1). «Excede compromiso» se mide contra la fecha
 	comprometida (`current_exp_end - pmo_deadline`); el resto contra la línea base (`slip_days`). Compone
 	fechas canónicas; no crea métricas."""
-	if rtype == "Excede compromiso":
+	if rtype == N_("Exceeds commitment"):
 		cur, dl = r.get("current_exp_end_date"), r.get("pmo_deadline")
 		if cur and dl:
-			return (getdate(cur) - getdate(dl)).days, "compromiso"
+			return (getdate(cur) - getdate(dl)).days, N_("commitment")
 		return None, None
 	slip = r.get("slip_days")
-	return (slip, "línea base") if slip is not None else (None, None)
+	return (slip, N_("baseline")) if slip is not None else (None, None)
 
 
 def _schedule_deviations(project: str, ind: dict, baseline_snap, current_snap) -> list:
@@ -1173,12 +1175,12 @@ def get_financial_html(project: str, cutoff: str | None = None) -> str:
 # Microcopy instructivo (es-MX): «por qué todavía no corresponde» cuando el control está not_applicable.
 # Solo orientación de presentación; la clasificación real la produce el motor (_evaluate).
 CONTROL_NA_REASON = {
-	"acta": "Aplica mientras el proyecto está en ejecución (Open/On hold).",
-	"baseline": "Aplica mientras el proyecto está en ejecución (Open/On hold).",
-	"risk": "Se habilita al establecer la primera línea base.",
-	"change": "Sin solicitudes de cambio registradas todavía.",
-	"closure": "Se habilita cuando el proyecto termina (Completed/Cancelled).",
-	"review": "Se habilita después de emitir el cierre.",
+	"acta": N_("Applies while the project is in execution (Open/On hold)."),
+	"baseline": N_("Applies while the project is in execution (Open/On hold)."),
+	"risk": N_("Enabled when the first baseline is set."),
+	"change": N_("No change requests recorded yet."),
+	"closure": N_("Enabled when the project finishes (Completed/Cancelled)."),
+	"review": N_("Enabled after the closure is issued."),
 }
 _CONTROL_CREATE_DT = {
 	"acta": "PMO Project Handoff",
@@ -1258,7 +1260,7 @@ def project_governance_state(project: str) -> dict:
 				"state": state,
 				"situation": c.get("situation"),
 				"action_owner": c.get("action_owner"),
-				"na_reason": CONTROL_NA_REASON[key] if state == STATE_NO_APLICA else None,
+				"na_reason": _(CONTROL_NA_REASON[key]) if state == STATE_NO_APLICA else None,
 				"existing": existing.get(key) or None,
 				"counts": counts.get(key),
 				"can_create": _can_create(_CONTROL_CREATE_DT[key], project),

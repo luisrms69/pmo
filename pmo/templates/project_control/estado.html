@@ -213,14 +213,14 @@
   <thead><tr><th>{{ _("Type") }}</th><th>{{ _("Task / Milestone") }}</th><th>{{ _("Owner") }}</th><th>{{ _("Baseline finish") }}</th><th>{{ _("Current plan finish") }}</th><th class="num">{{ _("Deviation") }}</th><th>{{ _("Status") }}</th></tr></thead>
   <tbody>
   {% for r in sv.deviations %}
-    {%- set cls = ('over' if r.type == 'Vencida' else ('ms' if 'Hito' in r.type else ('shift' if r.type in ('Desplazada','Excede compromiso') else 'ok'))) -%}
+    {%- set cls = ('over' if r.type == 'Overdue' else ('ms' if 'milestone' in r.type else ('shift' if r.type in ('Shifted','Exceeds commitment') else 'ok'))) -%}
     <tr>
-      <td><span class="typ"><span class="dot {{ cls }}"></span>{{ r.type }}</span></td>
+      <td><span class="typ"><span class="dot {{ cls }}"></span>{{ _(r.type) }}</span></td>
       <td>{% if r.is_milestone %}&#9670; {% endif %}<span class="tlink" data-task="{{ r.name }}">{{ r.subject }}</span></td>
       <td>{{ d(r.owner) }}</td>
       <td>{{ d(r.baseline_exp_end_date) }}</td>
       <td>{{ d(r.current_exp_end_date) }}</td>
-      <td class="num {% if (r.dev_days or 0) > 0 %}bad{% endif %}">{% if r.dev_days is none %}—{% else %}{% if r.dev_days > 0 %}+{% endif %}{{ r.dev_days }} d vs {{ r.dev_ref }}{% endif %}</td>
+      <td class="num {% if (r.dev_days or 0) > 0 %}bad{% endif %}">{% if r.dev_days is none %}—{% else %}{% if r.dev_days > 0 %}+{% endif %}{{ r.dev_days }} d vs {{ _(r.dev_ref) }}{% endif %}</td>
       <td>{{ d(r.status) }}</td>
     </tr>
   {% endfor %}

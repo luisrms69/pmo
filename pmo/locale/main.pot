@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PMO VERSION\n"
 "Report-Msgid-Bugs-To: it@buzola.mx\n"
-"POT-Creation-Date: 2026-12-02 16:52-0723\n"
-"PO-Revision-Date: 2026-12-02 16:52-0723\n"
+"POT-Creation-Date: 2026-12-02 17:40-0723\n"
+"PO-Revision-Date: 2026-12-02 17:40-0723\n"
 "Last-Translator: it@buzola.mx\n"
 "Language-Team: it@buzola.mx\n"
 "MIME-Version: 1.0\n"
@@ -295,6 +295,10 @@ msgstr ""
 msgid "Aggregated capacity and load"
 msgstr ""
 
+#: pmo/project_control.py:912
+msgid "Ahead"
+msgstr ""
+
 #. Label of the scope_high_level (Small Text) field in DocType 'PMO Project
 #. Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:133
@@ -354,6 +358,10 @@ msgstr ""
 #. Label of the applies (Select) field in DocType 'PMO Project Risk Item'
 #: pmo/pmo/doctype/pmo_project_risk_item/pmo_project_risk_item.json:54
 msgid "Applies"
+msgstr ""
+
+#: pmo/project_control.py:1178 pmo/project_control.py:1179
+msgid "Applies while the project is in execution (Open/On hold)."
 msgstr ""
 
 #: pmo/public/js/pmo_change_request.js:95
@@ -1341,6 +1349,10 @@ msgstr ""
 msgid "Deviated"
 msgstr ""
 
+#: pmo/project_control.py:910
+msgid "Deviated milestone"
+msgstr ""
+
 #: pmo/templates/project_control/estado.html:213
 msgid "Deviation"
 msgstr ""
@@ -1496,6 +1508,18 @@ msgstr ""
 msgid "Empresa"
 msgstr ""
 
+#: pmo/project_control.py:1183
+msgid "Enabled after the closure is issued."
+msgstr ""
+
+#: pmo/project_control.py:1180
+msgid "Enabled when the first baseline is set."
+msgstr ""
+
+#: pmo/project_control.py:1182
+msgid "Enabled when the project finishes (Completed/Cancelled)."
+msgstr ""
+
 #: pmo/pmo/report/pmo_status_report/pmo_status_report.py:45
 #: pmo/project_control.py:103 pmo/templates/project_control/executive.html:164
 #: pmo/templates/project_control/executive.html:179
@@ -1559,6 +1583,10 @@ msgstr ""
 #. Request'
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.json:295
 msgid "Exact Addendum version (Quotation) that governance approved. Captured server-side when the change is Approved; updated by 'Reapprove addendum version' if a divergent new version is issued."
+msgstr ""
+
+#: pmo/project_control.py:914 pmo/project_control.py:922
+msgid "Exceeds commitment"
 msgstr ""
 
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:492
@@ -2483,6 +2511,10 @@ msgstr ""
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:646
 msgid "No change requests"
+msgstr ""
+
+#: pmo/project_control.py:1181
+msgid "No change requests recorded yet."
 msgstr ""
 
 #: pmo/pmo/report/pmo_status_report/pmo_status_report.py:99
@@ -4097,6 +4129,10 @@ msgstr ""
 msgid "Shift Type"
 msgstr ""
 
+#: pmo/project_control.py:910
+msgid "Shifted"
+msgstr ""
+
 #. Description of the 'Affects authorized plan?' (Select) field in DocType 'PMO
 #. Project Risk'
 #: pmo/pmo/doctype/pmo_project_risk/pmo_project_risk.json:123
@@ -5170,12 +5206,20 @@ msgstr ""
 msgid "awaiting PMO"
 msgstr ""
 
+#: pmo/project_control.py:928
+msgid "baseline"
+msgstr ""
+
 #: pmo/templates/project_control/resumen.html:202
 msgid "behind"
 msgstr ""
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:184
 msgid "coming soon"
+msgstr ""
+
+#: pmo/project_control.py:925
+msgid "commitment"
 msgstr ""
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:907

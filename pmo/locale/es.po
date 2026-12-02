@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PMO VERSION\n"
 "Report-Msgid-Bugs-To: it@buzola.mx\n"
-"POT-Creation-Date: 2026-12-02 16:52-0923\n"
+"POT-Creation-Date: 2026-12-02 17:40-0923\n"
 "PO-Revision-Date: 2026-09-10 02:54-0600\n"
 "Last-Translator: it@buzola.mx\n"
 "Language: es\n"
@@ -296,6 +296,10 @@ msgstr "Disponibilidad agregada"
 msgid "Aggregated capacity and load"
 msgstr "Capacidad y carga agregadas"
 
+#: pmo/project_control.py:912
+msgid "Ahead"
+msgstr "Adelantada"
+
 #. Label of the scope_high_level (Small Text) field in DocType 'PMO Project
 #. Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:133
@@ -356,6 +360,10 @@ msgstr "Aplicado al Proyecto"
 #: pmo/pmo/doctype/pmo_project_risk_item/pmo_project_risk_item.json:54
 msgid "Applies"
 msgstr "Aplica"
+
+#: pmo/project_control.py:1178 pmo/project_control.py:1179
+msgid "Applies while the project is in execution (Open/On hold)."
+msgstr "Aplica mientras el proyecto está en ejecución (Open/On hold)."
 
 #: pmo/public/js/pmo_change_request.js:95
 msgid "Apply addendum to Project"
@@ -1342,6 +1350,10 @@ msgstr "Descripción detallada del cambio solicitado."
 msgid "Deviated"
 msgstr "Desviado"
 
+#: pmo/project_control.py:910
+msgid "Deviated milestone"
+msgstr "Hito desviado"
+
 #: pmo/templates/project_control/estado.html:213
 msgid "Deviation"
 msgstr "Desviación"
@@ -1497,6 +1509,18 @@ msgstr ""
 msgid "Empresa"
 msgstr ""
 
+#: pmo/project_control.py:1183
+msgid "Enabled after the closure is issued."
+msgstr "Se habilita después de emitir el cierre."
+
+#: pmo/project_control.py:1180
+msgid "Enabled when the first baseline is set."
+msgstr "Se habilita al establecer la primera línea base."
+
+#: pmo/project_control.py:1182
+msgid "Enabled when the project finishes (Completed/Cancelled)."
+msgstr "Se habilita cuando el proyecto termina (Completed/Cancelled)."
+
 #: pmo/pmo/report/pmo_status_report/pmo_status_report.py:45
 #: pmo/project_control.py:103 pmo/templates/project_control/executive.html:164
 #: pmo/templates/project_control/executive.html:179
@@ -1561,6 +1585,10 @@ msgstr "Notas de evaluación"
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.json:295
 msgid "Exact Addendum version (Quotation) that governance approved. Captured server-side when the change is Approved; updated by 'Reapprove addendum version' if a divergent new version is issued."
 msgstr "Versión exacta de la addenda (Cotización) que aprobó la gobernanza. Se captura server-side cuando el cambio se Aprueba; se actualiza con «Re-aprobar versión de la addenda» si se emite una versión nueva divergente."
+
+#: pmo/project_control.py:914 pmo/project_control.py:922
+msgid "Exceeds commitment"
+msgstr "Excede compromiso"
 
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:492
 msgid "Exceptions"
@@ -2486,6 +2514,10 @@ msgstr "No hay capacidad resoluble (sin turno ni predeterminado) para {0} el {1}
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:646
 msgid "No change requests"
 msgstr "Sin solicitudes de cambio"
+
+#: pmo/project_control.py:1181
+msgid "No change requests recorded yet."
+msgstr "Sin solicitudes de cambio registradas todavía."
 
 #: pmo/pmo/report/pmo_status_report/pmo_status_report.py:99
 msgid "No committed date"
@@ -4102,6 +4134,10 @@ msgstr "Se fija cuando el cuestionario de riesgos se confirma como revisado (usa
 msgid "Shift Type"
 msgstr "Tipo de turno"
 
+#: pmo/project_control.py:910
+msgid "Shifted"
+msgstr "Desplazada"
+
 #. Description of the 'Affects authorized plan?' (Select) field in DocType 'PMO
 #. Project Risk'
 #: pmo/pmo/doctype/pmo_project_risk/pmo_project_risk.json:123
@@ -5177,6 +5213,10 @@ msgstr "disponible (&gt;0)"
 msgid "awaiting PMO"
 msgstr "espera decisión PMO"
 
+#: pmo/project_control.py:928
+msgid "baseline"
+msgstr "línea base"
+
 #: pmo/templates/project_control/resumen.html:202
 msgid "behind"
 msgstr "de atraso"
@@ -5184,6 +5224,10 @@ msgstr "de atraso"
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:184
 msgid "coming soon"
 msgstr "próximamente"
+
+#: pmo/project_control.py:925
+msgid "commitment"
+msgstr "compromiso"
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:907
 msgid "committed (0)"
