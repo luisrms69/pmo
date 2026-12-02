@@ -50,7 +50,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Proyecto",
+   "label": "Project",
    "options": "Project",
    "reqd": 1,
    "set_only_once": 1
@@ -60,7 +60,7 @@
    "fieldname": "handoff_date",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Fecha del acta",
+   "label": "Record date",
    "reqd": 1
   },
   {
@@ -68,16 +68,16 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Responsable del proyecto. Se toma del proyecto; no se edita aquí.",
+   "description": "Project manager. Taken from the project; not edited here.",
    "fetch_from": "project.pmo_project_manager",
    "fieldname": "project_manager",
    "fieldtype": "Link",
-   "label": "Responsable del proyecto",
+   "label": "Project manager",
    "options": "User",
    "read_only": 1
   },
   {
-   "description": "Fecha de terminación que la organización se compromete a cumplir al iniciar el proyecto.",
+   "description": "Completion date the organization commits to meet when starting the project.",
    "fieldname": "committed_end_date",
    "fieldtype": "Date",
    "in_list_view": 1,
@@ -90,10 +90,10 @@
    "label": "Responsables"
   },
   {
-   "description": "Persona a cargo del día a día de la ejecución del proyecto.",
+   "description": "Person in charge of the project's day-to-day execution.",
    "fieldname": "operational_owner",
    "fieldtype": "Link",
-   "label": "Responsable operativo interno",
+   "label": "Internal operational owner",
    "options": "Employee",
    "reqd": 1
   },
@@ -102,11 +102,11 @@
    "fieldname": "operational_owner_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Nombre del responsable operativo",
+   "label": "Operational owner name",
    "read_only": 1
   },
   {
-   "description": "Persona de contacto principal en el cliente. Se muestran los contactos de este cliente.",
+   "description": "Main contact person at the client. The client's contacts are shown.",
    "fieldname": "customer_contact",
    "fieldtype": "Link",
    "label": "Contacto principal del cliente",
@@ -116,56 +116,56 @@
   {
    "fieldname": "section_scope",
    "fieldtype": "Section Break",
-   "label": "Objetivo y alcance"
+   "label": "Objective and scope"
   },
   {
-   "description": "El resultado o beneficio que busca lograr el proyecto, en una o dos frases.",
+   "description": "The outcome or benefit the project aims to achieve, in one or two sentences.",
    "fieldname": "project_objective",
    "fieldtype": "Small Text",
-   "label": "Objetivo del proyecto",
-   "placeholder": "Ej.: implementar inventario y capacitar al almacén · migrar la contabilidad al nuevo ERP · dejar operativo el portal de clientes",
+   "label": "Project objective",
+   "placeholder": "e.g., implement inventory and train the warehouse · migrate accounting to the new ERP · bring the customer portal into operation",
    "reqd": 1
   },
   {
-   "description": "Qué abarca el proyecto a grandes rasgos, sin el detalle de las tareas.",
+   "description": "What the project covers at a high level, without the detail of the tasks.",
    "fieldname": "scope_high_level",
    "fieldtype": "Small Text",
    "label": "Alcance de alto nivel",
-   "placeholder": "Ej.: configuración, migración de datos y capacitación · parametrización y 2 ciclos de pruebas · integración y soporte de arranque",
+   "placeholder": "e.g., configuration, data migration and training · parameterization and 2 test cycles · integration and go-live support",
    "reqd": 1
   },
   {
    "fieldname": "section_transfer",
    "fieldtype": "Section Break",
-   "label": "Transferencia a ejecución"
+   "label": "Transfer to execution"
   },
   {
-   "description": "Lo que el equipo necesita para arrancar: acuerdos del inicio, pendientes conocidos, dependencias y decisiones ya tomadas.",
+   "description": "What the team needs to get started: kickoff agreements, known pending items, dependencies and decisions already made.",
    "fieldname": "handoff_summary",
    "fieldtype": "Small Text",
-   "label": "Resumen para el equipo",
+   "label": "Summary for the team",
    "placeholder": "Ej.: Acuerdos del kickoff, pendientes abiertos y dependencias con el cliente o terceros.",
    "reqd": 1
   },
   {
-   "description": "Todas estas confirmaciones son obligatorias para emitir el acta. Marca cada una solo cuando se haya verificado realmente.",
+   "description": "All these confirmations are required to issue the record. Check each one only when it has actually been verified.",
    "fieldname": "section_transfer_checks",
    "fieldtype": "Section Break",
-   "label": "Verificaciones para emitir el acta"
+   "label": "Checks to issue the record"
   },
   {
    "default": "0",
-   "description": "El responsable del proyecto fue informado y se coordinó con él la transferencia.",
+   "description": "The project manager was informed and the transfer to execution was coordinated with them.",
    "fieldname": "pm_informed_coordinated",
    "fieldtype": "Check",
    "label": "Responsable informado y transferencia coordinada"
   },
   {
    "default": "0",
-   "description": "El equipo necesario para el arranque fue informado de la transferencia.",
+   "description": "The team needed for start-up was informed of the transfer.",
    "fieldname": "internal_team_informed",
    "fieldtype": "Check",
-   "label": "Equipo interno necesario informado"
+   "label": "Internal team informed"
   },
   {
    "fieldname": "column_break_checks",
@@ -173,50 +173,50 @@
   },
   {
    "default": "0",
-   "description": "Las condiciones de arranque y los pendientes se revisaron con el responsable del proyecto.",
+   "description": "The start-up conditions and pending items were reviewed with the project manager.",
    "fieldname": "startup_conditions_reviewed",
    "fieldtype": "Check",
-   "label": "Condiciones de arranque y pendientes revisados"
+   "label": "Start-up conditions and pending items reviewed"
   },
   {
    "default": "0",
-   "description": "Se verificaron los requisitos para iniciar (contratos, NDAs, autorizaciones u otros), cuando aplican. No es una aprobación jurídica.",
+   "description": "The requirements to start were verified (contracts, NDAs, authorizations or others), where applicable. It is not a legal approval.",
    "fieldname": "contractual_legal_ready",
    "fieldtype": "Check",
    "label": "Requisitos contractuales y legales verificados"
   },
   {
-   "description": "Quién autorizó iniciar el proyecto y la confirmación de que esa autorización fue explícita.",
+   "description": "Who authorized starting the project and the confirmation that such authorization was explicit.",
    "fieldname": "section_authorization",
    "fieldtype": "Section Break",
-   "label": "Autorización"
+   "label": "Authorization"
   },
   {
-   "description": "Nombre y cargo de quien autorizó iniciar el proyecto (cliente, patrocinador o dirección).",
+   "description": "Name and role of whoever authorized starting the project (client, sponsor or director).",
    "fieldname": "authorized_by",
    "fieldtype": "Data",
-   "label": "Autorizado por",
+   "label": "Authorized by",
    "reqd": 1
   },
   {
    "default": "0",
-   "description": "Confirmo que la autorización para iniciar fue explícita.",
+   "description": "I confirm that the authorization to start was explicit.",
    "fieldname": "start_authorization_confirmed",
    "fieldtype": "Check",
-   "label": "Autorización explícita obtenida"
+   "label": "Explicit authorization obtained"
   },
   {
    "collapsible": 1,
-   "description": "Datos del proyecto que quedan registrados como evidencia al emitir el acta.",
+   "description": "Project data recorded as evidence when the record is issued.",
    "fieldname": "section_snapshot",
    "fieldtype": "Section Break",
-   "label": "Evidencia del acta (registrada al emitir)"
+   "label": "Record evidence (captured on issue)"
   },
   {
    "fetch_from": "project.customer",
    "fieldname": "customer",
    "fieldtype": "Link",
-   "label": "Cliente",
+   "label": "Customer",
    "options": "Customer",
    "read_only": 1
   },
@@ -229,7 +229,7 @@
    "read_only": 1
   },
   {
-   "description": "Propuesta ganada ligada al proyecto, si existe.",
+   "description": "Won proposal linked to the project, if any.",
    "fieldname": "proposal_reference",
    "fieldtype": "Link",
    "label": "Propuesta",
@@ -257,24 +257,24 @@
    "fieldname": "snapshot_schema_version",
    "fieldtype": "Int",
    "hidden": 1,
-   "label": "Versión de esquema del snapshot",
+   "label": "Snapshot schema version",
    "read_only": 1
   },
   {
    "fieldname": "snapshot_hash",
    "fieldtype": "Data",
    "hidden": 1,
-   "label": "Hash del snapshot",
+   "label": "Snapshot hash",
    "read_only": 1
   },
   {
    "collapsible": 1,
    "fieldname": "section_snapshot_data",
    "fieldtype": "Section Break",
-   "label": "Registro técnico"
+   "label": "Technical record"
   },
   {
-   "description": "Registro de la evidencia del acta (no editable).",
+   "description": "Record of the start-record evidence (not editable).",
    "fieldname": "snapshot",
    "fieldtype": "Code",
    "label": "Snapshot",
