@@ -396,7 +396,10 @@ function pmo_cycle_grid(frm, d) {
 	const extra = {
 		risk: () => {
 			const k = (c.risk && c.risk.counts) || {};
-			return k.open ? `Riesgos abiertos: ${k.open}` : "";
+			const bits = [];
+			if (k.open) bits.push(`Riesgos abiertos: ${k.open}`);
+			if (k.pending_evaluation) bits.push(`Pendientes de evaluar: ${k.pending_evaluation}`);
+			return bits.join(" · ");
 		},
 		change: () => {
 			const k = (c.change && c.change.counts) || {};
@@ -657,8 +660,17 @@ function pmo_risk_indicators(frm) {
 				frm.dashboard.add_indicator(__("Risk: not assessed"), "orange");
 				return;
 			}
-			if (!s.open) frm.dashboard.add_indicator(__("No open risks"), "green");
-			else
+			// Identificados pendientes de evaluar: visibles y bajo seguimiento (nunca se interpretan como bajos).
+			if (s.pending_evaluation)
+				frm.dashboard.add_indicator(
+					`${__("Identified, pending evaluation")}: ${s.pending_evaluation}`,
+					"orange"
+				);
+			if (!s.open) {
+				// "Sin riesgos abiertos" en verde solo si tampoco hay identificados pendientes.
+				if (!s.pending_evaluation)
+					frm.dashboard.add_indicator(__("No open risks"), "green");
+			} else
 				frm.dashboard.add_indicator(
 					`${__("Open risks")}: ${s.open}`,
 					s.needs_attention ? "red" : "blue"

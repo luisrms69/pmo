@@ -1237,7 +1237,10 @@ def project_governance_state(project: str) -> dict:
 		"risk": {
 			"assessment_exists": bool(risk.get("assessment_exists")),
 			"open": cint(risk.get("open")),
-			"needs_attention": cint(risk.get("no_owner")) + cint(risk.get("no_response")),
+			"pending_evaluation": cint(risk.get("pending_evaluation")),
+			"needs_attention": cint(risk.get("no_owner"))
+			+ cint(risk.get("no_response"))
+			+ cint(risk.get("pending_evaluation")),
 		},
 		"change": {"open": open_crs, "in_review": in_review, "total": len(crs)},
 	}

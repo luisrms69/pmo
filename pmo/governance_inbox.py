@@ -327,18 +327,24 @@ def _evaluate(f: dict) -> dict:
 			"target_name": None,
 		}
 	else:
-		deficiency = cint(risk.get("no_owner")) > 0 or cint(risk.get("no_response")) > 0
+		deficiency = (
+			cint(risk.get("no_owner")) > 0
+			or cint(risk.get("no_response")) > 0
+			or cint(risk.get("pending_evaluation")) > 0
+		)
 		if not deficiency:
 			controls[CONTROL_RISK] = {"state": STATE_COMPLETO}
 		else:
 			parts = []
+			if cint(risk.get("pending_evaluation")) > 0:
+				parts.append(f"{cint(risk['pending_evaluation'])} identificado(s) sin evaluar")
 			if cint(risk.get("no_owner")) > 0:
 				parts.append(f"{cint(risk['no_owner'])} sin responsable")
 			if cint(risk.get("no_response")) > 0:
 				parts.append(f"{cint(risk['no_response'])} sin plan de respuesta")
 			controls[CONTROL_RISK] = {
 				"state": STATE_PENDIENTE,
-				"situation": "Riesgos activos con gestión incompleta: " + ", ".join(parts),
+				"situation": "Riesgos con gestión incompleta: " + ", ".join(parts),
 				"action_owner": PM,
 				"since_date": None,  # sin fecha canónica del nacimiento de la carencia (gap reportado)
 				"target_doctype": "PMO Project Risk Assessment",

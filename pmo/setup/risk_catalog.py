@@ -51,6 +51,79 @@ RISK_QUESTION_SEED = (
 		"¿Existen riesgos de interesados o gobernanza (alineación, toma de decisiones, aprobaciones)?",
 		10,
 	),
+	# 2 preguntas adicionales por sección general (expansión a 3 por rubro; ADR-0016 R1).
+	(
+		"EXT-02",
+		"External dependencies",
+		"¿Algún proveedor o contratista clave tiene entregables sin fecha o compromiso firme?",
+		20,
+	),
+	(
+		"EXT-03",
+		"External dependencies",
+		"¿El cliente debe entregar insumos, accesos o aprobaciones de los que depende el avance?",
+		30,
+	),
+	(
+		"SCO-02",
+		"Scope & requirements",
+		"¿Los entregables o criterios de aceptación están definidos de forma ambigua?",
+		20,
+	),
+	(
+		"SCO-03",
+		"Scope & requirements",
+		"¿Es previsible que surjan cambios de alcance durante la ejecución?",
+		30,
+	),
+	(
+		"SCH-02",
+		"Schedule",
+		"¿El cronograma tiene holguras mínimas o tareas en ruta crítica sin margen?",
+		20,
+	),
+	(
+		"SCH-03",
+		"Schedule",
+		"¿Existen hitos con fecha comprometida difíciles de cumplir con el plan actual?",
+		30,
+	),
+	(
+		"COST-02",
+		"Cost / economic",
+		"¿El esfuerzo estimado podría quedarse corto frente a la complejidad real?",
+		20,
+	),
+	(
+		"COST-03",
+		"Cost / economic",
+		"¿Hay costos de terceros o insumos con precio aún no confirmado?",
+		30,
+	),
+	(
+		"RES-02",
+		"Resources & team",
+		"¿El equipo asignado tiene la experiencia requerida para este tipo de proyecto?",
+		20,
+	),
+	(
+		"RES-03",
+		"Resources & team",
+		"¿Hay dependencia de una sola persona (punto único de falla) en tareas clave?",
+		30,
+	),
+	(
+		"STK-02",
+		"Stakeholders & governance",
+		"¿Hay múltiples interesados con expectativas o prioridades divergentes?",
+		20,
+	),
+	(
+		"STK-03",
+		"Stakeholders & governance",
+		"¿La toma de decisiones o las aprobaciones podrían demorarse por la estructura de gobierno?",
+		30,
+	),
 	# --- Sección especializada: Tecnologías de Información --------------------
 	(
 		"IT-01",

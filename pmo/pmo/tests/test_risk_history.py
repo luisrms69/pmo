@@ -63,8 +63,12 @@ class TestRiskHistory(IntegrationTestCase):
 
 	def test_same_save_merged_into_single_event(self):
 		# Version (old→new) + Comment (nota) del MISMO save → UN solo evento fusionado (no dos renglones).
-		r = _risk(_project("RH Basic"), probability="High likelihood", impact="High")
-		r.status = "Managing"
+		# El estado se mueve a Managing por derivación (responsable+respuesta) y el cambio material de
+		# probabilidad (valor establecido) exige el motivo → ambos en el MISMO save.
+		r = _risk(_project("RH Basic"), probability="High likelihood", impact="High")  # Open
+		r.probability = "Medium likelihood"  # cambio material (valor establecido) → exige motivo
+		r.risk_owner = "Administrator"
+		r.response = "Plan de respuesta"
 		r.update_note = "El proveedor confirmó una nueva fecha."
 		r.save(ignore_version=False)  # Frappe desactiva Version en test por defecto; lo forzamos
 		history = get_risk_history(r.name)
@@ -78,9 +82,10 @@ class TestRiskHistory(IntegrationTestCase):
 		self.assertTrue(ev["who"] and ev["when_display"])
 
 	def test_multiple_changes_single_version_event(self):
-		r = _risk(_project("RH Multi"), probability="High likelihood", impact="High")
-		r.probability = "Medium likelihood"
-		r.status = "Managing"
+		r = _risk(_project("RH Multi"), probability="High likelihood", impact="High")  # Open
+		r.probability = "Medium likelihood"  # material (establecido) → exige motivo
+		r.risk_owner = "Administrator"
+		r.response = "Plan de respuesta"  # con responsable + evaluación completa → deriva Managing
 		r.update_note = "Reevaluación integral."
 		r.save(ignore_version=False)
 		history = get_risk_history(r.name)
@@ -90,9 +95,9 @@ class TestRiskHistory(IntegrationTestCase):
 		self.assertTrue(any(c["new"] == "Managing" for c in change["changes"]))
 
 	def test_chronological_order(self):
-		r = _risk(_project("RH Order"), probability="High likelihood", impact="High")
-		r.status = "Managing"
-		r.update_note = "Primero."
+		r = _risk(_project("RH Order"), probability="High likelihood", impact="High")  # Open
+		r.risk_owner = "Administrator"
+		r.response = "Plan de respuesta"  # deriva Managing (primer llenado, sin motivo)
 		r.save(ignore_version=False)
 		history = get_risk_history(r.name)
 		times = [e["when"] for e in history]

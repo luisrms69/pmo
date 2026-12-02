@@ -157,21 +157,24 @@ def _assessment(project):
 
 
 def _risk(project, owner=None, response=None, exposure=None, status="Open"):
-	return (
-		frappe.get_doc(
-			{
-				"doctype": "PMO Project Risk",
-				"project": project,
-				"description": "riesgo",
-				"status": status,
-				"risk_owner": owner,
-				"response": response,
-				"exposure": exposure,
-			}
-		)
-		.insert(ignore_permissions=True, ignore_mandatory=True)
-		.name
-	)
+	# La exposición se DERIVA server-side (matriz 3x3): se mapea la exposición deseada a prob/impacto. Un riesgo
+	# "evaluado" (Open/Managing) exige descripción+prob+impacto; `Identified` no (nace en blanco).
+	_MAP = {
+		"High exposure": ("High likelihood", "High"),
+		"Medium exposure": ("Medium likelihood", "Medium"),
+		"Low exposure": ("Low likelihood", "Low"),
+	}
+	prob, imp = _MAP.get(exposure, ("High likelihood", "High"))
+	doc = {
+		"doctype": "PMO Project Risk",
+		"project": project,
+		"status": status,
+		"risk_owner": owner,
+		"response": response,
+	}
+	if status != "Identified":
+		doc.update({"description": "riesgo", "probability": prob, "impact": imp})
+	return frappe.get_doc(doc).insert(ignore_permissions=True, ignore_mandatory=True).name
 
 
 def _controls_in_deviations(project):
@@ -547,14 +550,18 @@ class TestProjectGovernanceState(IntegrationTestCase):
 		p = _project("PGS-COUNTS")
 		_baseline(p)
 		_assessment(p)
-		_risk(p, owner=None, response=None)  # 1 activo con carencia
+		_risk(p, owner=None, response=None)  # 1 activo con carencia (sin dueño ni respuesta)
+		_risk(p, status="Identified")  # 1 identificado pendiente de evaluar
 		_cr(p, "In Review", docstatus=0)
 		_cr(p, "Draft", docstatus=0)
-		cmap = {c["control"]: c for c in project_governance_state(p)["controls"]}
-		self.assertEqual(cmap[CONTROL_CHANGE]["counts"]["open"], 2)
-		self.assertEqual(cmap[CONTROL_CHANGE]["counts"]["in_review"], 1)
-		self.assertGreaterEqual(cmap[CONTROL_RISK]["counts"]["needs_attention"], 1)
-		self.assertTrue(cmap[CONTROL_RISK]["counts"]["assessment_exists"])
+		rc = {c["control"]: c for c in project_governance_state(p)["controls"]}
+		self.assertEqual(rc[CONTROL_CHANGE]["counts"]["open"], 2)
+		self.assertEqual(rc[CONTROL_CHANGE]["counts"]["in_review"], 1)
+		self.assertTrue(rc[CONTROL_RISK]["counts"]["assessment_exists"])
+		# El defecto de presentación corregido: `pending_evaluation` se propaga a la tarjeta...
+		self.assertEqual(rc[CONTROL_RISK]["counts"]["pending_evaluation"], 1)
+		# ...y queda incluido en needs_attention (no_owner=1 + no_response=1 + pending=1).
+		self.assertEqual(rc[CONTROL_RISK]["counts"]["needs_attention"], 3)
 
 	def test_pending_count_matches_deviations(self):
 		p = _project("PGS-PENDING")  # Open sin nada → acta + baseline pendientes

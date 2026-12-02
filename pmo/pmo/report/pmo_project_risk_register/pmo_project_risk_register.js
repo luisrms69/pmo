@@ -16,6 +16,7 @@ frappe.query_reports["PMO Project Risk Register"] = {
 			fieldtype: "Select",
 			options: [
 				{ value: "", label: "" },
+				{ value: "Identified", label: __("Identified") },
 				{ value: "Open", label: __("Open") },
 				{ value: "Managing", label: __("Managing") },
 				{ value: "Closed", label: __("Closed") },
