@@ -12,7 +12,7 @@
 {#- sevcls: mapea el token de severidad decidido en el dominio (scheduling.py) a una clase CSS. El template
     NO decide severidad (no evalúa umbrales): solo presenta lo que el dominio ya clasificó. -#}
 {%- macro sevcls(s) -%}{% if s in ('bad','critical','breach') %}bad{% elif s == 'warn' %}warn{% elif s == 'ok' %}ok{% endif %}{%- endmacro -%}
-<div class="pmo-sch">
+<div class="pmo-sch pmo-report">
 <style>
 .pmo-sch{--acc:#2b3a67;--bl:#9aa3bd;--cur:#2490ef;color:var(--text-color);font-size:13px}
 .pmo-sch *{box-sizing:border-box}

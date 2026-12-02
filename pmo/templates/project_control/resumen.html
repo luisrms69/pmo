@@ -16,7 +16,7 @@
 {%- macro sevcls(s) -%}{% if s in ('bad','critical','breach') %}bad{% elif s == 'warn' %}warn{% elif s == 'ok' %}ok{% endif %}{%- endmacro -%}
 {%- macro hrs(x) -%}{% if x is none %}—{% else %}{{ x|int if x == x|int else x }} h{% endif %}{%- endmacro -%}
 {%- set worst = [kp.slip_committed_days or 0, kp.slip_baseline_days or 0] | max -%}
-<div class="pmo-sum">
+<div class="pmo-sum pmo-report">
 <style>
 .pmo-sum{--acc:#2b3a67;color:var(--text-color);font-size:13px}
 .pmo-sum *{box-sizing:border-box}

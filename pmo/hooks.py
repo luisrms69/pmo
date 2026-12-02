@@ -25,7 +25,8 @@ required_apps = ["erpnext", "hrms"]
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/pmo/css/pmo.css"
+# Cierre visual de los reportes HTML propios de PMO (clase `.pmo-report`, scoping propio → no afecta nativo).
+app_include_css = "/assets/pmo/css/pmo_reports.css"
 # app_include_js = "/assets/pmo/js/pmo.js"
 
 # include js, css files in header of web template

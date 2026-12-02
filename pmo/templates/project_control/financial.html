@@ -13,6 +13,7 @@
 {%- macro pctv(v) -%}{% if v is none %}—{% else %}{{ "%.0f"|format(v) }}%{% endif %}{%- endmacro -%}
 {%- macro az_(k) -%}{{ m(az[k] if az else None) }}{%- endmacro -%}
 
+<div class="pmo-report">
 <div class="pmo-pc-context"><span class="pmo-pc-cut">{{ _("Economic state:") }} <b>{{ _("current") }}</b></span></div>
 
 {% if not ec.authorized_available %}
@@ -83,4 +84,5 @@
 {% else %}
 <div class="muted">{{ _("Pending changes") }}: {{ ec.changes.pending_count }}</div>
 {% endif %}
+</div>
 {% endif %}
