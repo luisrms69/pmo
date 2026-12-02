@@ -110,12 +110,12 @@
 <div class="ctl">
   <div class="ctl-id">
     <h1>{{ pr.project_name or pr.name }}</h1>
-    <div class="meta"><b>{{ d(pr.customer_name) }}</b> · {{ pr.name }} · {{ d(pr.status) }} · Inicio {{ d(pr.start_date) }}</div>
+    <div class="meta"><b>{{ d(pr.customer_name) }}</b> · {{ pr.name }} · {{ d(pr.status) }} · {{ _("Start") }} {{ d(pr.start_date) }}</div>
   </div>
   <div class="ctl-stats">
-    <div class="ctl-stat"><div class="l">Fecha compromiso</div><div class="v">{{ d(pr.committed_end) }}</div></div>
-    <div class="ctl-stat"><div class="l">Fin pronosticado</div><div class="v">{{ d(pr.forecast_end) }}</div></div>
-    <div class="ctl-stat"><div class="l">Desvío vs compromiso</div><div class="v {% if (kp.slip_committed_days or 0) > 0 %}bad{% endif %}">{{ slip(kp.slip_committed_days) }}</div></div>
+    <div class="ctl-stat"><div class="l">{{ _("Committed date") }}</div><div class="v">{{ d(pr.committed_end) }}</div></div>
+    <div class="ctl-stat"><div class="l">{{ _("Forecast finish") }}</div><div class="v">{{ d(pr.forecast_end) }}</div></div>
+    <div class="ctl-stat"><div class="l">{{ _("Slip vs commitment") }}</div><div class="v {% if (kp.slip_committed_days or 0) > 0 %}bad{% endif %}">{{ slip(kp.slip_committed_days) }}</div></div>
   </div>
 </div>
 
@@ -177,62 +177,62 @@
 {%- endif -%}
 
 {#- B. AVANCE DEL PROYECTO -#}
-<div class="sec">Avance del proyecto</div>
+<div class="sec">{{ _("Project progress") }}</div>
 <div class="adv">
   <div class="a prog">
-    <div class="l">Progreso</div>
+    <div class="l">{{ _("Progress") }}</div>
     <div class="n">{{ kp.percent_complete }}%</div>
     <div class="bar"><span style="width:{{ kp.percent_complete }}%"></span></div>
   </div>
-  <div class="a"><div class="l">Horas planificadas</div><div class="n">{{ hrs(kp.planned_hours) }}</div></div>
-  <div class="a"><div class="l">Horas reales al corte</div><div class="n">{{ hrs(kp.actual_hours) }}</div></div>
-  <div class="a"><div class="l">Tareas vencidas</div><div class="n {% if pc.schedule.counts.overdue_at_cutoff %}bad{% endif %}">{{ d(pc.schedule.counts.overdue_at_cutoff) }}</div></div>
+  <div class="a"><div class="l">{{ _("Planned hours") }}</div><div class="n">{{ hrs(kp.planned_hours) }}</div></div>
+  <div class="a"><div class="l">{{ _("Actual hours at cutoff") }}</div><div class="n">{{ hrs(kp.actual_hours) }}</div></div>
+  <div class="a"><div class="l">{{ _("Overdue tasks") }}</div><div class="n {% if pc.schedule.counts.overdue_at_cutoff %}bad{% endif %}">{{ d(pc.schedule.counts.overdue_at_cutoff) }}</div></div>
 </div>
 
 {#- C. EXCEPCIONES Y ELEMENTOS CLAVE — paneles de control -#}
-<div class="sec">Excepciones y elementos clave</div>
+<div class="sec">{{ _("Exceptions and key items") }}</div>
 <div class="panels">
   {#- Cronograma -#}
   <div class="cp">
-    <div class="cphd"><span class="t">Cronograma</span><a class="drill pmo-sum-goto" data-view="status">Ver detalle</a></div>
+    <div class="cphd"><span class="t">{{ _("Schedule") }}</span><a class="drill pmo-sum-goto" data-view="status">{{ _("View detail") }}</a></div>
     <div class="lead">
       {%- if not pr.has_baseline -%}
-        <span class="big warn">Sin línea base</span>
+        <span class="big warn">{{ _("No baseline") }}</span>
       {%- elif worst > 0 -%}
-        <span class="big bad">+{{ worst }} d</span><span class="cap">de atraso</span>
+        <span class="big bad">+{{ worst }} d</span><span class="cap">{{ _("behind") }}</span>
       {%- else -%}
-        <span class="big ok">En plazo</span>
+        <span class="big ok">{{ _("On schedule") }}</span>
       {%- endif -%}
     </div>
     <div class="subs">
-      <div class="sub"><span class="k">Desvío vs línea base</span><span class="val {% if (kp.slip_baseline_days or 0) > 0 %}bad{% endif %}">{{ slip(kp.slip_baseline_days) }}</span></div>
-      <div class="sub"><span class="k">Desvío vs compromiso</span><span class="val {% if (kp.slip_committed_days or 0) > 0 %}bad{% endif %}">{{ slip(kp.slip_committed_days) }}</span></div>
-      <div class="sub"><span class="k">Hitos con desviación</span><span class="val {% if pc.milestones_with_deviation %}bad{% endif %}">{{ pc.milestones_with_deviation }}{% if pc.milestones_total %} / {{ pc.milestones_total }}{% endif %}</span></div>
+      <div class="sub"><span class="k">{{ _("Slip vs baseline") }}</span><span class="val {% if (kp.slip_baseline_days or 0) > 0 %}bad{% endif %}">{{ slip(kp.slip_baseline_days) }}</span></div>
+      <div class="sub"><span class="k">{{ _("Slip vs commitment") }}</span><span class="val {% if (kp.slip_committed_days or 0) > 0 %}bad{% endif %}">{{ slip(kp.slip_committed_days) }}</span></div>
+      <div class="sub"><span class="k">{{ _("Milestones with deviation") }}</span><span class="val {% if pc.milestones_with_deviation %}bad{% endif %}">{{ pc.milestones_with_deviation }}{% if pc.milestones_total %} / {{ pc.milestones_total }}{% endif %}</span></div>
     </div>
   </div>
 
   {#- Riesgos -#}
   <div class="cp">
-    <div class="cphd"><span class="t">Riesgos</span>{% if r.assessment_exists %}<a class="drill pmo-risk-manage">Ver riesgos</a>{% endif %}</div>
+    <div class="cphd"><span class="t">{{ _("Risks") }}</span>{% if r.assessment_exists %}<a class="drill pmo-risk-manage">{{ _("View risks") }}</a>{% endif %}</div>
     {%- if r.assessment_exists -%}
-    <div class="lead"><span class="big {% if r.open %}bad{% else %}ok{% endif %}">{{ r.open }}</span><span class="cap">abiertos</span></div>
+    <div class="lead"><span class="big {% if r.open %}bad{% else %}ok{% endif %}">{{ r.open }}</span><span class="cap">{{ _("open") }}</span></div>
     <div class="subs">
-      <div class="sub"><span class="k">Alta exposición</span><span class="val {% if r.high_exposure %}bad{% endif %}">{{ r.high_exposure }}</span></div>
-      <div class="sub"><span class="k">Sin responsable</span><span class="val {% if r.no_owner %}bad{% endif %}">{{ r.no_owner }}</span></div>
-      <div class="sub"><span class="k">Sin tratamiento</span><span class="val {% if r.no_response %}bad{% endif %}">{{ r.no_response }}</span></div>
+      <div class="sub"><span class="k">{{ _("High exposure") }}</span><span class="val {% if r.high_exposure %}bad{% endif %}">{{ r.high_exposure }}</span></div>
+      <div class="sub"><span class="k">{{ _("Without owner") }}</span><span class="val {% if r.no_owner %}bad{% endif %}">{{ r.no_owner }}</span></div>
+      <div class="sub"><span class="k">{{ _("Without treatment") }}</span><span class="val {% if r.no_response %}bad{% endif %}">{{ r.no_response }}</span></div>
     </div>
     {%- else -%}
-    <div class="lead"><span class="big muted" style="color:var(--text-muted)">Sin evaluar</span></div>
-    <div class="act"><button class="btn btn-primary btn-xs pmo-risk-assess" data-assessment="">Realizar evaluación</button></div>
+    <div class="lead"><span class="big muted" style="color:var(--text-muted)">{{ _("Not assessed") }}</span></div>
+    <div class="act"><button class="btn btn-primary btn-xs pmo-risk-assess" data-assessment="">{{ _("Perform assessment") }}</button></div>
     {%- endif -%}
   </div>
 
   {#- Solicitudes de cambio -#}
   <div class="cp">
-    <div class="cphd"><span class="t">Solicitudes de cambio</span><a class="drill pmo-sum-goto" data-view="change">Ver detalle</a></div>
-    <div class="lead"><span class="big {% if g.change_requests.open %}bad{% else %}ok{% endif %}">{{ g.change_requests.open }}</span><span class="cap">Solicitudes abiertas</span></div>
+    <div class="cphd"><span class="t">{{ _("Change requests") }}</span><a class="drill pmo-sum-goto" data-view="change">{{ _("View detail") }}</a></div>
+    <div class="lead"><span class="big {% if g.change_requests.open %}bad{% else %}ok{% endif %}">{{ g.change_requests.open }}</span><span class="cap">{{ _("Open requests") }}</span></div>
     <div class="subs">
-      <div class="sub"><span class="k">Solicitudes totales</span><span class="val">{{ g.change_requests.total }}</span></div>
+      <div class="sub"><span class="k">{{ _("Total requests") }}</span><span class="val">{{ g.change_requests.total }}</span></div>
     </div>
   </div>
 
@@ -240,12 +240,12 @@
   {% if pc.planning %}
   {%- set ua = pc.planning.unassigned -%}
   <div class="cp">
-    <div class="cphd"><span class="t">Planeación</span></div>
-    <div class="lead"><span class="big {% if ua.count %}bad{% else %}ok{% endif %}">{{ ua.count }}</span><span class="cap">Tasks exigibles sin responsable</span></div>
+    <div class="cphd"><span class="t">{{ _("Planning") }}</span></div>
+    <div class="lead"><span class="big {% if ua.count %}bad{% else %}ok{% endif %}">{{ ua.count }}</span><span class="cap">{{ _("Due tasks without owner") }}</span></div>
     {%- if ua.count -%}
     <div class="subs">
       {% for t in ua.tasks[:5] %}<div class="sub"><span class="k">{{ t.subject or t.name }}</span></div>{% endfor %}
-      {%- if ua.count > 5 %}<div class="sub"><span class="k" style="color:var(--text-muted)">y {{ ua.count - 5 }} más</span></div>{% endif -%}
+      {%- if ua.count > 5 %}<div class="sub"><span class="k" style="color:var(--text-muted)">{{ _("and {0} more").format(ua.count - 5) }}</span></div>{% endif -%}
     </div>
     {%- endif -%}
   </div>
@@ -255,19 +255,19 @@
   {% if pc.schedule_integrity %}
   {%- set si = pc.schedule_integrity -%}
   <div class="cp">
-    <div class="cphd"><span class="t">Revisión del cronograma</span><a class="drill pmo-sum-goto" data-view="status">Ver detalle</a></div>
-    <div class="lead"><span class="big {{ sevcls(si.sev.total) }}">{{ si.total }}</span><span class="cap">Problemas de planeación</span></div>
+    <div class="cphd"><span class="t">{{ _("Schedule review") }}</span><a class="drill pmo-sum-goto" data-view="status">{{ _("View detail") }}</a></div>
+    <div class="lead"><span class="big {{ sevcls(si.sev.total) }}">{{ si.total }}</span><span class="cap">{{ _("Planning issues") }}</span></div>
     <div class="subs">
-      <div class="sub"><span class="k">Dependencias incoherentes</span><span class="val {{ sevcls(si.sev.incoherencias) }}">{{ si.incoherencias }}</span></div>
-      <div class="sub"><span class="k">Deadlines incumplidos (plan)</span><span class="val {{ sevcls(si.sev.deadline_excedido) }}">{{ si.deadline_excedido }}</span></div>
-      {%- if si.fnlt_violada %}<div class="sub"><span class="k">Restricciones FNLT incumplidas</span><span class="val {{ sevcls(si.sev.fnlt_violada) }}">{{ si.fnlt_violada }}</span></div>{% endif -%}
-      {%- if si.snet_violada %}<div class="sub"><span class="k">Restricciones SNET incumplidas</span><span class="val {{ sevcls(si.sev.snet_violada) }}">{{ si.snet_violada }}</span></div>{% endif -%}
-      <div class="sub"><span class="k">Tareas sin fecha de inicio o fin</span><span class="val {{ sevcls(si.sev.fechas_incompletas) }}">{{ si.fechas_incompletas }}</span></div>
-      {%- if si.show_ciclos %}<div class="sub"><span class="k">Dependencias circulares</span><span class="val {{ sevcls(si.sev.ciclos) }}">{{ si.ciclos }}</span></div>{% endif -%}
-      {%- if si.fines_divergen %}<div class="sub"><span class="k" style="color:var(--text-muted)">Fechas de fin que no coinciden (ver detalle)</span></div>{% endif -%}
+      <div class="sub"><span class="k">{{ _("Inconsistent dependencies") }}</span><span class="val {{ sevcls(si.sev.incoherencias) }}">{{ si.incoherencias }}</span></div>
+      <div class="sub"><span class="k">{{ _("Missed deadlines (plan)") }}</span><span class="val {{ sevcls(si.sev.deadline_excedido) }}">{{ si.deadline_excedido }}</span></div>
+      {%- if si.fnlt_violada %}<div class="sub"><span class="k">{{ _("Unmet FNLT constraints") }}</span><span class="val {{ sevcls(si.sev.fnlt_violada) }}">{{ si.fnlt_violada }}</span></div>{% endif -%}
+      {%- if si.snet_violada %}<div class="sub"><span class="k">{{ _("Unmet SNET constraints") }}</span><span class="val {{ sevcls(si.sev.snet_violada) }}">{{ si.snet_violada }}</span></div>{% endif -%}
+      <div class="sub"><span class="k">{{ _("Tasks without start or finish date") }}</span><span class="val {{ sevcls(si.sev.fechas_incompletas) }}">{{ si.fechas_incompletas }}</span></div>
+      {%- if si.show_ciclos %}<div class="sub"><span class="k">{{ _("Circular dependencies") }}</span><span class="val {{ sevcls(si.sev.ciclos) }}">{{ si.ciclos }}</span></div>{% endif -%}
+      {%- if si.fines_divergen %}<div class="sub"><span class="k" style="color:var(--text-muted)">{{ _("Finish dates that do not match (see detail)") }}</span></div>{% endif -%}
       {#- Calendario del cronograma (Schedule Readiness): estado/label/sev resueltos en el dominio. -#}
       {%- set cal = pc.schedule_calendar -%}
-      {%- if cal and cal.short %}<div class="sub"><span class="k">Calendario del cronograma</span><span class="val {{ sevcls(cal.sev) }}">{{ cal.short }}</span></div>{% endif -%}
+      {%- if cal and cal.short %}<div class="sub"><span class="k">{{ _("Schedule calendar") }}</span><span class="val {{ sevcls(cal.sev) }}">{{ cal.short }}</span></div>{% endif -%}
     </div>
   </div>
   {% endif %}
@@ -277,18 +277,18 @@
   {% if pc.schedule_slack and pc.schedule_slack.evaluable %}
   {%- set sk = pc.schedule_slack -%}
   <div class="cp">
-    <div class="cphd"><span class="t">Holgura de tareas</span><a class="drill pmo-sum-goto" data-view="status">Ver detalle</a></div>
-    <div class="lead"><span class="big {{ sevcls(sk.sev.critical_count) }}">{{ sk.critical_count }}</span><span class="cap">Tareas en ruta crítica</span></div>
+    <div class="cphd"><span class="t">{{ _("Task slack") }}</span><a class="drill pmo-sum-goto" data-view="status">{{ _("View detail") }}</a></div>
+    <div class="lead"><span class="big {{ sevcls(sk.sev.critical_count) }}">{{ sk.critical_count }}</span><span class="cap">{{ _("Tasks on the critical path") }}</span></div>
     <div class="subs">
-      <div class="sub"><span class="k">Holgura total mínima</span><span class="val {{ sevcls(sk.sev.min_total_slack) }}">{{ sk.min_total_slack_label }}</span></div>
-      {%- if sk.show_committed_margin %}<div class="sub"><span class="k">Margen vs fecha comprometida</span><span class="val {{ sevcls(sk.sev.committed_margin) }}">{{ sk.committed_margin_label }}</span></div>{% endif -%}
-      {%- if sk.show_deadline_breach %}<div class="sub"><span class="k">Deadlines incumplidos (cálculo)</span><span class="val {{ sevcls(sk.sev.deadline_breach) }}">{{ sk.deadline_breach_count }}</span></div>{% endif -%}
+      <div class="sub"><span class="k">{{ _("Minimum total slack") }}</span><span class="val {{ sevcls(sk.sev.min_total_slack) }}">{{ sk.min_total_slack_label }}</span></div>
+      {%- if sk.show_committed_margin %}<div class="sub"><span class="k">{{ _("Margin vs committed date") }}</span><span class="val {{ sevcls(sk.sev.committed_margin) }}">{{ sk.committed_margin_label }}</span></div>{% endif -%}
+      {%- if sk.show_deadline_breach %}<div class="sub"><span class="k">{{ _("Missed deadlines (computed)") }}</span><span class="val {{ sevcls(sk.sev.deadline_breach) }}">{{ sk.deadline_breach_count }}</span></div>{% endif -%}
       {#- Ruta crítica (ADR-0017, I.3): periodo y duración compactos; el detalle/secuencia vive en Estado. -#}
       {%- set cp = pc.critical_path -%}
       {%- if cp.show %}
-      <div class="sub"><span class="k">Duración ruta crítica</span><span class="val">{{ cp.duration_working_days }} d</span></div>
-      <div class="sub"><span class="k">Periodo de la ruta crítica</span><span class="val">{{ cp.start }} → {{ cp.end }}</span></div>
-      {%- if cp.multi_branch %}<div class="sub"><span class="k">Ramas críticas</span><span class="val {{ sevcls(cp.sev.multi_branch) }}">{{ cp.branch_count }}</span></div>{% endif -%}
+      <div class="sub"><span class="k">{{ _("Critical path duration") }}</span><span class="val">{{ cp.duration_working_days }} d</span></div>
+      <div class="sub"><span class="k">{{ _("Critical path period") }}</span><span class="val">{{ cp.start }} → {{ cp.end }}</span></div>
+      {%- if cp.multi_branch %}<div class="sub"><span class="k">{{ _("Critical branches") }}</span><span class="val {{ sevcls(cp.sev.multi_branch) }}">{{ cp.branch_count }}</span></div>{% endif -%}
       {%- endif -%}
     </div>
   </div>
@@ -296,36 +296,36 @@
 </div>
 
 {#- D. GOBERNANZA — franja compacta secundaria -#}
-<div class="sec">Gobernanza del proyecto</div>
+<div class="sec">{{ _("Project governance") }}</div>
 <div class="gov">
   <div class="gi">
-    <span class="gl">Acta de transferencia</span>
+    <span class="gl">{{ _("Handoff record") }}</span>
     <span class="gr">
-      {%- if g.handoff.available -%}<span class="st ok">Emitida</span><div class="ref"><a class="pmo-sum-doc" data-doctype="PMO Project Handoff" data-name="{{ g.handoff.reference }}">{{ g.handoff.reference }}</a></div>
-      {%- else -%}<span class="st warn">Pendiente</span>{%- endif -%}
+      {%- if g.handoff.available -%}<span class="st ok">{{ _("Issued") }}</span><div class="ref"><a class="pmo-sum-doc" data-doctype="PMO Project Handoff" data-name="{{ g.handoff.reference }}">{{ g.handoff.reference }}</a></div>
+      {%- else -%}<span class="st warn">{{ _("Pending") }}</span>{%- endif -%}
     </span>
   </div>
   <div class="gi">
-    <span class="gl">Línea base vigente</span>
+    <span class="gl">{{ _("Effective baseline") }}</span>
     <span class="gr">
-      {%- if g.baseline.available -%}<span class="st ok">Vigente</span><div class="ref"><a class="pmo-sum-doc" data-doctype="PMO Project Baseline" data-name="{{ g.baseline.reference }}">{{ g.baseline.reference }}</a></div>
-      {%- else -%}<span class="st warn">Sin línea base</span>{%- endif -%}
+      {%- if g.baseline.available -%}<span class="st ok">{{ _("Effective") }}</span><div class="ref"><a class="pmo-sum-doc" data-doctype="PMO Project Baseline" data-name="{{ g.baseline.reference }}">{{ g.baseline.reference }}</a></div>
+      {%- else -%}<span class="st warn">{{ _("No baseline") }}</span>{%- endif -%}
     </span>
   </div>
   <div class="gi">
-    <span class="gl">Cierre</span>
+    <span class="gl">{{ _("Closure") }}</span>
     <span class="gr">
-      {%- if g.closure.available -%}<span class="st ok">Emitido</span><div class="ref"><a class="pmo-sum-doc" data-doctype="PMO Project Closure" data-name="{{ g.closure.reference }}">{{ g.closure.reference }}</a></div>
-      {%- elif gf.needs_closure -%}<span class="st warn">Pendiente</span>
-      {%- else -%}<span class="st muted">No requerido</span>{%- endif -%}
+      {%- if g.closure.available -%}<span class="st ok">{{ _("Issued") }}</span><div class="ref"><a class="pmo-sum-doc" data-doctype="PMO Project Closure" data-name="{{ g.closure.reference }}">{{ g.closure.reference }}</a></div>
+      {%- elif gf.needs_closure -%}<span class="st warn">{{ _("Pending") }}</span>
+      {%- else -%}<span class="st muted">{{ _("Not required") }}</span>{%- endif -%}
     </span>
   </div>
   <div class="gi">
-    <span class="gl">Revisión</span>
+    <span class="gl">{{ _("Review") }}</span>
     <span class="gr">
-      {%- if g.review.available -%}<span class="st ok">Emitida</span><div class="ref"><a class="pmo-sum-doc" data-doctype="PMO Post-Project Review" data-name="{{ g.review.reference }}">{{ g.review.reference }}</a></div>
-      {%- elif gf.needs_review -%}<span class="st warn">Pendiente</span>
-      {%- else -%}<span class="st muted">No requerido</span>{%- endif -%}
+      {%- if g.review.available -%}<span class="st ok">{{ _("Issued") }}</span><div class="ref"><a class="pmo-sum-doc" data-doctype="PMO Post-Project Review" data-name="{{ g.review.reference }}">{{ g.review.reference }}</a></div>
+      {%- elif gf.needs_review -%}<span class="st warn">{{ _("Pending") }}</span>
+      {%- else -%}<span class="st muted">{{ _("Not required") }}</span>{%- endif -%}
     </span>
   </div>
 </div>

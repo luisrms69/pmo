@@ -642,8 +642,8 @@ class TestSummaryView(IntegrationTestCase):
 		self.assertNotIn("costs", kw["sections"])
 		# Derivación de presentación: hitos con desviación = milestones con slip>0 (1 de 3).
 		self.assertIn("1 / 3", html)
-		self.assertIn("Avance del proyecto", html)
-		self.assertIn("Gobernanza del proyecto", html)
+		self.assertIn("Project progress", html)
+		self.assertIn("Project governance", html)
 
 	def test_render_blocks_and_semantics_es_mx(self):
 		html = self._render(self._ctx(with_derived=True))
@@ -655,18 +655,18 @@ class TestSummaryView(IntegrationTestCase):
 		self.assertIn("68%", html)  # progreso
 		self.assertIn("120 h", html)  # horas planificadas
 		# Riesgos: señales existentes (sin agregado artificial de "requieren atención")
-		self.assertIn("Sin responsable", html)
-		self.assertIn("Sin tratamiento", html)
+		self.assertIn("Without owner", html)
+		self.assertIn("Without treatment", html)
 		self.assertNotIn("Requieren atención", html)
 		self.assertNotIn("Requiere atención", html)
 		# Cambios: solo totales / abiertas
-		self.assertIn("Solicitudes totales", html)
-		self.assertIn("Solicitudes abiertas", html)
+		self.assertIn("Total requests", html)
+		self.assertIn("Open requests", html)
 		# Gobernanza: Acta de transferencia (NO "Charter"); Cierre/Revisión "No requerido"
-		self.assertIn("Acta de transferencia", html)
+		self.assertIn("Handoff record", html)
 		self.assertNotIn("Charter", html)
 		self.assertIn("BL-002", html)  # línea base vigente
-		self.assertIn("No requerido", html)  # closure/review no requeridos
+		self.assertIn("Not required", html)  # closure/review no requeridos
 
 	def test_no_costs_block_in_summary(self):
 		# Economía vive en la pestaña Financiera: el Resumen no la muestra aunque el gate pasara.
@@ -1018,29 +1018,29 @@ class TestScheduleView(IntegrationTestCase):
 		with patch("pmo.project_control._schedule_view", return_value=dict(self._sv())):
 			html = get_schedule_html("PROJ-X", cutoff="2026-09-30")
 		# 4 bloques es-MX
-		self.assertIn("Estado del cronograma", html)
-		self.assertIn("línea base vs plan vigente", html)
-		self.assertIn("Estado de ejecución", html)
+		self.assertIn("Schedule status", html)
+		self.assertIn("baseline vs current plan", html)
+		self.assertIn("Execution status", html)
 		# Renombrado: el bloque responde «¿dónde está desviado el cronograma?».
-		self.assertIn("Desviaciones del cronograma", html)
+		self.assertIn("Schedule deviations", html)
 		self.assertNotIn("Excepciones del cronograma", html)
 		# semántica: "plan vigente", NO "pronosticado"
-		self.assertIn("Fin plan vigente", html)
+		self.assertIn("Current plan finish", html)
 		self.assertNotIn("pronosticado", html.lower())
 		# Gantt: barras + corte + drill a Task
-		self.assertIn("Línea base", html)
-		self.assertIn("Plan vigente", html)
+		self.assertIn("Baseline", html)
+		self.assertIn("Current plan", html)
 		self.assertIn('data-task="T1"', html)
 		# 2.1 — desviación con referencia inequívoca (línea base vs compromiso)
 		self.assertIn("5 d vs línea base", html)
 		self.assertIn("5 d vs compromiso", html)
 		# Composición (añadida/retirada) se diferencia en la LEYENDA del Gantt, no como fila de desviación.
-		self.assertIn("Fuera de línea base", html)
-		self.assertIn("Retirada del plan", html)
+		self.assertIn("Outside baseline", html)
+		self.assertIn("Removed from plan", html)
 		# ejecución (barra segmentada) + total
-		self.assertIn("Total tareas", html)
+		self.assertIn("Total tasks", html)
 		# Sección 5 (consumo de esfuerzo por tarea) SÍ aparece en Estado/Cronograma (rescate de PvA).
-		self.assertIn("Consumo de esfuerzo por tarea", html)
+		self.assertIn("Effort consumption by task", html)
 		# Pero NO se etiqueta como "planificado al corte": expected_time es presupuesto TOTAL, no plan a la
 		# fecha. Economía / riesgos / gobernanza siguen FUERA de esta pestaña.
 		for token in (

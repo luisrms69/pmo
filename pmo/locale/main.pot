@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PMO VERSION\n"
 "Report-Msgid-Bugs-To: it@buzola.mx\n"
-"POT-Creation-Date: 2026-12-02 14:19-0723\n"
-"PO-Revision-Date: 2026-12-02 14:19-0723\n"
+"POT-Creation-Date: 2026-12-02 16:03-0723\n"
+"PO-Revision-Date: 2026-12-02 16:03-0723\n"
 "Last-Translator: it@buzola.mx\n"
 "Language-Team: it@buzola.mx\n"
 "MIME-Version: 1.0\n"
@@ -21,6 +21,11 @@ msgstr ""
 #: pmo/pmo/report/pmo_planned_vs_actual/pmo_planned_vs_actual.py:138
 #: pmo/pmo/report/pmo_portfolio/pmo_portfolio.py:198
 msgid "% Consumed"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:241
+#, python-format
+msgid "% consumed"
 msgstr ""
 
 #: pmo/project_control.py:95 pmo/templates/project_control/executive.html:105
@@ -38,6 +43,38 @@ msgstr ""
 
 #: pmo/pmo/report/pmo_baseline_comparison/pmo_baseline_comparison.py:116
 msgid "(Project)"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:126
+msgid "1. Schedule status"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:137
+msgid "2. Schedule — baseline vs current plan"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:186
+msgid "3. Execution status (tasks)"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:209
+msgid "4. Schedule deviations"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:237
+msgid "5. Effort consumption by task"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:270
+msgid "6. Schedule review"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:339
+msgid "7. Task slack"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:379
+msgid "8. Critical path"
 msgstr ""
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:405
@@ -161,8 +198,13 @@ msgstr ""
 msgid "Actual confidential"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:241
+msgid "Actual hours (accumulated at cutoff)"
+msgstr ""
+
 #: pmo/pmo/report/pmo_planned_vs_actual/pmo_planned_vs_actual.py:103
 #: pmo/pmo/report/pmo_planned_vs_actual/pmo_planned_vs_actual.py:130
+#: pmo/templates/project_control/resumen.html:188
 msgid "Actual hours at cutoff"
 msgstr ""
 
@@ -537,7 +579,8 @@ msgstr ""
 msgid "Backing Change Request (optional)"
 msgstr ""
 
-#: pmo/project_control.py:83 pmo/templates/project_control/executive.html:74
+#: pmo/project_control.py:83 pmo/templates/project_control/estado.html:139
+#: pmo/templates/project_control/executive.html:74
 msgid "Baseline"
 msgstr ""
 
@@ -556,6 +599,11 @@ msgstr ""
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:348
 msgid "Baseline Comparison needs two submitted baselines of this Project. This Project does not have enough yet."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:129
+#: pmo/templates/project_control/estado.html:213
+msgid "Baseline finish"
 msgstr ""
 
 #: pmo/public/js/project_pmo.js:495
@@ -580,6 +628,10 @@ msgstr ""
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:793
 #, python-brace-format
 msgid "Baseline set: {0}"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:131
+msgid "Baseline slip"
 msgstr ""
 
 #. Description of the 'After baseline' (Link) field in DocType 'PMO Change
@@ -621,7 +673,17 @@ msgstr ""
 #: pmo/health.py:26 pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:292
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:323
 #: pmo/pmo/report/pmo_portfolio/pmo_portfolio.py:246
+#: pmo/templates/project_control/estado.html:109
 msgid "Behind"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:313
+msgid "Boundary on a non-working day"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:391
+#, python-brace-format
+msgid "Branch {0}"
 msgstr ""
 
 #: pmo/public/js/project_pmo.js:161
@@ -715,6 +777,7 @@ msgid "Change Requests"
 msgstr ""
 
 #: pmo/public/js/project_pmo.js:521
+#: pmo/templates/project_control/resumen.html:232
 msgid "Change requests"
 msgstr ""
 
@@ -737,6 +800,10 @@ msgstr ""
 msgid "Ciclo de Gobernanza"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:266
+msgid "Circular dependencies"
+msgstr ""
+
 #: pmo/pmo/doctype/pmo_project_risk/pmo_project_risk.js:22
 msgid "Close risk"
 msgstr ""
@@ -748,6 +815,7 @@ msgstr ""
 #. Label of the section_result (Section Break) field in DocType 'PMO Project
 #. Closure'
 #: pmo/pmo/doctype/pmo_project_closure/pmo_project_closure.json:141
+#: pmo/templates/project_control/resumen.html:316
 msgid "Closure"
 msgstr ""
 
@@ -807,6 +875,10 @@ msgstr ""
 msgid "Commitment"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:133
+msgid "Commitment slip"
+msgstr ""
+
 #: pmo/pmo/report/pmo_capacity_planning/pmo_capacity_planning.py:235
 #: pmo/pmo/report/pmo_resource_usage_by_project/pmo_resource_usage_by_project.py:34
 #: pmo/pmo/report/pmo_work_by_resource/pmo_work_by_resource.py:27
@@ -814,7 +886,9 @@ msgid "Committed (confidential)"
 msgstr ""
 
 #: pmo/pmo/report/pmo_status_report/pmo_status_report.py:48
-#: pmo/project_control.py:88 pmo/templates/project_control/executive.html:84
+#: pmo/project_control.py:88 pmo/templates/project_control/estado.html:132
+#: pmo/templates/project_control/executive.html:84
+#: pmo/templates/project_control/resumen.html:116
 msgid "Committed date"
 msgstr ""
 
@@ -844,6 +918,10 @@ msgstr ""
 #. Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:80
 msgid "Completion date the organization commits to meet when starting the project."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:342
+msgid "Computed project finish:"
 msgstr ""
 
 #: pmo/pmo/report/pmo_work_by_resource/pmo_work_by_resource.py:28
@@ -1030,12 +1108,57 @@ msgstr ""
 msgid "Creating addendum…"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:349
+#: pmo/templates/project_control/estado.html:358
+msgid "Critical"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:291
+msgid "Critical branches"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:158
+msgid "Critical path"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:149
+msgid "Critical path (zero slack)"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:419
+msgid "Critical path analysis unavailable."
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:289
+msgid "Critical path duration"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:290
+msgid "Critical path period"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:382
+msgid "Critical path period:"
+msgstr ""
+
 #: pmo/phi.py:33
 msgid "Critical risk pending management"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:400
+msgid "Critical task"
+msgstr ""
+
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:435
 msgid "Critical tasks"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:343
+msgid "Critical tasks (zero slack):"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:384
+msgid "Critical tasks:"
 msgstr ""
 
 #: pmo/project_control.py:86 pmo/templates/project_control/executive.html:79
@@ -1044,6 +1167,20 @@ msgstr ""
 
 #: pmo/pmo/report/pmo_status_report/pmo_status_report.py:117
 msgid "Current forecast (plan): end"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:140
+msgid "Current plan"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:130
+#: pmo/templates/project_control/estado.html:213
+msgid "Current plan finish"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:295
+#, python-brace-format
+msgid "Current plan finish {0} > deadline {1}"
 msgstr ""
 
 #: pmo/risk_history.py:157
@@ -1111,6 +1248,10 @@ msgstr ""
 msgid "Days (impact)"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:293
+msgid "Deadline missed"
+msgstr ""
+
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:436
 msgid "Deadlines missed"
 msgstr ""
@@ -1161,6 +1302,10 @@ msgstr ""
 msgid "Delay (d)"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:279
+msgid "Dependency cycle"
+msgstr ""
+
 #. Description of the 'Exposure' (Select) field in DocType 'PMO Project Risk
 #. Item'
 #: pmo/pmo/doctype/pmo_project_risk_item/pmo_project_risk_item.json:93
@@ -1186,6 +1331,10 @@ msgstr ""
 msgid "Deviated"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:213
+msgid "Deviation"
+msgstr ""
+
 #. Description of the 'Sort order' (Int) field in DocType 'PMO Risk Question'
 #: pmo/pmo/doctype/pmo_risk_question/pmo_risk_question.json:52
 msgid "Display order within the section (ascending). Left blank on new questions, the next value in steps of 10 within the section is generated automatically; you can set it manually to reorder."
@@ -1204,6 +1353,24 @@ msgstr ""
 #: pmo/pmo/page/tag_import/tag_import.js:70
 #: pmo/pmo/page/tag_import/tag_import.js:174
 msgid "Dry Run"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:244
+msgid "Due tasks without owner"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:383
+msgid "Duration:"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:349
+#: pmo/templates/project_control/estado.html:400
+msgid "Early finish"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:349
+#: pmo/templates/project_control/estado.html:400
+msgid "Early start"
 msgstr ""
 
 #. Label of the section_economics (Section Break) field in DocType 'PMO Project
@@ -1248,6 +1415,10 @@ msgstr ""
 msgid "Effect if it occurs. Low: minor, absorbable deviation. Medium: manageable effect on scope, schedule or cost. High: threatens project objectives or commitments."
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:311
+msgid "Effective"
+msgstr ""
+
 #: pmo/pmo/doctype/pmo_project_baseline/pmo_project_baseline.py:228
 #, python-brace-format
 msgid "Effective Date cannot be earlier than that of the superseded baseline ({0})."
@@ -1266,6 +1437,7 @@ msgid "Effective band limited by:"
 msgstr ""
 
 #: pmo/pmo/report/pmo_status_report/pmo_status_report.py:108
+#: pmo/templates/project_control/resumen.html:309
 msgid "Effective baseline"
 msgstr ""
 
@@ -1358,6 +1530,10 @@ msgstr ""
 msgid "Estimated"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:241
+msgid "Estimated hours (total)"
+msgstr ""
+
 #. Label of the section_impact_qty (Section Break) field in DocType 'PMO Change
 #. Request'
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.json:188
@@ -1389,6 +1565,10 @@ msgstr ""
 
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:492
 msgid "Exceptions"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:193
+msgid "Exceptions and key items"
 msgstr ""
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:600
@@ -1536,9 +1716,22 @@ msgstr ""
 msgid "Financial health unavailable"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:276
+msgid "Finding"
+msgstr ""
+
 #. Option for the 'PMO — Schedule constraint' (Select) field in DocType 'Task'
 #: pmo/fixtures/custom_field.json:35
 msgid "Finish No Later Than (FNLT)"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:267
+msgid "Finish dates that do not match (see detail)"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:329
+#, python-brace-format
+msgid "Finish dates that do not match: computed finish {0} · latest current plan finish {1} · project finish {2}."
 msgstr ""
 
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:351
@@ -1558,6 +1751,15 @@ msgstr ""
 msgid "Forecast exceeds commitment"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:117
+msgid "Forecast finish"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:300
+#, python-brace-format
+msgid "Forecast finish {0} > constraint {1}"
+msgstr ""
+
 #. Description of the 'Closure date' (Date) field in DocType 'PMO Project
 #. Closure'
 #: pmo/pmo/doctype/pmo_project_closure/pmo_project_closure.json:56
@@ -1575,6 +1777,10 @@ msgstr ""
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:1033
 #: pmo/pmo/report/pmo_capacity_planning/pmo_capacity_planning.py:240
 msgid "Free capacity"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:349
+msgid "Free slack"
 msgstr ""
 
 #. Description of the 'Impact notes' (Small Text) field in DocType 'PMO Change
@@ -1661,6 +1867,10 @@ msgstr ""
 msgid "Gross margin — registered"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:302
+msgid "Handoff record"
+msgstr ""
+
 #: pmo/dashboard.py:53 pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:242
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:499
 #: pmo/pmo/report/pmo_portfolio/pmo_portfolio.py:182
@@ -1676,6 +1886,7 @@ msgstr ""
 #: pmo/pmo/doctype/pmo_project_risk/pmo_project_risk.json:115
 #: pmo/pmo/doctype/pmo_project_risk_item/pmo_project_risk_item.json:97
 #: pmo/pmo/report/pmo_project_risk_register/pmo_project_risk_register.js:34
+#: pmo/templates/project_control/resumen.html:220
 msgid "High exposure"
 msgstr ""
 
@@ -1822,6 +2033,11 @@ msgstr ""
 msgid "In current baseline"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:192
+#: pmo/templates/project_control/estado.html:200
+msgid "In progress"
+msgstr ""
+
 #. Description of the 'Active' (Check) field in DocType 'PMO Risk Question'
 #: pmo/pmo/doctype/pmo_risk_question/pmo_risk_question.json:31
 msgid "Inactive questions are not prefilled into new assessments (existing assessments keep their snapshot)."
@@ -1835,6 +2051,18 @@ msgstr ""
 #: pmo/quotation_guard.py:63
 #, python-brace-format
 msgid "Inconsistent Change Control state: more than one active Change Request references the Proposal Group {0}."
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:261
+msgid "Inconsistent dependencies"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:283
+msgid "Inconsistent dependency"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:288
+msgid "Inconsistent multi-predecessor"
 msgstr ""
 
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.py:210
@@ -1950,6 +2178,16 @@ msgstr ""
 msgid "Last reviewed on"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:349
+#: pmo/templates/project_control/estado.html:400
+msgid "Late finish"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:349
+#: pmo/templates/project_control/estado.html:400
+msgid "Late start"
+msgstr ""
+
 #: pmo/public/js/project_pmo.js:673
 msgid "Leave empty for a PMO replan (management decision)."
 msgstr ""
@@ -2058,8 +2296,21 @@ msgstr ""
 msgid "Margin impact (applied)"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:349
+msgid "Margin to deadline"
+msgstr ""
+
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:434
 msgid "Margin vs commitment"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:284
+msgid "Margin vs committed date"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:344
+#, python-brace-format
+msgid "Margin vs committed date ({0}):"
 msgstr ""
 
 #: pmo/project_control.py:144 pmo/templates/project_control/executive.html:140
@@ -2120,8 +2371,33 @@ msgstr ""
 msgid "Milestones"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:210
+msgid "Milestones with deviation"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:283
+msgid "Minimum total slack"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:365
+msgid "Missed deadline (separate signal): the computed finish date (early finish) already exceeds the task deadline —"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:285
+msgid "Missed deadlines (computed)"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:262
+msgid "Missed deadlines (plan)"
+msgstr ""
+
 #: pmo/pmo/report/pmo_resource_capacity/pmo_resource_capacity.py:126
 msgid "Missing shift"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:310
+#, python-brace-format
+msgid "Missing {0}."
 msgstr ""
 
 #: pmo/dashboard.py:61
@@ -2181,6 +2457,12 @@ msgstr ""
 msgid "No authorized reference (project without linked proposal)."
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:108
+#: pmo/templates/project_control/resumen.html:200
+#: pmo/templates/project_control/resumen.html:312
+msgid "No baseline"
+msgstr ""
+
 #: pmo/status_date.py:238
 msgid "No baseline in effect at the cutoff date: showing Current and Actual."
 msgstr ""
@@ -2218,12 +2500,20 @@ msgstr ""
 msgid "No delayed tasks among your projects."
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:413
+msgid "No determining critical path as of the cutoff."
+msgstr ""
+
 #: pmo/public/js/task_pmo.js:39
 msgid "No earlier than (SNET)"
 msgstr ""
 
 #: pmo/dashboard.py:96
 msgid "No economic access."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:146
+msgid "No effective baseline at the cutoff: only the current plan is shown (no comparison)."
 msgstr ""
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:300
@@ -2236,6 +2526,14 @@ msgstr ""
 
 #: pmo/public/js/task_pmo.js:43
 msgid "No later than (FNLT)"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:205
+msgid "No leaf tasks to evaluate."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:261
+msgid "No leaf tasks with effort."
 msgstr ""
 
 #: pmo/pmo/doctype/pmo_change_request/pmo_change_request.py:315
@@ -2265,6 +2563,10 @@ msgstr ""
 msgid "No planning for this employee in the range."
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:326
+msgid "No planning issues detected as of the cutoff."
+msgstr ""
+
 #: pmo/pmo/report/pmo_resource_usage_by_project/pmo_resource_usage_by_project.py:35
 #: pmo/pmo/report/pmo_work_by_resource/pmo_work_by_resource.py:29
 msgid "No project"
@@ -2286,6 +2588,10 @@ msgstr ""
 msgid "No risks require attention."
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:231
+msgid "No schedule deviations as of the cutoff."
+msgstr ""
+
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:321
 msgid "No schedule rows at this cutoff date: this Project has no effective baseline. The summary above still applies."
 msgstr ""
@@ -2303,8 +2609,20 @@ msgstr ""
 msgid "No shift assigned / no capacity"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:182
+msgid "No tasks with dates to chart."
+msgstr ""
+
 #: pmo/project_control.py:112 pmo/templates/project_control/executive.html:194
 msgid "No tasks with relevant deviation at the cutoff date."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:370
+msgid "No tasks with start and finish dates to compute slack."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:417
+msgid "No tasks with start and finish dates to derive the critical path."
 msgstr ""
 
 #: pmo/tag_import.py:146
@@ -2358,6 +2676,10 @@ msgstr ""
 msgid "Not applicable yet"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:225
+msgid "Not assessed"
+msgstr ""
+
 #: pmo/project_control.py:194 pmo/templates/project_control/executive.html:264
 msgid "Not assessed yet"
 msgstr ""
@@ -2376,6 +2698,11 @@ msgstr ""
 
 #: pmo/risk_history.py:59
 msgid "Not permitted to read this risk."
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:320
+#: pmo/templates/project_control/resumen.html:328
+msgid "Not required"
 msgstr ""
 
 #: pmo/financial_health.py:143
@@ -2416,6 +2743,7 @@ msgid "On Submit of the baseline, the user who performs the Submit is recorded a
 msgstr ""
 
 #: pmo/health.py:25 pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:322
+#: pmo/templates/project_control/resumen.html:204
 msgid "On schedule"
 msgstr ""
 
@@ -2445,6 +2773,10 @@ msgstr ""
 
 #: pmo/dashboard.py:79
 msgid "Open change requests"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:233
+msgid "Open requests"
 msgstr ""
 
 #: pmo/public/js/project_pmo.js:713
@@ -2481,6 +2813,10 @@ msgstr ""
 msgid "Original: first authorized version of the plan. Approved change: new reference derived from an implemented Change Request. Replan: PMO management exception."
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:143
+msgid "Outside baseline"
+msgstr ""
+
 #: pmo/pmo/report/pmo_capacity_planning/pmo_capacity_planning.py:316
 msgid "Overallocated"
 msgstr ""
@@ -2495,7 +2831,7 @@ msgstr ""
 msgid "Overdue at cutoff"
 msgstr ""
 
-#: pmo/dashboard.py:44
+#: pmo/dashboard.py:44 pmo/templates/project_control/resumen.html:189
 msgid "Overdue tasks"
 msgstr ""
 
@@ -2797,6 +3133,10 @@ msgstr ""
 msgid "People involved"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:226
+msgid "Perform assessment"
+msgstr ""
+
 #: pmo/dashboard.py:88 pmo/dashboard.py:438 pmo/public/js/project_pmo.js:545
 msgid "Perform post-project review"
 msgstr ""
@@ -2861,6 +3201,7 @@ msgid "Planned end (Baseline): {0} · Planned end (Current): {1}."
 msgstr ""
 
 #: pmo/pmo/report/pmo_top_projects_by_effort/pmo_top_projects_by_effort.py:38
+#: pmo/templates/project_control/resumen.html:187
 msgid "Planned hours"
 msgstr ""
 
@@ -2898,6 +3239,7 @@ msgid "Planning Maturity"
 msgstr ""
 
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:437
+#: pmo/templates/project_control/resumen.html:259
 msgid "Planning issues"
 msgstr ""
 
@@ -2999,6 +3341,7 @@ msgid "Project file"
 msgstr ""
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:608
+#: pmo/templates/project_control/resumen.html:299
 msgid "Project governance"
 msgstr ""
 
@@ -3040,6 +3383,7 @@ msgid "Project planned end (ERPNext)"
 msgstr ""
 
 #: pmo/templates/project_control/resumen.html:166
+#: pmo/templates/project_control/resumen.html:180
 msgid "Project progress"
 msgstr ""
 
@@ -3233,6 +3577,10 @@ msgstr ""
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:32
 msgid "Remaining availability"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:144
+msgid "Removed from plan"
 msgstr ""
 
 #: pmo/pmo/doctype/pmo_project_risk/pmo_project_risk.js:38
@@ -3511,6 +3859,7 @@ msgid "Risk: not assessed"
 msgstr ""
 
 #: pmo/project_control.py:192 pmo/templates/project_control/executive.html:263
+#: pmo/templates/project_control/resumen.html:216
 msgid "Risks"
 msgstr ""
 
@@ -3536,6 +3885,10 @@ msgstr ""
 msgid "Schedule Weight"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:270
+msgid "Schedule calendar"
+msgstr ""
+
 #: pmo/schedule_commit.py:42 pmo/schedule_commit.py:63
 msgid "Schedule commitment at risk"
 msgstr ""
@@ -3546,6 +3899,14 @@ msgstr ""
 
 #: pmo/public/js/task_pmo.js:47
 msgid "Schedule constraint without date"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:258
+msgid "Schedule review"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:332
+msgid "Schedule review unavailable."
 msgstr ""
 
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:319
@@ -3660,6 +4021,14 @@ msgstr ""
 msgid "Situation"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:372
+msgid "Slack analysis unavailable."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:368
+msgid "Slack cannot be computed: there are circular dependencies between tasks (see section 6)."
+msgstr ""
+
 #: pmo/project_control.py:105 pmo/templates/project_control/executive.html:164
 #: pmo/templates/project_control/executive.html:179
 msgid "Slip"
@@ -3691,11 +4060,17 @@ msgstr ""
 msgid "Slip vs Baseline:"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:208
+msgid "Slip vs baseline"
+msgstr ""
+
 #: pmo/dashboard.py:56
 msgid "Slip vs commit"
 msgstr ""
 
 #: pmo/pmo/page/pmo_portfolio/pmo_portfolio.js:345
+#: pmo/templates/project_control/resumen.html:118
+#: pmo/templates/project_control/resumen.html:209
 msgid "Slip vs commitment"
 msgstr ""
 
@@ -3822,10 +4197,25 @@ msgstr ""
 msgid "Start record: open"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:305
+#, python-brace-format
+msgid "Start {0} < constraint {1}"
+msgstr ""
+
 #. Label of the startup_conditions_reviewed (Check) field in DocType 'PMO
 #. Project Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:179
 msgid "Start-up conditions and pending items reviewed"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:285
+#, python-brace-format
+msgid "Starts on {0}, before its predecessor finishes:"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:290
+#, python-brace-format
+msgid "Starts on {0}, before the finish of one of its {1} predecessors."
 msgstr ""
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:56
@@ -3881,8 +4271,22 @@ msgstr ""
 msgid "Target date"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:213
+#: pmo/templates/project_control/estado.html:276
+#: pmo/templates/project_control/estado.html:349
+msgid "Task / Milestone"
+msgstr ""
+
 #: pmo/project_control.py:93 pmo/templates/project_control/executive.html:95
 msgid "Task compliance"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:280
+msgid "Task slack"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:308
+msgid "Task without start or finish date"
 msgstr ""
 
 #: pmo/pmo/report/pmo_baseline_comparison/pmo_baseline_comparison.py:203
@@ -3901,12 +4305,20 @@ msgstr ""
 msgid "Tasks modified"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:281
+msgid "Tasks on the critical path"
+msgstr ""
+
 #: pmo/pmo/report/pmo_baseline_comparison/pmo_baseline_comparison.py:204
 msgid "Tasks removed"
 msgstr ""
 
 #: pmo/project_control.py:108 pmo/templates/project_control/executive.html:176
 msgid "Tasks to evaluate (with deviation)"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:265
+msgid "Tasks without start or finish date"
 msgstr ""
 
 #: pmo/project_control.py:96 pmo/templates/project_control/executive.html:108
@@ -4065,9 +4477,17 @@ msgstr ""
 msgid "The concrete risk. Suggested form: because of <cause>, <uncertain event> may occur, which would lead to <effect>."
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:415
+msgid "The critical path cannot be computed: there are circular dependencies between tasks (see section 6)."
+msgstr ""
+
 #: pmo/change_control.py:39
 #, python-brace-format
 msgid "The erpnext_proposals integration is not available: contract {0} is missing. Requires erpnext_proposals >= 0.22.0 installed on the site."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:395
+msgid "The first critical paths are shown; more combinations exist (bounded enumeration)."
 msgstr ""
 
 #. Description of the 'Project objective' (Small Text) field in DocType 'PMO
@@ -4133,6 +4553,11 @@ msgstr ""
 #. Project Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:165
 msgid "The team needed for start-up was informed of the transfer."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:315
+#, python-brace-format
+msgid "The {0} falls on a non-working day ({1})."
 msgstr ""
 
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:507
@@ -4247,6 +4672,19 @@ msgstr ""
 msgid "Total planned hours"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:235
+msgid "Total requests"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:349
+#: pmo/templates/project_control/estado.html:400
+msgid "Total slack"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:196
+msgid "Total tasks"
+msgstr ""
+
 #. Label of the section_transfer (Section Break) field in DocType 'PMO Project
 #. Handoff'
 #: pmo/pmo/doctype/pmo_project_handoff/pmo_project_handoff.json:140
@@ -4289,6 +4727,22 @@ msgstr ""
 #: pmo/dashboard.py:126
 #, python-brace-format
 msgid "Unknown PMO resource metric: {0}"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:298
+msgid "Unmet FNLT constraint"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:263
+msgid "Unmet FNLT constraints"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:303
+msgid "Unmet SNET constraint"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:264
+msgid "Unmet SNET constraints"
 msgstr ""
 
 #. Label of the update_note (Small Text) field in DocType 'PMO Project Risk'
@@ -4342,12 +4796,23 @@ msgstr ""
 msgid "View changes"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:197
+#: pmo/templates/project_control/resumen.html:232
+#: pmo/templates/project_control/resumen.html:258
+#: pmo/templates/project_control/resumen.html:280
+msgid "View detail"
+msgstr ""
+
 #: pmo/public/js/project_pmo.js:553
 msgid "View governance status"
 msgstr ""
 
 #: pmo/project_control.py:201 pmo/templates/project_control/executive.html:276
 msgid "View risk assessment"
+msgstr ""
+
+#: pmo/templates/project_control/resumen.html:216
+msgid "View risks"
 msgstr ""
 
 #: pmo/pmo/report/pmo_baseline_comparison/pmo_baseline_comparison.py:55
@@ -4467,6 +4932,7 @@ msgstr ""
 
 #: pmo/project_control.py:198 pmo/public/js/project_pmo.js:722
 #: pmo/templates/project_control/executive.html:269
+#: pmo/templates/project_control/resumen.html:221
 msgid "Without owner"
 msgstr ""
 
@@ -4476,6 +4942,7 @@ msgstr ""
 
 #: pmo/project_control.py:199 pmo/public/js/project_pmo.js:725
 #: pmo/templates/project_control/executive.html:270
+#: pmo/templates/project_control/resumen.html:222
 msgid "Without treatment"
 msgstr ""
 
@@ -4498,6 +4965,10 @@ msgstr ""
 #. Capacity'
 #: pmo/pmo/doctype/pmo_capacity/pmo_capacity.json:33
 msgid "Working hours per day from From Date. Must be greater than 0."
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:318
+msgid "Working vs calendar-day divergence"
 msgstr ""
 
 #: pmo/pmo/report/pmo_planned_vs_actual/pmo_planned_vs_actual.py:38
@@ -4582,6 +5053,10 @@ msgstr ""
 msgid "awaiting PMO"
 msgstr ""
 
+#: pmo/templates/project_control/resumen.html:202
+msgid "behind"
+msgstr ""
+
 #: pmo/pmo/page/capacity_planning/capacity_planning.js:184
 msgid "coming soon"
 msgstr ""
@@ -4594,11 +5069,17 @@ msgstr ""
 msgid "completed"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:385
+msgid "critical branches"
+msgstr ""
+
 #: pmo/project_control.py:155 pmo/templates/project_control/financial.html:17
 msgid "current"
 msgstr ""
 
 #: pmo/public/js/task_pmo.js:41 pmo/public/js/task_pmo.js:45
+#: pmo/templates/project_control/estado.html:300
+#: pmo/templates/project_control/estado.html:305
 msgid "days"
 msgstr ""
 
@@ -4622,6 +5103,15 @@ msgstr ""
 
 #: pmo/pmo/tests/test_change_request.py:560
 msgid "fingerprint failed"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:315
+#: pmo/templates/project_control/estado.html:365
+msgid "finish"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:310
+msgid "finish date"
 msgstr ""
 
 #: pmo/dashboard.py:484
@@ -4679,6 +5169,7 @@ msgid "no dates"
 msgstr ""
 
 #: pmo/pmo/page/pmo_project_control/pmo_project_control.js:647
+#: pmo/templates/project_control/resumen.html:218
 msgid "open"
 msgstr ""
 
@@ -4736,6 +5227,14 @@ msgstr ""
 msgid "slipped vs baseline (+{0}d)"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:315
+msgid "start"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:310
+msgid "start date"
+msgstr ""
+
 #: pmo/pmo/report/pmo_portfolio/pmo_portfolio.py:150
 msgid "state"
 msgstr ""
@@ -4748,6 +5247,10 @@ msgstr ""
 msgid "valid"
 msgstr ""
 
+#: pmo/templates/project_control/estado.html:344
+msgid "wd"
+msgstr ""
+
 #: pmo/pmo/page/tag_import/tag_import.js:165
 msgid "will be added"
 msgstr ""
@@ -4758,6 +5261,10 @@ msgstr ""
 
 #: pmo/pmo/page/tag_import/tag_import.js:86
 msgid "with errors"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:383
+msgid "working"
 msgstr ""
 
 #: pmo/project_control.py:123 pmo/templates/project_control/executive.html:110
@@ -4778,6 +5285,11 @@ msgstr ""
 #: pmo/public/js/project_pmo.js:579
 #, python-brace-format
 msgid "{0} assignment(s) without a mapped employee"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:320
+#, python-brace-format
+msgid "{0} calendar days (native cascade) vs {1} working days."
 msgstr ""
 
 #: pmo/public/js/project_pmo.js:575
@@ -4808,6 +5320,11 @@ msgstr ""
 #: pmo/dashboard.py:486
 #, python-brace-format
 msgid "{0} overdue task(s)"
+msgstr ""
+
+#: pmo/templates/project_control/estado.html:345
+#, python-brace-format
+msgid "{0} task(s) excluded for missing a start or finish date"
 msgstr ""
 
 #: pmo/dashboard.py:488
