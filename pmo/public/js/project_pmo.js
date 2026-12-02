@@ -567,30 +567,84 @@ function pmo_governance_group(frm) {
 }
 
 // --- LÍNEA BASE: diálogos reutilizados (establecer / nueva) — flujo canónico existente -----------------
-function pmo_establish_baseline(frm) {
+// Advertencias NO bloqueantes previas a (re)emitir: el servidor (get_baseline_preflight) compone preflight +
+// restricciones de cronograma incumplidas (sin duplicar). El cliente solo compone las etiquetas (traducibles)
+// y las muestra como campo HTML dentro del MISMO diálogo nativo. No altera las validaciones bloqueantes.
+const PMO_BL_WARN_LABELS = {
+	leaf_no_dates: (n) => __("{0} task(s) without dates", [n]),
+	summary_dates_stale: (n) => __("{0} group summary date(s) out of date", [n]),
+	group_has_effort: (n) => __("{0} group(s) with effort loaded", [n]),
+	group_has_assignments: (n) => __("{0} group(s) with assignments", [n]),
+	planned_issue: (n) => __("{0} task(s) with planning issues", [n]),
+	assignment_no_employee: (n) => __("{0} assignment(s) without a mapped employee", [n]),
+	fnlt_violation: (n) => __("{0} unmet Finish-No-Later-Than (FNLT) constraint(s)", [n]),
+	snet_violation: (n) => __("{0} unmet Start-No-Earlier-Than (SNET) constraint(s)", [n]),
+	inconsistent_distribution: (n) => __("{0} task(s) with inconsistent hour distribution", [n]),
+};
+
+function pmo_bl_warn_label(w) {
+	const f = PMO_BL_WARN_LABELS[w.code];
+	return f ? f(w.count) : `${frappe.utils.escape_html(w.code)} (${w.count})`;
+}
+
+// Devuelve el HTML del resumen (o "" si no hay nada que mostrar) para el campo HTML del diálogo.
+function pmo_baseline_warn_html(pf) {
+	let html = "";
+	if ((pf.blocking || []).length) {
+		const items = pf.blocking.map((w) => `<li>${pmo_bl_warn_label(w)}</li>`).join("");
+		html += `<div class="pmo-bl-pre" style="color:var(--red-600)"><b>${__(
+			"Must be fixed before freezing"
+		)}:</b><ul style="margin:4px 0 10px 18px">${items}</ul></div>`;
+	}
+	if ((pf.warnings || []).length) {
+		const items = pf.warnings.map((w) => `<li>${pmo_bl_warn_label(w)}</li>`).join("");
+		html += `<div class="pmo-bl-pre text-muted"><b>${__(
+			"Review before formalizing (does not block)"
+		)}:</b><ul style="margin:4px 0 10px 18px">${items}</ul></div>`;
+	}
+	return html;
+}
+
+function pmo_baseline_dialog(frm, warn_html, extra_fields, title, endpoint, ok_msg) {
+	const fields = [];
+	if (warn_html) fields.push({ fieldtype: "HTML", fieldname: "pmo_warn", options: warn_html });
+	extra_fields.forEach((f) => fields.push(f));
+	fields.push({
+		fieldtype: "Small Text",
+		fieldname: "reason",
+		label: __("Reason (justification)"),
+		reqd: 1,
+	});
 	frappe.prompt(
-		[
-			{
-				fieldtype: "Small Text",
-				fieldname: "reason",
-				label: __("Reason (justification)"),
-				reqd: 1,
-			},
-		],
+		fields,
 		(v) => {
 			frappe
-				.xcall(`${BL}.establish_baseline`, { project: frm.doc.name, reason: v.reason })
+				.xcall(endpoint, {
+					project: frm.doc.name,
+					reason: v.reason,
+					change_request: v.change_request || null,
+				})
 				.then((r) => {
-					frappe.show_alert({
-						message: __("Baseline set: {0}", [r.revision]),
-						indicator: "green",
-					});
+					frappe.show_alert({ message: __(ok_msg, [r.revision]), indicator: "green" });
 					frm.reload_doc();
 				});
 		},
-		__("Set baseline"),
+		title,
 		__("Confirm")
 	);
+}
+
+function pmo_establish_baseline(frm) {
+	frappe.xcall(`${BL}.get_baseline_preflight`, { project: frm.doc.name }).then((pf) => {
+		pmo_baseline_dialog(
+			frm,
+			pmo_baseline_warn_html(pf || {}),
+			[],
+			__("Set baseline"),
+			`${BL}.establish_baseline`,
+			"Baseline set: {0}"
+		);
+	});
 }
 
 function pmo_new_baseline(frm, eligible_crs, can_replan) {
@@ -605,9 +659,9 @@ function pmo_new_baseline(frm, eligible_crs, can_replan) {
 		});
 		return;
 	}
-	const fields = [];
+	const extra = [];
 	if (has_cr)
-		fields.push({
+		extra.push({
 			fieldtype: "Select",
 			fieldname: "change_request",
 			label: can_replan
@@ -619,32 +673,16 @@ function pmo_new_baseline(frm, eligible_crs, can_replan) {
 				? __("Leave empty for a PMO replan (management decision).")
 				: "",
 		});
-	fields.push({
-		fieldtype: "Small Text",
-		fieldname: "reason",
-		label: __("Reason (justification)"),
-		reqd: 1,
+	frappe.xcall(`${BL}.get_baseline_preflight`, { project: frm.doc.name }).then((pf) => {
+		pmo_baseline_dialog(
+			frm,
+			pmo_baseline_warn_html(pf || {}),
+			extra,
+			__("New baseline"),
+			`${BL}.new_baseline`,
+			"New baseline created: {0}"
+		);
 	});
-	frappe.prompt(
-		fields,
-		(v) => {
-			frappe
-				.xcall(`${BL}.new_baseline`, {
-					project: frm.doc.name,
-					reason: v.reason,
-					change_request: v.change_request || null,
-				})
-				.then((r) => {
-					frappe.show_alert({
-						message: __("New baseline created: {0}", [r.revision]),
-						indicator: "green",
-					});
-					frm.reload_doc();
-				});
-		},
-		__("New baseline"),
-		__("Confirm")
-	);
 }
 
 // --- RIESGOS: indicadores de estado (señal; las acciones viven en el grupo Gobernanza) -----------------
