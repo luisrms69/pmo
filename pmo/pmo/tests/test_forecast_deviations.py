@@ -23,19 +23,53 @@ def _btask(name, exp_end_date, is_group=0):
 
 class TestForecastDeviations(unittest.TestCase):
 	def test_slip_vs_committed_days(self):
-		# Current end 2026-07-10 vs compromiso 2026-06-20 => +20 (el forecast excede el compromiso).
+		# Fin previsto (máx hoja) 2026-07-10 vs compromiso 2026-06-20 => +20 (el forecast excede el compromiso).
+		cur = {
+			"T1": {
+				"exp_end_date": "2026-07-10",
+				"pmo_deadline": None,
+				"is_group": 0,
+				"status": "Open",
+				"completed_on": None,
+			}
+		}
 		r = compute_status(
-			None, _snap("2026-07-10", []), 0, {}, "2026-06-30", committed_end_date="2026-06-20"
+			None,
+			_snap(None, []),
+			0,
+			{},
+			"2026-06-30",
+			committed_end_date="2026-06-20",
+			current_task_map=cur,
+			project_status="Open",
 		)
 		self.assertEqual(r["slip_vs_committed_days"], 20)
 
 	def test_slip_vs_committed_negative_and_none(self):
-		# Forecast antes del compromiso => negativo (mejor). Sin compromiso => None.
+		# Fin previsto antes del compromiso => negativo (mejor). Sin compromiso => None.
+		cur = {
+			"T1": {
+				"exp_end_date": "2026-06-10",
+				"pmo_deadline": None,
+				"is_group": 0,
+				"status": "Open",
+				"completed_on": None,
+			}
+		}
 		r = compute_status(
-			None, _snap("2026-06-10", []), 0, {}, "2026-06-30", committed_end_date="2026-06-20"
+			None,
+			_snap(None, []),
+			0,
+			{},
+			"2026-06-30",
+			committed_end_date="2026-06-20",
+			current_task_map=cur,
+			project_status="Open",
 		)
 		self.assertEqual(r["slip_vs_committed_days"], -10)
-		r2 = compute_status(None, _snap("2026-07-10", []), 0, {}, "2026-06-30")
+		r2 = compute_status(
+			None, _snap(None, []), 0, {}, "2026-06-30", current_task_map=cur, project_status="Open"
+		)
 		self.assertIsNone(r2["slip_vs_committed_days"])
 
 	def test_forecast_exceeds_commitment_count(self):

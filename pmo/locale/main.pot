@@ -3966,7 +3966,7 @@ msgid "Risks"
 msgstr ""
 
 #: pmo/governance_inbox.py:347
-msgid "Risks with incomplete management: "
+msgid "Risks with incomplete management:"
 msgstr ""
 
 #: pmo/public/js/task_pmo.js:41

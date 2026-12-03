@@ -344,7 +344,7 @@ def _evaluate(f: dict) -> dict:
 				parts.append(_("{0} without response plan").format(cint(risk["no_response"])))
 			controls[CONTROL_RISK] = {
 				"state": STATE_PENDIENTE,
-				"situation": _("Risks with incomplete management: ") + ", ".join(parts),
+				"situation": _("Risks with incomplete management:") + " " + ", ".join(parts),
 				"action_owner": PM,
 				"since_date": None,  # sin fecha canónica del nacimiento de la carencia (gap reportado)
 				"target_doctype": "PMO Project Risk Assessment",
