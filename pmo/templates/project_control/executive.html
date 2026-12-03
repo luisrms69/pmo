@@ -10,7 +10,7 @@
 {%- macro d(x) -%}{% if x %}{{ x }}{% else %}—{% endif %}{%- endmacro -%}
 {%- macro slip(x) -%}{% if x is none %}—{% else %}{{ x }} d{% endif %}{%- endmacro -%}
 {%- set health_color = {'on_track':'#1f9d55','at_risk':'#d97706','deviated':'#c02b2b'} -%}
-<div class="pmo-ps">
+<div class="pmo-ps pmo-report">
 <style>
 .pmo-ps{font-family:'Helvetica Neue',Arial,sans-serif;color:#222;font-size:12px}
 .pmo-ps h1{font-size:20px;margin:0 0 2px}

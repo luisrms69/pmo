@@ -66,9 +66,86 @@ class TestStatusDateEngine(unittest.TestCase):
 		self.assertEqual(_resolve_status_date("ANY", past), getdate(past))
 
 	def test_final_date_slip_days(self):
-		# D5.1: Current termina 11 días después que Baseline.
-		r = compute_status(_snap("2026-06-30", []), _snap("2026-07-11", []), 0, {}, today())
+		# D5.1 (corregido): el fin a nivel proyecto se deriva de las tareas HOJA, no de expected_end_date.
+		# Baseline (máx hoja) 2026-06-30; plan vigente (máx hoja) 2026-07-11 → slip +11.
+		baseline = _snap(None, [_task("T1", "2026-06-20"), _task("T2", "2026-06-30")])
+		cur = {
+			"T1": {"exp_end_date": "2026-06-25", "is_group": 0, "status": "Open", "completed_on": None},
+			"T2": {"exp_end_date": "2026-07-11", "is_group": 0, "status": "Open", "completed_on": None},
+		}
+		r = compute_status(
+			baseline, _snap(None, []), 0, {}, today(), current_task_map=cur, project_status="Open"
+		)
 		self.assertEqual(r["final_date_slip_days"], 11)
+		self.assertEqual(r["baseline_end"], "2026-06-30")
+		self.assertEqual(r["forecast_end"], "2026-07-11")
+		self.assertEqual(r["end_basis"], "forecast")
+
+	def test_project_end_incomplete_schedule_not_evaluable(self):
+		# No basta con que una sola hoja tenga fecha: si alguna hoja carece de fecha → fin NO evaluable.
+		baseline = _snap(None, [_task("T1", "2026-06-20"), _task("T2", None)])
+		cur = {"T1": {"exp_end_date": "2026-06-25", "is_group": 0, "status": "Open", "completed_on": None}}
+		r = compute_status(
+			baseline, _snap(None, []), 0, {}, today(), current_task_map=cur, project_status="Open"
+		)
+		self.assertIsNone(r["baseline_end"])
+		self.assertIsNone(r["final_date_slip_days"])
+
+	def test_completed_uses_real_end_not_forecast(self):
+		# Proyecto Completed con evidencia: fin real = máx completed_on (<= corte), no el forecast.
+		baseline = _snap(None, [_task("T1", "2026-06-20"), _task("T2", "2026-06-30")])
+		cur = {
+			"T1": {
+				"exp_end_date": "2026-07-05",
+				"is_group": 0,
+				"status": "Completed",
+				"completed_on": "2026-06-28",
+			},
+			"T2": {
+				"exp_end_date": "2026-07-20",
+				"is_group": 0,
+				"status": "Completed",
+				"completed_on": "2026-07-02",
+			},
+		}
+		r = compute_status(
+			baseline, _snap(None, []), 0, {}, "2026-07-31", current_task_map=cur, project_status="Completed"
+		)
+		self.assertEqual(r["actual_end"], "2026-07-02")
+		self.assertEqual(r["end_basis"], "actual")
+		self.assertEqual(r["final_date_slip_days"], 2)  # 2026-07-02 vs baseline 2026-06-30
+
+	def test_completed_without_evidence_no_forecast_substitute(self):
+		# Completed sin evidencia suficiente (una hoja no cancelada sin completed_on) → fin efectivo None;
+		# NO se sustituye por el forecast.
+		baseline = _snap(None, [_task("T1", "2026-06-30")])
+		cur = {
+			"T1": {"exp_end_date": "2026-07-20", "is_group": 0, "status": "Completed", "completed_on": None},
+		}
+		r = compute_status(
+			baseline, _snap(None, []), 0, {}, "2026-07-31", current_task_map=cur, project_status="Completed"
+		)
+		self.assertIsNone(r["actual_end"])
+		self.assertIsNone(r["effective_end"])
+		self.assertIsNone(r["final_date_slip_days"])
+
+	def test_cancelled_has_no_real_end(self):
+		# Cancelled: la última tarea completada NO es la fecha de cancelación → fin efectivo None.
+		baseline = _snap(None, [_task("T1", "2026-06-30")])
+		cur = {
+			"T1": {
+				"exp_end_date": "2026-07-10",
+				"is_group": 0,
+				"status": "Completed",
+				"completed_on": "2026-07-05",
+			},
+		}
+		r = compute_status(
+			baseline, _snap(None, []), 0, {}, "2026-07-31", current_task_map=cur, project_status="Cancelled"
+		)
+		self.assertIsNone(r["actual_end"])
+		self.assertIsNone(r["effective_end"])
+		self.assertIsNone(r["final_date_slip_days"])
 
 	def test_no_baseline_none_slip_zero_counts_actual_passthrough(self):
 		r = compute_status(None, _snap("2026-07-11", []), 12.5, {}, today())

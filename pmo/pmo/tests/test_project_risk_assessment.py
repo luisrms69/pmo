@@ -1,12 +1,15 @@
 # Copyright (c) 2026, Consultoria en Negocios y Aplicaciones and contributors
 # For license information, please see license.txt
 
-"""ADR-0016 R1 (modelo definitivo) — PMO Project Risk Assessment: cribado vivo, Save nativo genera riesgos.
+"""ADR-0016 R1 (modelo definitivo, Modelo B) — PMO Project Risk Assessment: cuestionario EXCLUSIVO de
+identificación. Marcar `Applies = Yes` y guardar genera un `PMO Project Risk` en estado **Identified** (en
+blanco, con el enunciado como referencia); la descripción, evaluación (probabilidad/impacto), gestión,
+reevaluación, materialización y cierre ocurren en el registro `PMO Project Risk`.
 
-Cubre: precarga+snapshot, exposición as-identified, **validación obligatoria** (description/probability/impact al
-aplicar), limpieza al No aplicar, **Project inmutable**, **Save de fila aplicable completa genera 1 Risk**,
-idempotencia (2º Save no duplica ni toca el Risk existente), No aplica no genera, riesgo manual, reevaluación
-(nueva identificación genera solo el nuevo), uno por Project, y P4."""
+Cubre: precarga+snapshot, identificación SIN exigir descripción/prob/impacto, generación de Risk Identified,
+ESTADO DERIVADO de la completitud (Identified/Open/Managing automáticos; degradación al borrar información),
+transiciones EXPLÍCITAS con confirmación+motivo (cerrar/materializar/reabrir; reabrir re-deriva), reevaluación
+con motivo, idempotencia, uno por Project, y P4."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -51,17 +54,39 @@ def _assessment(project):
 	)
 
 
-def _apply(a, idx=0, description="Riesgo", probability="High likelihood", impact="High", **extra):
+def _identify(a, idx=0, **extra):
+	"""Identificación: marca la pregunta como aplicable (sin descripción/prob/impacto) y guarda."""
 	row = a.questions[idx]
 	row.applies = "Yes"
-	row.description = description
-	row.probability = probability
-	row.impact = impact
 	for k, v in extra.items():
 		setattr(row, k, v)
 	a.save()
 	a.reload()
 	return a.questions[idx]
+
+
+def _evaluate(
+	risk_name,
+	description="Riesgo",
+	probability="High likelihood",
+	impact="High",
+	risk_owner=None,
+	response=None,
+	note=None,
+):
+	"""Evaluación/gestión en el Risk: completa datos; el `status` lo DERIVA el servidor (no se teclea)."""
+	r = frappe.get_doc("PMO Project Risk", risk_name)
+	r.description = description
+	r.probability = probability
+	r.impact = impact
+	if risk_owner is not None:
+		r.risk_owner = risk_owner
+	if response is not None:
+		r.response = response
+	if note is not None:
+		r.update_note = note
+	r.save(ignore_permissions=True)
+	return r
 
 
 class TestProjectRiskAssessment(IntegrationTestCase):
@@ -95,52 +120,39 @@ class TestProjectRiskAssessment(IntegrationTestCase):
 		row2 = next(q for q in a.questions if q.question_code == "EXT-01")
 		self.assertEqual(row2.question, original)
 
-	def test_exposure_as_identified_server_side(self):
-		a = _assessment(_project("RA Exposure"))
-		row = _apply(a, probability="High likelihood", impact="Medium", exposure="Low exposure")
-		self.assertEqual(row.exposure, "High exposure")  # derivada, gana server-side
+	# --- identificación: NO exige descripción/probabilidad/impacto ---
 
-	# --- validación obligatoria al aplicar ---
+	def test_identification_requires_only_applies(self):
+		a = _assessment(_project("RA Identify"))
+		a.questions[0].applies = "Yes"
+		a.save()  # no debe lanzar: identificar no exige nada más
+		a.reload()
+		self.assertTrue(a.questions[0].risk)
 
-	def test_missing_description_blocks_save(self):
-		a = _assessment(_project("RA NoDesc"))
-		r = a.questions[0]
-		r.applies = "Yes"
-		r.probability = "High likelihood"
-		r.impact = "High"
-		with self.assertRaises(frappe.exceptions.MandatoryError):
-			a.save()
-
-	def test_missing_probability_blocks_save(self):
-		a = _assessment(_project("RA NoProb"))
-		r = a.questions[0]
-		r.applies = "Yes"
-		r.description = "x"
-		r.impact = "High"
-		with self.assertRaises(frappe.exceptions.MandatoryError):
-			a.save()
-
-	def test_missing_impact_blocks_save(self):
-		a = _assessment(_project("RA NoImp"))
-		r = a.questions[0]
-		r.applies = "Yes"
-		r.description = "x"
-		r.probability = "High likelihood"
-		with self.assertRaises(frappe.exceptions.MandatoryError):
-			a.save()
+	def test_identify_generates_identified_blank_with_reference(self):
+		p = _project("RA Gen")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		self.assertTrue(row.risk)
+		self.assertEqual(frappe.db.count("PMO Project Risk", {"project": p}), 1)
+		risk = frappe.get_doc("PMO Project Risk", row.risk)
+		self.assertEqual(risk.status, "Identified")
+		self.assertFalse((risk.description or "").strip())  # sin descripción aún
+		self.assertFalse(risk.probability)
+		self.assertFalse(risk.impact)
+		self.assertIsNone(risk.exposure)  # None, NUNCA "Low exposure"
+		self.assertEqual(risk.source_question, row.question)  # enunciado como referencia
+		self.assertEqual(int(risk.is_manual or 0), 0)
 
 	def test_cleared_when_not_applies(self):
 		a = _assessment(_project("RA Clear"))
 		row = a.questions[0]
 		row.applies = "Yes"
 		row.description = "temp"
-		row.probability = "High likelihood"
-		row.impact = "High"
-		row.applies = "No"
+		row.applies = "No"  # se revierte antes de guardar
 		a.save()
 		a.reload()
 		cleared = a.questions[0]
-		self.assertIsNone(cleared.exposure)
 		self.assertIsNone(cleared.description)
 		self.assertFalse(cleared.risk)
 
@@ -152,6 +164,129 @@ class TestProjectRiskAssessment(IntegrationTestCase):
 		with self.assertRaises(frappe.exceptions.ValidationError):
 			a.save()
 
+	# --- ESTADO DERIVADO de la completitud (sin Workflow; status read-only) ---
+
+	def test_status_derived_open_when_evaluation_complete(self):
+		p = _project("RA DerivOpen")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		# Completar descripción+prob+impacto deriva Open automáticamente (aunque nazca Identified).
+		r = _evaluate(
+			row.risk, description="Dependencia externa", probability="High likelihood", impact="High"
+		)
+		self.assertEqual(r.status, "Open")
+		self.assertEqual(r.exposure, "High exposure")
+
+	def test_status_derived_managing_with_owner_and_response(self):
+		p = _project("RA DerivMng")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		r = _evaluate(row.risk, risk_owner="Administrator", response="Plan de respuesta")
+		self.assertEqual(r.status, "Managing")
+
+	def test_status_stays_identified_when_incomplete(self):
+		p = _project("RA DerivId")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		# Solo descripción (sin prob/impacto): sigue Identified; el servidor NO fuerza Open ni lanza error.
+		r = frappe.get_doc("PMO Project Risk", row.risk)
+		r.description = "algo"
+		r.status = "Open"  # intento manual: el servidor lo re-deriva, no lanza
+		r.save(ignore_permissions=True)
+		self.assertEqual(r.status, "Identified")
+
+	def test_status_downgrades_when_information_removed(self):
+		p = _project("RA Downgrade")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		r = _evaluate(row.risk, risk_owner="Administrator", response="Plan")
+		self.assertEqual(r.status, "Managing")
+		# Quitar el plan de respuesta → baja a Open automáticamente (cambio material exige motivo).
+		r.response = ""
+		r.update_note = "se retira el plan temporalmente"
+		r.save(ignore_permissions=True)
+		self.assertEqual(r.status, "Open")
+		# Quitar el impacto → baja a Identified.
+		r.impact = ""
+		r.update_note = "revaluación: impacto en revisión"
+		r.save(ignore_permissions=True)
+		self.assertEqual(r.status, "Identified")
+
+	def test_first_evaluation_does_not_require_update_note(self):
+		p = _project("RA EvalNote")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		# Primera evaluación (completar campos vacíos) NO exige motivo.
+		r = _evaluate(row.risk)
+		self.assertEqual(r.status, "Open")
+		# Reevaluación de un valor YA establecido SÍ exige motivo.
+		r.probability = "Low likelihood"
+		with self.assertRaises(frappe.exceptions.ValidationError):
+			r.save(ignore_permissions=True)
+
+	def test_automatic_status_change_does_not_require_note(self):
+		p = _project("RA AutoNote")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		r = _evaluate(row.risk)  # Identified → Open derivado, sin motivo
+		# Añadir responsable+respuesta (primer llenado) → Managing derivado, SIN exigir motivo.
+		r.risk_owner = "Administrator"
+		r.response = "Plan A"
+		r.save(ignore_permissions=True)  # no debe lanzar
+		self.assertEqual(r.status, "Managing")
+
+	# --- transiciones EXPLÍCITAS (cerrar / materializar / reabrir): confirmación + motivo obligatorio ---
+
+	def test_close_requires_reason(self):
+		p = _project("RA CloseNote")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		r = frappe.get_doc("PMO Project Risk", row.risk)
+		r.status = "Closed"  # sin motivo → bloquea
+		with self.assertRaises(frappe.exceptions.ValidationError):
+			r.save(ignore_permissions=True)
+
+	def test_identified_can_be_discarded_with_reason(self):
+		p = _project("RA Discard")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		# Descartar un identificado: permitido SIN evaluar, pero con motivo (confirmación).
+		r = frappe.get_doc("PMO Project Risk", row.risk)
+		r.status = "Closed"
+		r.update_note = "no aplica al alcance final"
+		r.save(ignore_permissions=True)
+		self.assertEqual(frappe.db.get_value("PMO Project Risk", row.risk, "status"), "Closed")
+
+	def test_identified_can_materialize_with_reason(self):
+		p = _project("RA Mat")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		r = frappe.get_doc("PMO Project Risk", row.risk)
+		r.status = "Materialized"
+		r.update_note = "el riesgo ocurrió"
+		r.save(ignore_permissions=True)
+		self.assertEqual(frappe.db.get_value("PMO Project Risk", row.risk, "status"), "Materialized")
+
+	def test_reopen_rederives_and_requires_reason(self):
+		p = _project("RA Reopen")
+		a = _assessment(p)
+		row = _identify(a, idx=0)
+		r = _evaluate(row.risk, risk_owner="Administrator", response="Plan")  # Managing
+		r.status = "Closed"
+		r.update_note = "cierre"
+		r.save(ignore_permissions=True)
+		self.assertEqual(r.status, "Closed")
+		# Reabrir sin motivo → bloquea.
+		r.status = "Identified"
+		with self.assertRaises(frappe.exceptions.ValidationError):
+			r.save(ignore_permissions=True)
+		# Reabrir con motivo → el servidor RE-DERIVA desde los campos (sigue gestionado → Managing).
+		r.reload()
+		r.status = "Identified"
+		r.update_note = "reabrir: el supuesto sigue vigente"
+		r.save(ignore_permissions=True)
+		self.assertEqual(r.status, "Managing")
+
 	# --- generación por Save ---
 
 	def test_applies_no_generates_no_risk(self):
@@ -159,72 +294,51 @@ class TestProjectRiskAssessment(IntegrationTestCase):
 		_assessment(p)  # todas No
 		self.assertEqual(frappe.db.count("PMO Project Risk", {"project": p}), 0)
 
-	def test_save_generates_one_risk(self):
-		p = _project("RA Gen")
-		a = _assessment(p)
-		row = _apply(a, description="Dependencia externa", probability="High likelihood", impact="High")
-		self.assertTrue(row.risk)
-		self.assertEqual(frappe.db.count("PMO Project Risk", {"project": p}), 1)
-		risk = frappe.get_doc("PMO Project Risk", row.risk)
-		self.assertEqual(risk.exposure, "High exposure")
-		self.assertEqual(int(risk.is_manual or 0), 0)
-
 	def test_second_save_idempotent_and_risk_untouched(self):
 		p = _project("RA Idem")
 		a = _assessment(p)
-		row = _apply(a, probability="Low likelihood", impact="High")
-		frappe.db.set_value("PMO Project Risk", row.risk, "status", "Managing")  # el Risk evoluciona aparte
+		row = _identify(a, idx=0)
+		# El Risk evoluciona aparte (db.set_value no re-dispara validación).
+		frappe.db.set_value("PMO Project Risk", row.risk, "status", "Managing")
 		a.save()  # segundo save del Assessment
 		a.save()  # tercero
 		self.assertEqual(frappe.db.count("PMO Project Risk", {"project": p}), 1)  # sin duplicar
-		self.assertEqual(
-			frappe.db.get_value("PMO Project Risk", row.risk, "status"), "Managing"
-		)  # no lo toca
+		self.assertEqual(frappe.db.get_value("PMO Project Risk", row.risk, "status"), "Managing")
 
 	def test_manual_row_generates_manual_risk(self):
 		p = _project("RA Manual")
 		a = _assessment(p)
-		a.append(
-			"questions",
-			{
-				"applies": "Yes",
-				"description": "Riesgo no anticipado",
-				"probability": "High likelihood",
-				"impact": "High",
-			},
-		)
+		a.append("questions", {"applies": "Yes", "question": "Riesgo no anticipado"})
 		a.save()
 		a.reload()
 		manual_item = next(q for q in a.questions if int(q.is_manual or 0) == 1)
 		self.assertTrue(manual_item.risk)
 		risk = frappe.get_doc("PMO Project Risk", manual_item.risk)
+		self.assertEqual(risk.status, "Identified")
 		self.assertEqual(int(risk.is_manual or 0), 1)
 		self.assertFalse(risk.source_question_code)
+		self.assertEqual(risk.source_question, "Riesgo no anticipado")
 
 	def test_reevaluation_generates_only_new_risk(self):
 		p = _project("RA Reeval")
 		a = _assessment(p)
-		row0 = _apply(a, idx=0, description="Primero", probability="High likelihood", impact="High")
+		row0 = _identify(a, idx=0)
 		self.assertEqual(frappe.db.count("PMO Project Risk", {"project": p}), 1)
-		# Reevaluación posterior: otra pregunta pasa a aplicable → solo genera ESE nuevo risk.
-		_apply(a, idx=1, description="Segundo", probability="Low likelihood", impact="High")
+		# Otra pregunta pasa a aplicable → solo genera ESE nuevo risk.
+		_identify(a, idx=1)
 		self.assertEqual(frappe.db.count("PMO Project Risk", {"project": p}), 2)
-		# El primer risk no se reabre ni cambia por el Assessment.
 		self.assertTrue(row0.risk)
 
-	def test_as_identified_preserved_when_risk_evolves(self):
+	def test_assessment_row_frozen_after_generation(self):
 		p = _project("RA Frozen")
 		a = _assessment(p)
-		row = _apply(a, description="riesgo", probability="High likelihood", impact="High")
-		risk = frappe.get_doc("PMO Project Risk", row.risk)
-		risk.probability = "Low likelihood"
-		risk.status = "Managing"
-		risk.update_note = "Reevaluación."
-		risk.save()
+		row = _identify(a, idx=0)
+		risk_name = row.risk
+		# El Risk evoluciona (evaluación → Open derivado) sin que el Assessment lo re-genere ni cambie el vínculo.
+		_evaluate(risk_name)
 		a.reload()
-		item = a.questions[0]
-		self.assertEqual(item.probability, "High likelihood")
-		self.assertEqual(item.exposure, "High exposure")
+		self.assertEqual(a.questions[0].risk, risk_name)
+		self.assertEqual(frappe.db.count("PMO Project Risk", {"project": p}), 1)
 
 	def test_one_per_project_unique(self):
 		p = _project("RA Unique")

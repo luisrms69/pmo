@@ -53,8 +53,10 @@ corte**. Ordenada por mayor desviación primero.
   que existía en esa fecha.
 - **Actual** = lo realmente ejecutado: horas de Timesheet fechadas hasta el corte (fiable) y, para saber si
   una tarea estaba terminada, se usa su fecha de finalización (`completed_on`) como aproximación.
-- **Forecast** = el fin que el plan de ERPNext proyecta hoy (`expected_end_date`). PMO lo **contrasta** con
-  la línea base y con la fecha comprometida; **no** calcula una predicción propia ni una segunda fecha.
+- **Forecast** = el fin que proyecta el plan vigente hoy: el **fin máximo de las tareas hoja** (no el campo
+  nativo `Project.expected_end_date`). En un proyecto terminado se usa el **fin real** (máx. `completed_on`),
+  no el previsto. PMO lo **contrasta** con la línea base y con la fecha comprometida; **no** calcula una
+  predicción propia ni una segunda fecha.
 - **No** incluye avance porcentual histórico, EVM, CPI/SPI, EAC/ETC ni ruta crítica (fuera de alcance de
   esta versión).
 

@@ -69,7 +69,7 @@ class TestPHIView(unittest.TestCase):
 		s["risk_no_owner"] = 1
 		v = _view(s)
 		# Mensaje de usuario, NO el código interno.
-		self.assertIn("Critical risk pending management", v["condition_labels"])
+		self.assertIn("High-exposure risk pending management", v["condition_labels"])
 		for code in PHI_CONDITION_LABELS:
 			self.assertNotIn(code, v["condition_labels"])  # nunca se expone el código
 

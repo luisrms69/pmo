@@ -19,7 +19,8 @@ from pmo.permissions import is_project_visible
 
 RISK_DT = "PMO Project Risk"
 ASSESSMENT_DT = "PMO Project Risk Assessment"
-_ACTIVE = ("Open", "Managing")  # riesgos "vivos" que requieren seguimiento (no Closed/Materialized)
+_ACTIVE = ("Open", "Managing")  # riesgos evaluados "vivos" que requieren seguimiento (no Closed/Materialized)
+_IDENTIFIED = "Identified"  # riesgo registrado desde el cuestionario, aún SIN evaluar (sin prob/impacto)
 _HIGH_EXPOSURE = "High exposure"
 
 
@@ -37,14 +38,19 @@ def compute_risk_signals(project: str) -> dict:
 	high_exposure = frappe.db.count(RISK_DT, {**active, "exposure": _HIGH_EXPOSURE})
 	no_owner = frappe.db.count(RISK_DT, {**active, "risk_owner": ("in", (None, ""))})
 	no_response = frappe.db.count(RISK_DT, {**active, "response": ("in", (None, ""))})
-	# "Requiere atención" = hay riesgos vivos con exposición alta o con brechas de gestión (sin dueño/respuesta).
-	needs_attention = bool(high_exposure or no_owner or no_response)
+	# Riesgos IDENTIFICADOS pendientes de evaluar (registrados, aún sin prob/impacto). NO se cuentan como
+	# "open" (evaluados) ni como exposición (no tienen); se exponen como señal propia para que NUNCA queden
+	# excluidos del seguimiento ni se interpreten como riesgo bajo.
+	pending_evaluation = frappe.db.count(RISK_DT, {"project": project, "status": _IDENTIFIED})
+	# "Requiere atención" = exposición alta, brechas de gestión (sin dueño/respuesta) o identificados sin evaluar.
+	needs_attention = bool(high_exposure or no_owner or no_response or pending_evaluation)
 	return {
 		"assessment_exists": bool(assessment),
 		"assessment": assessment,
 		"assessment_state": assessment_state,
 		"total": total,
 		"open": open_count,
+		"pending_evaluation": pending_evaluation,
 		"high_exposure": high_exposure,
 		"no_owner": no_owner,
 		"no_response": no_response,

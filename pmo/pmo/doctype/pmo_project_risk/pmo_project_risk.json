@@ -27,6 +27,7 @@
   "is_manual",
   "source_section",
   "source_question_code",
+  "source_question",
   "column_break_or",
   "assessment",
   "source_item",
@@ -45,14 +46,15 @@
    "set_only_once": 1
   },
   {
-   "default": "Open",
-   "description": "Lightweight lifecycle for monitoring during execution (no workflow). Materialized = the risk occurred and is now an issue/deviation.",
+   "default": "Identified",
+   "description": "Lifecycle (no workflow). Identified/Open/Managing are derived automatically from completeness (read-only): Identified = incomplete; Open = description + probability + impact; Managing = also owner + response plan. Closed and Materialized are explicit (use the buttons; they require confirmation and a reason).",
    "fieldname": "status",
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Open\nManaging\nClosed\nMaterialized"
+   "options": "Identified\nOpen\nManaging\nClosed\nMaterialized",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_hdr",
@@ -83,8 +85,7 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "in_list_view": 1,
-   "label": "Risk description",
-   "reqd": 1
+   "label": "Risk description"
   },
   {
    "fieldname": "section_analysis",
@@ -119,17 +120,17 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Could this potentially affect an authorized/controlled condition (scope, committed date, baseline, authorized economics)? Signal only — it does not create a Change Request.",
+   "description": "Signal only: could the risk affect the authorized scope/plan (scope, committed date, baseline, authorized economics)? It does not create a Change Request.",
    "fieldname": "may_affect_controlled",
    "fieldtype": "Select",
-   "label": "May affect controlled condition",
+   "label": "Affects authorized plan?",
    "options": "\nYes\nNo\nUndetermined"
   },
   {
-   "description": "Planned response / treatment (free text).",
+   "description": "Planned response to the risk (free text).",
    "fieldname": "response",
    "fieldtype": "Small Text",
-   "label": "Response / treatment"
+   "label": "Response plan"
   },
   {
    "collapsible": 1,
@@ -139,10 +140,10 @@
   },
   {
    "default": "0",
-   "description": "Manually identified risk (not derived from a questionnaire prompt).",
+   "description": "Risk added manually (not derived from a questionnaire prompt).",
    "fieldname": "is_manual",
    "fieldtype": "Check",
-   "label": "Manual risk",
+   "label": "Added manually",
    "read_only": 1
   },
   {
@@ -154,6 +155,13 @@
   {
    "fieldname": "source_question_code",
    "fieldtype": "Data",
+   "label": "Source question code",
+   "read_only": 1
+  },
+  {
+   "description": "Questionnaire prompt that originated this risk (reference only; not the risk description).",
+   "fieldname": "source_question",
+   "fieldtype": "Small Text",
    "label": "Source question",
    "read_only": 1
   },
@@ -182,7 +190,7 @@
    "label": "Risk update"
   },
   {
-   "description": "Reason for the change (why the risk changed). Required when a material field changes.",
+   "description": "Reason for the change. Required when re-evaluating an established risk or when closing / materializing / reopening it. Not required for the first evaluation or automatic status changes.",
    "fieldname": "update_note",
    "fieldtype": "Small Text",
    "label": "Update note"

@@ -79,7 +79,7 @@ function pmo_pendientes_html(recs) {
 				? `<button class="btn btn-xs btn-default" data-ori="${i}">${esc(
 						r.action.label
 				  )} →</button>`
-				: `<span class="text-muted small">${__("Requiere permiso")}</span>`;
+				: `<span class="text-muted small">${__("Requires permission")}</span>`;
 			return `<div style="display:flex;align-items:center;gap:10px;padding:4px 0">
 				<span class="indicator-pill ${owner}" style="flex:0 0 auto">${esc(r.owner)}</span>
 				<span style="flex:1 1 auto">${esc(r.message)}</span>
@@ -88,7 +88,7 @@ function pmo_pendientes_html(recs) {
 		})
 		.join("");
 	return `<div class="pmo-pendientes">
-		<div style="font-weight:600;margin-bottom:4px">${__("Pendientes del proyecto")} (${
+		<div style="font-weight:600;margin-bottom:4px">${__("Project pending items")} (${
 		recs.length
 	})</div>
 		${rows}
@@ -137,7 +137,7 @@ function pmo_orientation_act(frm, r) {
 // Format ni ninguna otra funcionalidad PMO.
 function pmo_client_report_button(frm) {
 	frm.add_custom_button(
-		__("Reporte para cliente"),
+		__("Client report"),
 		() => {
 			const params = new URLSearchParams({
 				doctype: frm.doc.doctype,
@@ -158,7 +158,7 @@ function pmo_client_report_button(frm) {
 function pmo_committed_change_button(frm) {
 	if (frm.doc.pmo_committed_end_date && pmo_can_change_committed()) {
 		frm.add_custom_button(
-			__("Cambiar fin comprometido"),
+			__("Change committed date"),
 			() => pmo_change_committed_dialog(frm),
 			__("PMO")
 		);
@@ -171,12 +171,12 @@ function pmo_committed_change_button(frm) {
 function pmo_create_acta(frm) {
 	if (!frm.doc.pmo_project_manager) {
 		frappe.msgprint({
-			title: __("Falta el Project Manager"),
+			title: __("Project Manager missing"),
 			indicator: "orange",
 			message:
-				__("Define el Project Manager antes de crear el Acta de inicio.") +
+				__("Set the Project Manager before creating the start record.") +
 				"<br>" +
-				__("El Project Manager se define en Project → PMO."),
+				__("The Project Manager is set in Project → PMO."),
 		});
 		return;
 	}
@@ -233,9 +233,9 @@ function pmo_change_committed_dialog(frm) {
 // los flujos existentes (crear/abrir + diálogos de baseline). NO lifecycle en JS, NO segundo motor, NO
 // dashboard nuevo: solo presenta el estado del backend y dispara acciones ya gobernadas por sus gates.
 const GOV_STAGE_BADGE = {
-	completo: ["green", "Completo"],
-	pendiente: ["orange", "Pendiente"],
-	no_aplica: ["gray", "No aplica"],
+	completo: ["green", __("Complete")],
+	pendiente: ["orange", __("Pending")],
+	no_aplica: ["gray", __("Not applicable")],
 };
 
 // Microcopy SOLO de presentación para el estado interno `not_applicable`. El backend sigue devolviendo
@@ -245,43 +245,45 @@ const GOV_STAGE_BADGE = {
 // que el propio backend provee (causa real).
 const GOV_NA_COPY = {
 	risk: {
-		label: "Aún no requerido",
+		label: __("Not required yet"),
 		color: "blue",
-		note: "La evaluación de riesgos será requerida por Gobernanza a partir de la primera línea base. Puedes evaluar y gestionar riesgos desde ahora.",
+		note: __(
+			"Risk assessment will be required by Governance from the first baseline onward. You can assess and manage risks from now."
+		),
 	},
 	change: {
-		label: "Sin pendientes",
+		label: __("No pending items"),
 		color: "gray",
-		note: "Sin cambios pendientes. Crea o gestiona solicitudes cuando lo necesites.",
+		note: __("No pending changes. Create or manage requests whenever you need."),
 	},
 	closure: {
-		label: "Aún no requerido",
+		label: __("Not required yet"),
 		color: "blue",
-		note: "El cierre formal será requerido cuando corresponda cerrar el proyecto.",
+		note: __("Formal closure will be required when it is time to close the project."),
 	},
 	review: {
-		label: "Aún no requerido",
+		label: __("Not required yet"),
 		color: "blue",
-		note: "La revisión posterior será requerida después del cierre formal.",
+		note: __("The post-project review will be required after the formal closure."),
 	},
 	// Acta y Línea base: `not_applicable` solo ocurre en estados terminales (proyecto fuera de ejecución).
 	// Se expresa la causa real, no un "No aplica" ambiguo. No cambia ninguna regla del motor.
 	acta: {
-		label: "No aplica",
+		label: __("Not applicable"),
 		color: "gray",
-		note: "Solo aplica con el proyecto en ejecución (Open/On hold).",
+		note: __("Only applies while the project is in execution (Open/On hold)."),
 	},
 	baseline: {
-		label: "No aplica",
+		label: __("Not applicable"),
 		color: "gray",
-		note: "Solo aplica con el proyecto en ejecución (Open/On hold).",
+		note: __("Only applies while the project is in execution (Open/On hold)."),
 	},
 };
 
 function pmo_governance_cycle(frm) {
 	const fld = frm.fields_dict && frm.fields_dict.pmo_access_html;
 	if (!fld) return; // el campo aún no existe (fixture no migrado)
-	fld.$wrapper.html('<div class="text-muted small">Cargando ciclo de Gobernanza…</div>');
+	fld.$wrapper.html(`<div class="text-muted small">${__("Loading governance cycle…")}</div>`);
 	frappe
 		.xcall(PGS, { project: frm.doc.name })
 		.then((d) => {
@@ -307,13 +309,15 @@ function pmo_governance_cycle(frm) {
 // campos nativos de la sección Gobernanza; aquí solo se refuerza visualmente el estado).
 function pmo_exclusion_banner(d) {
 	const reason = d.exempt_reason
-		? `<div class="small text-muted" style="margin-top:4px">Motivo: ${frappe.utils.escape_html(
-				d.exempt_reason
-		  )}</div>`
+		? `<div class="small text-muted" style="margin-top:4px">${__(
+				"Reason"
+		  )}: ${frappe.utils.escape_html(d.exempt_reason)}</div>`
 		: "";
 	return `<div style="border:1px solid var(--border-color);border-left:3px solid var(--blue-500);border-radius:var(--border-radius);padding:10px 12px;background:var(--bg-blue,#f0f7ff)">
-		<div style="font-weight:600">Proyecto excluido del ciclo de Gobernanza PMO</div>
-		<div class="small text-muted">Este Project no está sujeto al ciclo de Gobernanza y no genera desviaciones.</div>
+		<div style="font-weight:600">${__("Project excluded from the PMO Governance cycle")}</div>
+		<div class="small text-muted">${__(
+			"This project is not subject to the Governance cycle and does not generate deviations."
+		)}</div>
 		${reason}
 	</div>`;
 }
@@ -343,51 +347,51 @@ function pmo_cycle_grid(frm, d) {
 	const actions = {
 		acta: () => {
 			const x = c.acta || {};
-			if (x.existing) return btn("Abrir", () => open(x.existing), true);
-			if (x.can_create) return btn("Crear", () => pmo_create_acta(frm), true);
+			if (x.existing) return btn(__("Open"), () => open(x.existing), true);
+			if (x.can_create) return btn(__("Create"), () => pmo_create_acta(frm), true);
 			return "";
 		},
 		baseline: () => {
 			let out = "";
 			if (!bl.has_baseline) {
-				out += btn("Establecer", () => pmo_establish_baseline(frm), true);
+				out += btn(__("Set baseline"), () => pmo_establish_baseline(frm), true);
 			} else {
 				out += btn(
-					"Nueva",
+					__("New baseline"),
 					() => pmo_new_baseline(frm, bl.eligible_crs || [], !!bl.can_replan),
 					true
 				);
 				if (bl.baseline_count > 0)
-					out += btn("Historial", () => listFor("PMO Project Baseline"));
+					out += btn(__("History"), () => listFor("PMO Project Baseline"));
 			}
 			return out;
 		},
 		risk: () => {
 			const x = c.risk || {};
 			let out = "";
-			if (x.existing) out += btn("Abrir", () => open(x.existing), true);
+			if (x.existing) out += btn(__("Open"), () => open(x.existing), true);
 			else if (x.can_create)
-				out += btn("Evaluar", () => create("PMO Project Risk Assessment"), true);
-			out += btn("Gestionar", () => listFor("PMO Project Risk"));
+				out += btn(__("Assess"), () => create("PMO Project Risk Assessment"), true);
+			out += btn(__("Manage"), () => listFor("PMO Project Risk"));
 			return out;
 		},
 		change: () => {
-			let out = btn("Gestionar", () => listFor("PMO Change Request"), true);
-			out += btn("Crear", () => create("PMO Change Request"));
+			let out = btn(__("Manage"), () => listFor("PMO Change Request"), true);
+			out += btn(__("Create"), () => create("PMO Change Request"));
 			return out;
 		},
 		closure: () => {
 			const x = c.closure || {};
-			if (x.existing) return btn("Abrir", () => open(x.existing), true);
+			if (x.existing) return btn(__("Open"), () => open(x.existing), true);
 			if (x.state === "pendiente" && x.can_create)
-				return btn("Crear", () => create("PMO Project Closure"), true);
+				return btn(__("Create"), () => create("PMO Project Closure"), true);
 			return "";
 		},
 		review: () => {
 			const x = c.review || {};
-			if (x.existing) return btn("Abrir", () => open(x.existing), true);
+			if (x.existing) return btn(__("Open"), () => open(x.existing), true);
 			if (x.state === "pendiente" && x.can_create)
-				return btn("Crear", () => create("PMO Post-Project Review"), true);
+				return btn(__("Create"), () => create("PMO Post-Project Review"), true);
 			return "";
 		},
 	};
@@ -396,13 +400,17 @@ function pmo_cycle_grid(frm, d) {
 	const extra = {
 		risk: () => {
 			const k = (c.risk && c.risk.counts) || {};
-			return k.open ? `Riesgos abiertos: ${k.open}` : "";
+			const bits = [];
+			if (k.open) bits.push(`${__("Open risks")}: ${k.open}`);
+			if (k.pending_evaluation)
+				bits.push(`${__("Pending evaluation")}: ${k.pending_evaluation}`);
+			return bits.join(" · ");
 		},
 		change: () => {
 			const k = (c.change && c.change.counts) || {};
 			const bits = [];
-			if (k.open) bits.push(`${k.open} abiertas`);
-			if (k.in_review) bits.push(`${k.in_review} en revisión`);
+			if (k.open) bits.push(`${k.open} ${__("open")}`);
+			if (k.in_review) bits.push(`${k.in_review} ${__("in review")}`);
 			return bits.join(" · ");
 		},
 	};
@@ -564,30 +572,84 @@ function pmo_governance_group(frm) {
 }
 
 // --- LÍNEA BASE: diálogos reutilizados (establecer / nueva) — flujo canónico existente -----------------
-function pmo_establish_baseline(frm) {
+// Advertencias NO bloqueantes previas a (re)emitir: el servidor (get_baseline_preflight) compone preflight +
+// restricciones de cronograma incumplidas (sin duplicar). El cliente solo compone las etiquetas (traducibles)
+// y las muestra como campo HTML dentro del MISMO diálogo nativo. No altera las validaciones bloqueantes.
+const PMO_BL_WARN_LABELS = {
+	leaf_no_dates: (n) => __("{0} task(s) without dates", [n]),
+	summary_dates_stale: (n) => __("{0} group summary date(s) out of date", [n]),
+	group_has_effort: (n) => __("{0} group(s) with effort loaded", [n]),
+	group_has_assignments: (n) => __("{0} group(s) with assignments", [n]),
+	planned_issue: (n) => __("{0} task(s) with planning issues", [n]),
+	assignment_no_employee: (n) => __("{0} assignment(s) without a mapped employee", [n]),
+	fnlt_violation: (n) => __("{0} unmet Finish-No-Later-Than (FNLT) constraint(s)", [n]),
+	snet_violation: (n) => __("{0} unmet Start-No-Earlier-Than (SNET) constraint(s)", [n]),
+	inconsistent_distribution: (n) => __("{0} task(s) with inconsistent hour distribution", [n]),
+};
+
+function pmo_bl_warn_label(w) {
+	const f = PMO_BL_WARN_LABELS[w.code];
+	return f ? f(w.count) : `${frappe.utils.escape_html(w.code)} (${w.count})`;
+}
+
+// Devuelve el HTML del resumen (o "" si no hay nada que mostrar) para el campo HTML del diálogo.
+function pmo_baseline_warn_html(pf) {
+	let html = "";
+	if ((pf.blocking || []).length) {
+		const items = pf.blocking.map((w) => `<li>${pmo_bl_warn_label(w)}</li>`).join("");
+		html += `<div class="pmo-bl-pre" style="color:var(--red-600)"><b>${__(
+			"Must be fixed before freezing"
+		)}:</b><ul style="margin:4px 0 10px 18px">${items}</ul></div>`;
+	}
+	if ((pf.warnings || []).length) {
+		const items = pf.warnings.map((w) => `<li>${pmo_bl_warn_label(w)}</li>`).join("");
+		html += `<div class="pmo-bl-pre text-muted"><b>${__(
+			"Review before formalizing (does not block)"
+		)}:</b><ul style="margin:4px 0 10px 18px">${items}</ul></div>`;
+	}
+	return html;
+}
+
+function pmo_baseline_dialog(frm, warn_html, extra_fields, title, endpoint, ok_msg) {
+	const fields = [];
+	if (warn_html) fields.push({ fieldtype: "HTML", fieldname: "pmo_warn", options: warn_html });
+	extra_fields.forEach((f) => fields.push(f));
+	fields.push({
+		fieldtype: "Small Text",
+		fieldname: "reason",
+		label: __("Reason (justification)"),
+		reqd: 1,
+	});
 	frappe.prompt(
-		[
-			{
-				fieldtype: "Small Text",
-				fieldname: "reason",
-				label: __("Reason (justification)"),
-				reqd: 1,
-			},
-		],
+		fields,
 		(v) => {
 			frappe
-				.xcall(`${BL}.establish_baseline`, { project: frm.doc.name, reason: v.reason })
+				.xcall(endpoint, {
+					project: frm.doc.name,
+					reason: v.reason,
+					change_request: v.change_request || null,
+				})
 				.then((r) => {
-					frappe.show_alert({
-						message: __("Baseline set: {0}", [r.revision]),
-						indicator: "green",
-					});
+					frappe.show_alert({ message: __(ok_msg, [r.revision]), indicator: "green" });
 					frm.reload_doc();
 				});
 		},
-		__("Set baseline"),
+		title,
 		__("Confirm")
 	);
+}
+
+function pmo_establish_baseline(frm) {
+	frappe.xcall(`${BL}.get_baseline_preflight`, { project: frm.doc.name }).then((pf) => {
+		pmo_baseline_dialog(
+			frm,
+			pmo_baseline_warn_html(pf || {}),
+			[],
+			__("Set baseline"),
+			`${BL}.establish_baseline`,
+			"Baseline set: {0}"
+		);
+	});
 }
 
 function pmo_new_baseline(frm, eligible_crs, can_replan) {
@@ -602,9 +664,9 @@ function pmo_new_baseline(frm, eligible_crs, can_replan) {
 		});
 		return;
 	}
-	const fields = [];
+	const extra = [];
 	if (has_cr)
-		fields.push({
+		extra.push({
 			fieldtype: "Select",
 			fieldname: "change_request",
 			label: can_replan
@@ -616,32 +678,16 @@ function pmo_new_baseline(frm, eligible_crs, can_replan) {
 				? __("Leave empty for a PMO replan (management decision).")
 				: "",
 		});
-	fields.push({
-		fieldtype: "Small Text",
-		fieldname: "reason",
-		label: __("Reason (justification)"),
-		reqd: 1,
+	frappe.xcall(`${BL}.get_baseline_preflight`, { project: frm.doc.name }).then((pf) => {
+		pmo_baseline_dialog(
+			frm,
+			pmo_baseline_warn_html(pf || {}),
+			extra,
+			__("New baseline"),
+			`${BL}.new_baseline`,
+			"New baseline created: {0}"
+		);
 	});
-	frappe.prompt(
-		fields,
-		(v) => {
-			frappe
-				.xcall(`${BL}.new_baseline`, {
-					project: frm.doc.name,
-					reason: v.reason,
-					change_request: v.change_request || null,
-				})
-				.then((r) => {
-					frappe.show_alert({
-						message: __("New baseline created: {0}", [r.revision]),
-						indicator: "green",
-					});
-					frm.reload_doc();
-				});
-		},
-		__("New baseline"),
-		__("Confirm")
-	);
 }
 
 // --- RIESGOS: indicadores de estado (señal; las acciones viven en el grupo Gobernanza) -----------------
@@ -657,8 +703,17 @@ function pmo_risk_indicators(frm) {
 				frm.dashboard.add_indicator(__("Risk: not assessed"), "orange");
 				return;
 			}
-			if (!s.open) frm.dashboard.add_indicator(__("No open risks"), "green");
-			else
+			// Identificados pendientes de evaluar: visibles y bajo seguimiento (nunca se interpretan como bajos).
+			if (s.pending_evaluation)
+				frm.dashboard.add_indicator(
+					`${__("Identified, pending evaluation")}: ${s.pending_evaluation}`,
+					"orange"
+				);
+			if (!s.open) {
+				// "Sin riesgos abiertos" en verde solo si tampoco hay identificados pendientes.
+				if (!s.pending_evaluation)
+					frm.dashboard.add_indicator(__("No open risks"), "green");
+			} else
 				frm.dashboard.add_indicator(
 					`${__("Open risks")}: ${s.open}`,
 					s.needs_attention ? "red" : "blue"

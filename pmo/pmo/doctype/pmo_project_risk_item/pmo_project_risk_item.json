@@ -28,9 +28,11 @@
    "in_list_view": 0
   },
   {
+   "columns": 2,
    "description": "Section of the source question (snapshot). Empty for manually added risks.",
    "fieldname": "section",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Section",
    "read_only": 1
   },
@@ -54,9 +56,9 @@
    "read_only_depends_on": "eval:doc.risk"
   },
   {
+   "columns": 5,
    "depends_on": "eval:doc.applies=='Yes'",
-   "mandatory_depends_on": "eval:doc.applies=='Yes'",
-   "description": "The concrete risk, as identified. Suggested form: because of <cause>, <uncertain event> may occur, which would lead to <effect>. Once the risk is generated, it evolves in the PMO Project Risk (this stays as the as-identified record).",
+   "description": "The concrete risk, as identified: because of <cause>, <event> may occur, leading to <effect>. After it is generated, it evolves in the PMO Project Risk.",
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Risk description",
@@ -67,45 +69,40 @@
    "fieldtype": "Column Break"
   },
   {
-   "columns": 1,
+   "columns": 2,
    "depends_on": "eval:doc.applies=='Yes'",
-   "mandatory_depends_on": "eval:doc.applies=='Yes'",
-   "description": "As-identified probability.",
+   "description": "Likelihood the risk occurs. Low: unlikely under current conditions. Medium: could occur. High: likely or expected.",
    "fieldname": "probability",
    "fieldtype": "Select",
-   "in_list_view": 1,
    "label": "Probability",
    "options": "\nLow likelihood\nMedium likelihood\nHigh likelihood",
    "read_only_depends_on": "eval:doc.risk"
   },
   {
-   "columns": 1,
+   "columns": 2,
    "depends_on": "eval:doc.applies=='Yes'",
-   "mandatory_depends_on": "eval:doc.applies=='Yes'",
-   "description": "As-identified impact.",
+   "description": "Effect if it occurs. Low: minor, absorbable deviation. Medium: manageable effect on scope, schedule or cost. High: threatens project objectives or commitments.",
    "fieldname": "impact",
    "fieldtype": "Select",
-   "in_list_view": 1,
    "label": "Impact",
    "options": "\nLow\nMedium\nHigh",
    "read_only_depends_on": "eval:doc.risk"
   },
   {
    "columns": 1,
-   "description": "Derived from probability x impact (as identified). Read-only.",
+   "description": "Derived from probability x impact (as identified). Read-only; shown in the risk register.",
    "fieldname": "exposure",
    "fieldtype": "Select",
-   "in_list_view": 1,
    "label": "Exposure",
    "options": "\nLow exposure\nMedium exposure\nHigh exposure",
    "read_only": 1
   },
   {
    "depends_on": "eval:doc.applies=='Yes'",
-   "description": "As-identified signal: could this affect an authorized/controlled condition? Signal only — it does not create a Change Request.",
+   "description": "Signal only: could the risk affect the authorized scope/plan? It does not create a Change Request.",
    "fieldname": "may_affect_controlled",
    "fieldtype": "Select",
-   "label": "May affect controlled condition",
+   "label": "Affects authorized plan?",
    "options": "\nYes\nNo\nUndetermined",
    "read_only_depends_on": "eval:doc.risk"
   },
@@ -122,7 +119,7 @@
    "description": "Set automatically for risks added manually (not derived from the question catalog).",
    "fieldname": "is_manual",
    "fieldtype": "Check",
-   "label": "Manual risk",
+   "label": "Added manually",
    "read_only": 1
   }
  ],

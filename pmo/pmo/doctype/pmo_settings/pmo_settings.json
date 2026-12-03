@@ -43,7 +43,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Calculado automáticamente: 100 - Execution - Schedule. Debe quedar > 0.",
+   "description": "Automatically computed: 100 - Execution - Schedule. Must stay > 0.",
    "fieldname": "governance_weight",
    "fieldtype": "Int",
    "label": "Governance Weight (auto)",
@@ -56,7 +56,7 @@
   },
   {
    "default": "8",
-   "description": "Horas/día por defecto para TODOS los empleados sin override individual en PMO Capacity. Es la ÚNICA fuente del default global de capacidad (sustituye al registro PMO Capacity con Employee vacío). Vacío o 0 = sin default global.",
+   "description": "Default hours/day for ALL employees without an individual override in PMO Capacity Planning.",
    "fieldname": "default_capacity_hours_per_day",
    "fieldtype": "Float",
    "label": "Default Capacity Hours Per Day",

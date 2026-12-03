@@ -1,0 +1,29 @@
+/* Copyright (c) 2026, Consultoria en Negocios y Aplicaciones and contributors */
+/* For license information, please see license.txt */
+
+/*
+ * Cierre visual consistente de los reportes HTML propios de PMO (bloque 3 — Preparación para la ejecución).
+ * Un único punto central: cualquier reporte HTML de PMO que lleve la clase `pmo-report` obtiene espacio
+ * inferior + un separador discreto. El espacio FLUYE con el scroll (padding, NO position:fixed → no reduce
+ * el área de pantalla). El selector `.pmo-report` NO existe en páginas ni reportes nativos de ERPNext ni de
+ * otras apps, por lo que cargarlo globalmente no los afecta.
+ *
+ * Footer compartido: la leyenda «Powered by» se renderiza de forma CENTRALIZADA vía `::after` (no se repite
+ * en cada plantilla ni requiere campos de configuración). Es una marca institucional fija (no texto de UI
+ * traducible). Conserva el separador y el espacio inferior.
+ */
+
+.pmo-report {
+	padding-bottom: 32px;
+}
+
+.pmo-report::after {
+	content: "Powered by: Buzola - Consultoría en Negocios y Aplicaciones";
+	display: block;
+	margin-top: 20px;
+	padding-top: 12px;
+	border-top: 1px solid var(--border-color, #e2e8f0);
+	text-align: center;
+	font-size: var(--text-xs, 11px);
+	color: var(--text-muted, #8d99a6);
+}

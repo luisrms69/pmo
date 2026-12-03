@@ -1,85 +1,74 @@
 # CONTINUITY.md — pmo
 
-**Fecha:** 2026-11-29
-**Rama activa:** `docs/regularizacion-estandar` (base `version-16` @ v0.24.0 → objetivo PR **v0.24.1**, PATCH)
-**Tarea actual:** `/ship pr` → merge → release **v0.24.1** de la regularización documental, como ciclo
-independiente, antes de iniciar desarrollo funcional.
+**Fecha:** 2026-12-03
+**Rama activa:** `fix/handoff-ux-acta-inicio` (base `version-16` @ v0.24.1 → objetivo PR **v0.25.0**, MINOR)
+**Tarea actual:** ciclo `/ship` de release **v0.25.0** — cierre funcional de los cinco bloques del workflow PMO.
 
 ---
 
 ## Recuperación rápida
 
 Estoy trabajando en:
-El **cierre `/ship`** de la rama `docs/regularizacion-estandar` hacia `version-16` (objetivo v0.24.1,
-PATCH). La rama contiene **solo** la regularización documental (estructura MkDocs, índices, CHANGELOG
-retro-poblado, baseline de CLAUDE.md, archivado histórico) + el bump. Sin cambios de código.
+El cierre `/ship` de la rama `fix/handoff-ux-acta-inicio` hacia `version-16` (objetivo **v0.25.0**, MINOR).
+La rama consolida **12 commits funcionales aprobados** (Acta de Inicio, Capacity, Riesgos Modelo B, Línea
+base, Reportes, i18n, PHI, Cierre, indicadores de cronograma) + el bump + CONTINUITY.
 
 Plan que estoy siguiendo:
-`/ship pr` (bump 0.24.0→0.24.1 + CHANGELOG + CONTINUITY ya commiteados) → gate pr-ready → push + PR hacia
-`version-16` → CI verde → `/ship comentario-pr` → `/ship merge` (merge manual del usuario) → `/sync-check`
-→ `/ship release` v0.24.1 → limpieza de la rama.
+`/ship pr` (bump 0.24.1→0.25.0 + CONTINUITY ya commiteados) → gate pr-ready → push + PR hacia `version-16`
+→ CI verde → `/ship comentario-pr` → `/ship merge` (**merge manual del usuario** en GitHub) → `/ship release`
+v0.25.0 (tag + GitHub Release) → `/sync-check`.
 
 Objetivo inmediato:
-PR OPEN único contra `version-16` con la regularización + bump, listo para revisión y CI.
+PR OPEN único contra `version-16` con los 12 commits funcionales + bump, listo para revisión y CI.
 
 Criterio de avance:
-PR creado y CI verde; tras merge, las 4 fuentes de verdad alineadas (versión 0.24.1 · mergeCommit · tag
-v0.24.1 · GitHub Release v0.24.1).
+PR creado y CI verde; tras el merge, las 4 fuentes de verdad alineadas (versión 0.25.0 · mergeCommit · tag
+v0.25.0 · GitHub Release v0.25.0).
 
 ---
 
 ## Estado actual
 
-### Ya cerrado (commits de la rama)
-- `74e89c2` docs: regularización documental conforme al estándar del ecosistema.
-- `246d5ce` chore(release): bump a v0.24.1 + CHANGELOG.
-
-### En progreso
-- `/ship pr`: preparación completada; detenido en el gate pr-ready esperando autorización de push + PR.
+### Alcance consolidado (12 commits funcionales, base ccce8d6)
+- **Ciclo de gobernanza end-to-end** (bloques 1–5): Acta de Inicio, Línea base, Control de cambios
+  (addenda-céntrico), Cierre y Revisión posterior.
+- **Riesgos Modelo B** (estados derivados + catálogo) — **2 patches idempotentes** (`rederive_risk_status`,
+  `expand_risk_catalog_23`).
+- **Advertencias no bloqueantes** antes de emitir Línea base y Acta de Cierre.
+- **Indicadores de cronograma** a nivel proyecto derivados de tareas hoja (fin baseline/previsto/real) +
+  consumidores (Project Control, PHI, Acta, reportes). Fórmulas/ponderaciones del PHI sin cambios.
+- **Capacity Planning** (trabajo sin programar), **Reportes** (footer + cierre visual), **i18n** (inglés
+  canónico + `es.po`), **PHI** (etiqueta de riesgo alineada al modelo de exposición).
 
 ### Pendiente inmediato
-1. Autorización del gate pr-ready → push + creación del PR hacia `version-16`.
+1. Gate pr-ready → push + creación del PR hacia `version-16`.
 2. CI verde del PR.
-3. `/ship comentario-pr` → `/ship merge` (merge manual) → `/sync-check` → `/ship release` v0.24.1 → limpieza.
+3. `/ship comentario-pr` → `/ship merge` (**merge manual**) → `/ship release` v0.25.0 → `/sync-check`.
 
 ### No repetir / no ampliar
-- **No** iniciar desarrollo funcional ni modificar BD en esta etapa.
-- **No** apilar trabajo funcional sobre esta rama (regularización = ciclo independiente).
-- **No** tocar los hostnames en ADRs (inmutables; fuera de este PR) ni los residuos de BD (mantenimiento aparte).
+- **No** incorporar mejoras adicionales ni repetir las pruebas funcionales ya aprobadas.
+- **No** incluir `working_docs/revision-workflow-iso-ipa.md` (excluido).
 
 ---
 
 ## Decisiones vigentes
-- La regularización es **solo documentación/config**; sin cambios de código ni comportamiento. SemVer **PATCH**.
-- Hostnames de entorno interno genericados a placeholders `<site-dev>`/`<site-test>` por el guard de datos
-  de cliente del repo público (solo en `CLAUDE.md` e inventario archivado; ADRs no se tocan).
-- Merge = acción **manual** del usuario en GitHub (Squash & Merge); Claude prepara y se detiene.
-- **Siguiente etapa (tras merge):** revisión integral del workflow ISO 21502/21505 + IPA (solo diseño);
-  su resultado fija las prioridades definitivas del backlog (#5, #33–#37, #10). Nada de implementación aún.
-
----
-
-## Archivos relevantes ahora
-
-### Leer primero
-- `docs/tecnico/arquitectura.md` · `docs/adr/0014-project-governance-lifecycle.md` (ciclo de vida vigente).
-
-### Probablemente editar
-- Ninguno en esta etapa (solo cierre del PR documental).
-
-### No tocar
-- ADRs (append-only/inmutables) · código funcional · BD · otras apps.
+- SemVer **MINOR** (0.24.1 → **0.25.0**): funcionalidad nueva compatible, sin breaking changes.
+- **Merge = acción manual del usuario** en GitHub (Squash & Merge); Claude prepara gates + anexo y se detiene.
+- **Actas y líneas base emitidas son inmutables**: la corrección de cronograma rige para cálculos nuevos;
+  los snapshots congelados no se recomputan.
+- **Instrucciones de actualización (en el release):** `bench migrate` obligatorio (schema de riesgos + 2
+  patches idempotentes), `bench compile-po-to-mo` para traducciones, `bench build` para assets; sin cambios
+  de `required_apps` (erpnext, hrms).
 
 ---
 
 ## Riesgos / cuidados
-- Dictamen de planificación con dos correcciones ya registradas: **#9 ya está CLOSED** (superado por
-  ADR-0017 I.3) y el **PHI NO está bloqueado en código** (motor + Portfolio/Project Control ya surfaced;
-  pendiente: validar con datos reales y decidir el reemplazo del semáforo). El texto "PHI bloqueado" de
-  ADR-0014 D12 / ADR-0016 D6 está **STALE** → reconciliar en la revisión del workflow.
-- CI del repo usa MariaDB con TLS; el workflow ya quedó en `mariadb:11.8` (v0.24.0).
+- **Pendiente de `erpnext_proposals` (NO bloquea el release de PMO):** aplicar una addenda arrastra el
+  paquete de coordinación PMO (required_item_rule por Item Group) y genera tareas aunque el delta sea $0.
+  La solución (marcador administrativo / idempotencia de coordinación) vive en `erpnext_proposals`.
+- Deuda menor: ~70 msgids legacy en español huérfanos en `es.po` (se muestran en español; limpieza futura).
 
 ---
 
 ## Información faltante
-- Ninguna para continuar; tras el PR, el merge es manual del usuario en GitHub.
+- Ninguna para continuar; tras el PR y CI verde, el merge es manual del usuario en GitHub.

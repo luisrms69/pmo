@@ -15,6 +15,7 @@
   "committed_end_date",
   "section_parties",
   "operational_owner",
+  "operational_owner_name",
   "customer_contact",
   "section_scope",
   "project_objective",
@@ -59,7 +60,7 @@
    "fieldname": "handoff_date",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Fecha de handoff",
+   "label": "Record date",
    "reqd": 1
   },
   {
@@ -67,16 +68,16 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Project Manager canónico, tomado de Project.pmo_project_manager (fuente única). Read-only en el Acta: no se captura ni se elige aquí. Al emitir se congela como evidencia histórica en el snapshot; NO se sincroniza de vuelta al Project.",
+   "description": "Project manager. Taken from the project; not edited here.",
    "fetch_from": "project.pmo_project_manager",
    "fieldname": "project_manager",
    "fieldtype": "Link",
-   "label": "Project Manager",
+   "label": "Project manager",
    "options": "User",
    "read_only": 1
   },
   {
-   "description": "Fecha comprometida de terminación autorizada en el Acta. Es la fuente formal del compromiso inicial; al emitir (Submit) se copia a Project (pmo_committed_end_date). No depende de que el Project ya tenga una fecha cargada.",
+   "description": "Completion date the organization commits to meet when starting the project.",
    "fieldname": "committed_end_date",
    "fieldtype": "Date",
    "in_list_view": 1,
@@ -89,15 +90,23 @@
    "label": "Responsables"
   },
   {
-   "description": "Responsable interno de la ejecución diaria. Se captura en el Acta; al emitir se sincroniza a Project.pmo_operational_owner y queda congelado en el Handoff.",
+   "description": "Person in charge of the project's day-to-day execution.",
    "fieldname": "operational_owner",
    "fieldtype": "Link",
-   "label": "Responsable operativo interno",
+   "label": "Internal operational owner",
    "options": "Employee",
    "reqd": 1
   },
   {
-   "description": "Contacto principal del cliente. El selector muestra solo contactos del Customer del Project (define el Customer en el Project primero). Al emitir se sincroniza a Project.pmo_customer_contact y queda congelado en el Handoff.",
+   "fetch_from": "operational_owner.employee_name",
+   "fieldname": "operational_owner_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Operational owner name",
+   "read_only": 1
+  },
+  {
+   "description": "Main contact person at the client. The client's contacts are shown.",
    "fieldname": "customer_contact",
    "fieldtype": "Link",
    "label": "Contacto principal del cliente",
@@ -107,51 +116,56 @@
   {
    "fieldname": "section_scope",
    "fieldtype": "Section Break",
-   "label": "Objetivo y alcance"
+   "label": "Objective and scope"
   },
   {
-   "description": "Resultado que busca conseguir el proyecto. Texto breve; no repite el detalle de Proposal/Project.",
+   "description": "The outcome or benefit the project aims to achieve, in one or two sentences.",
    "fieldname": "project_objective",
    "fieldtype": "Small Text",
-   "label": "Objetivo del proyecto",
+   "label": "Project objective",
+   "placeholder": "e.g., implement inventory and train the warehouse · migrate accounting to the new ERP · bring the customer portal into operation",
    "reqd": 1
   },
   {
-   "description": "Alcance de alto nivel del proyecto. No es WBS ni duplica el detalle de Proposal/Project.",
+   "description": "What the project covers at a high level, without the detail of the tasks.",
    "fieldname": "scope_high_level",
    "fieldtype": "Small Text",
    "label": "Alcance de alto nivel",
+   "placeholder": "e.g., configuration, data migration and training · parameterization and 2 test cycles · integration and go-live support",
    "reqd": 1
   },
   {
    "fieldname": "section_transfer",
    "fieldtype": "Section Break",
-   "label": "Transferencia a ejecución"
+   "label": "Transfer to execution"
   },
   {
-   "description": "Resume qué se transfiere al equipo de ejecución: contexto relevante del proyecto, acuerdos de arranque, pendientes conocidos, dependencias inmediatas y cualquier consideración que el responsable operativo deba conocer antes de iniciar.\n\nIncluye, cuando aplique: acuerdos relevantes del kickoff, pendientes abiertos, dependencias con cliente o terceros, decisiones ya tomadas y consideraciones operativas importantes.",
+   "description": "What the team needs to get started: kickoff agreements, known pending items, dependencies and decisions already made.",
    "fieldname": "handoff_summary",
    "fieldtype": "Small Text",
-   "label": "Resumen de handoff",
+   "label": "Summary for the team",
+   "placeholder": "Ej.: Acuerdos del kickoff, pendientes abiertos y dependencias con el cliente o terceros.",
    "reqd": 1
   },
   {
+   "description": "All these confirmations are required to issue the record. Check each one only when it has actually been verified.",
    "fieldname": "section_transfer_checks",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Checks to issue the record"
   },
   {
    "default": "0",
-   "description": "El Project Manager fue informado y la transferencia a ejecución se coordinó con él. Requerido antes de emitir el Handoff.",
+   "description": "The project manager was informed and the transfer to execution was coordinated with them.",
    "fieldname": "pm_informed_coordinated",
    "fieldtype": "Check",
-   "label": "PM informado y transferencia coordinada"
+   "label": "Responsable informado y transferencia coordinada"
   },
   {
    "default": "0",
-   "description": "El equipo interno necesario para el arranque fue informado de la transferencia. Requerido antes de emitir el Handoff.",
+   "description": "The team needed for start-up was informed of the transfer.",
    "fieldname": "internal_team_informed",
    "fieldtype": "Check",
-   "label": "Equipo interno necesario informado"
+   "label": "Internal team informed"
   },
   {
    "fieldname": "column_break_checks",
@@ -159,49 +173,50 @@
   },
   {
    "default": "0",
-   "description": "Las condiciones de arranque y los pendientes conocidos se revisaron con el Project Manager. Requerido antes de emitir el Handoff.",
+   "description": "The start-up conditions and pending items were reviewed with the project manager.",
    "fieldname": "startup_conditions_reviewed",
    "fieldtype": "Check",
-   "label": "Condiciones de arranque y pendientes revisados"
+   "label": "Start-up conditions and pending items reviewed"
   },
   {
    "default": "0",
-   "description": "PMO confirma que, cuando aplica, los requisitos para iniciar la ejecución se verificaron (p. ej. contratos, NDAs, órdenes/autorizaciones, términos comerciales u otros requisitos contractuales/legales necesarios para comenzar). No es una aprobación jurídica de los documentos ni una captura de contratos; solo una confirmación de readiness antes de iniciar. Requerido antes de emitir el Handoff.",
+   "description": "The requirements to start were verified (contracts, NDAs, authorizations or others), where applicable. It is not a legal approval.",
    "fieldname": "contractual_legal_ready",
    "fieldtype": "Check",
-   "label": "Readiness contractual/legal verificada"
+   "label": "Requisitos contractuales y legales verificados"
   },
   {
+   "description": "Who authorized starting the project and the confirmation that such authorization was explicit.",
    "fieldname": "section_authorization",
    "fieldtype": "Section Break",
-   "label": "Autorización"
+   "label": "Authorization"
   },
   {
-   "description": "Nombre y cargo/rol de la persona que autorizó explícitamente el inicio del proyecto. Puede ser interna o externa (cliente, sponsor, dirección u otra autoridad competente). No es necesario capturar nombre/cargo/organización por separado.",
+   "description": "Name and role of whoever authorized starting the project (client, sponsor or director).",
    "fieldname": "authorized_by",
    "fieldtype": "Data",
-   "label": "Autorizado por",
+   "label": "Authorized by",
    "reqd": 1
   },
   {
    "default": "0",
-   "description": "Confirma que una persona con autoridad para autorizar el inicio del proyecto otorgó explícitamente su autorización y que ésta fue comunicada al Project Manager. Requerido antes de emitir el Handoff.",
+   "description": "I confirm that the authorization to start was explicit.",
    "fieldname": "start_authorization_confirmed",
    "fieldtype": "Check",
-   "label": "Autorización explícita para iniciar obtenida"
+   "label": "Explicit authorization obtained"
   },
   {
    "collapsible": 1,
-   "description": "Datos canónicos referenciados del Project al emitir. Se congelan en el Submit; no se capturan a mano.",
+   "description": "Project data recorded as evidence when the record is issued.",
    "fieldname": "section_snapshot",
    "fieldtype": "Section Break",
-   "label": "Evidencia de handoff (congelada al emitir)"
+   "label": "Record evidence (captured on issue)"
   },
   {
    "fetch_from": "project.customer",
    "fieldname": "customer",
    "fieldtype": "Link",
-   "label": "Cliente",
+   "label": "Customer",
    "options": "Customer",
    "read_only": 1
   },
@@ -214,10 +229,10 @@
    "read_only": 1
   },
   {
-   "description": "Quotation ganada ligada al Project (proposal_project), si existe.",
+   "description": "Won proposal linked to the project, if any.",
    "fieldname": "proposal_reference",
    "fieldtype": "Link",
-   "label": "Propuesta (Quotation)",
+   "label": "Propuesta",
    "options": "Quotation",
    "read_only": 1
   },
@@ -241,23 +256,25 @@
   {
    "fieldname": "snapshot_schema_version",
    "fieldtype": "Int",
-   "label": "Versión de esquema del snapshot",
+   "hidden": 1,
+   "label": "Snapshot schema version",
    "read_only": 1
   },
   {
    "fieldname": "snapshot_hash",
    "fieldtype": "Data",
-   "label": "Hash del snapshot",
+   "hidden": 1,
+   "label": "Snapshot hash",
    "read_only": 1
   },
   {
    "collapsible": 1,
    "fieldname": "section_snapshot_data",
    "fieldtype": "Section Break",
-   "label": "Snapshot (JSON)"
+   "label": "Technical record"
   },
   {
-   "description": "Snapshot canónico inmutable al emitir (la misma forma que se hashea).",
+   "description": "Record of the start-record evidence (not editable).",
    "fieldname": "snapshot",
    "fieldtype": "Code",
    "label": "Snapshot",

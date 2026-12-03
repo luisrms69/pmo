@@ -96,16 +96,55 @@ def _current_task_map(project: str) -> dict:
 	rows = frappe.get_all(
 		"Task",
 		filters={"project": project},
-		fields=["name", "exp_end_date", "pmo_deadline", "is_group"],
+		fields=["name", "exp_end_date", "pmo_deadline", "is_group", "status", "completed_on"],
 	)
 	return {
 		r.name: {
 			"exp_end_date": r.exp_end_date,
 			"pmo_deadline": r.pmo_deadline,
 			"is_group": int(r.is_group or 0),
+			"status": r.status,
+			"completed_on": r.completed_on,
 		}
 		for r in rows
 	}
+
+
+def _max_leaf_end(tasks):
+	"""Fin de cronograma a nivel proyecto = máx `exp_end_date` de las tareas HOJA (`is_group=0`), **solo si
+	TODAS las hojas tienen fecha** (programación completa). Devuelve None si no hay hojas o alguna hoja carece
+	de fecha: no basta con que una sola tarea tenga fecha (preserva la no evaluabilidad ante programación
+	incompleta). `tasks` es un iterable de dicts con `is_group`/`exp_end_date`."""
+	ends = []
+	for t in tasks:
+		if t.get("is_group"):
+			continue
+		e = t.get("exp_end_date")
+		if not e:
+			return None
+		ends.append(getdate(e))
+	return max(ends) if ends else None
+
+
+def _actual_project_end(project_status, current_task_map, status_date):
+	"""Fin REAL = máx `completed_on` (<= corte) de las tareas HOJA, **solo** para un Project `Completed` con
+	evidencia completa (toda hoja no cancelada terminó con fecha <= corte). `Cancelled` → None (la última
+	tarea completada no representa la fecha de cancelación). Evidencia insuficiente → None (nunca se sustituye
+	por el fin previsto). Respeta la fecha de corte: ignora completaciones posteriores a `status_date`."""
+	if project_status != "Completed":
+		return None
+	sd = getdate(status_date)
+	ends = []
+	for cur in current_task_map.values():
+		if cur.get("is_group"):
+			continue
+		if cur.get("status") == "Cancelled":
+			continue  # cancelada: no aporta evidencia de término real
+		done = cur.get("completed_on")
+		if not done or getdate(done) > sd:
+			return None  # hoja no cancelada sin término efectivo <= corte → evidencia insuficiente
+		ends.append(getdate(done))
+	return max(ends) if ends else None
 
 
 def compute_status(
@@ -116,6 +155,7 @@ def compute_status(
 	status_date,
 	committed_end_date=None,
 	current_task_map=None,
+	project_status=None,
 ) -> dict:
 	"""Composición pura de los indicadores (sin acceso a BD; testeable en aislamiento).
 
@@ -128,19 +168,31 @@ def compute_status(
 	sd = getdate(status_date)
 	current_task_map = current_task_map or {}
 
-	c_end = (current_snapshot.get("project") or {}).get("expected_end_date")
+	# Extremos de cronograma a nivel proyecto DERIVADOS del cronograma (tareas hoja), no del campo nativo
+	# `Project.expected_end_date`. Cada extremo es None si no es evaluable (programación incompleta).
+	baseline_end = _max_leaf_end(baseline_snapshot.get("tasks", [])) if baseline_snapshot else None
+	forecast_end = _max_leaf_end(current_task_map.values())  # fin previsto (plan vigente)
+	actual_end = _actual_project_end(project_status, current_task_map, sd)  # fin real (evidencia)
 
-	# D5.1 — deslizamiento de fecha final Baseline vs Current (días).
-	final_date_slip_days = None
-	if baseline_snapshot:
-		b_end = (baseline_snapshot.get("project") or {}).get("expected_end_date")
-		if b_end and c_end:
-			final_date_slip_days = (getdate(c_end) - getdate(b_end)).days
+	# Extremo EFECTIVO: fin real si el proyecto terminó con evidencia; si está en ejecución, el previsto.
+	# Completed sin evidencia suficiente → None (no se usa el previsto como sustituto); Cancelled → None.
+	if project_status == "Completed":
+		effective_end = actual_end
+		end_basis = "actual" if actual_end else None
+	elif project_status == "Cancelled":
+		effective_end = None
+		end_basis = None
+	else:
+		effective_end = forecast_end
+		end_basis = "forecast" if forecast_end else None
 
-	# ADR-0009 D2 — desviación Project: Current/Forecast End vs fecha comprometida (positivo = excede).
-	slip_vs_committed_days = None
-	if c_end and committed_end_date:
-		slip_vs_committed_days = (getdate(c_end) - getdate(committed_end_date)).days
+	# D5.1 — deslizamiento de fin vs línea base (días; positivo = tarde). None si falta cualquier extremo.
+	final_date_slip_days = (effective_end - baseline_end).days if (effective_end and baseline_end) else None
+
+	# ADR-0009 D2 — desviación del fin efectivo vs fecha comprometida (positivo = excede). None si falta.
+	slip_vs_committed_days = (
+		(effective_end - getdate(committed_end_date)).days if (effective_end and committed_end_date) else None
+	)
 
 	# ADR-0009 D2 — conteo de Tasks (no grupo) cuyo forecast (exp_end_date) excede su pmo_deadline.
 	# NO es "vencida": puede ser fecha futura con incumplimiento ya proyectado.
@@ -196,6 +248,11 @@ def compute_status(
 			)
 
 	return {
+		"baseline_end": str(baseline_end) if baseline_end else None,
+		"forecast_end": str(forecast_end) if forecast_end else None,
+		"actual_end": str(actual_end) if actual_end else None,
+		"effective_end": str(effective_end) if effective_end else None,
+		"end_basis": end_basis,
 		"final_date_slip_days": final_date_slip_days,
 		"slip_vs_committed_days": slip_vs_committed_days,
 		"forecast_exceeds_commitment": {"count": forecast_exceeds_commitment},
@@ -248,6 +305,7 @@ def build_status_report(project: str, status_date: str | None = None) -> dict:
 	# ADR-0009: fecha comprometida del Project (ADR-0007) + plan vigente por Task (forecast + deadline).
 	committed_end_date = frappe.db.get_value("Project", project, "pmo_committed_end_date")
 	current_task_map = _current_task_map(project)
+	project_status = frappe.db.get_value("Project", project, "status")
 
 	indicators = compute_status(
 		baseline_snapshot,
@@ -257,6 +315,7 @@ def build_status_report(project: str, status_date: str | None = None) -> dict:
 		sd,
 		committed_end_date=committed_end_date,
 		current_task_map=current_task_map,
+		project_status=project_status,
 	)
 
 	return {

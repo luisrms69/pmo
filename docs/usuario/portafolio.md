@@ -34,8 +34,9 @@ proyecto (que a su vez ofrece "Abrir Project" al documento nativo); el detalle a
     fecha comprometida.
   - **En riesgo** — el forecast se corrió respecto de la línea base (pero aún sin incumplir compromiso).
   - **En plan** — sin desviaciones positivas. (Adelantarse respecto de la línea base **no** penaliza.)
-- **Fin (forecast)** — la fecha de fin que el plan proyecta hoy (`expected_end_date`), no una fecha calculada
-  aparte.
+- **Fin (forecast)** — la fecha de fin que proyecta el plan vigente hoy: el **fin máximo de las tareas hoja**
+  (no el campo nativo `Project.expected_end_date`, que PMO no gestiona). En proyectos terminados se usa el
+  **fin real** (máx. `completed_on`), no el previsto.
 - **Slip vs Baseline (d)** y **Slip vs compromiso (d)** — días de desviación (positivo = peor).
 - **Vencidas** y **Forecast > compromiso** — conteos de tareas.
 - **Planned (h) / Actual (h) / % Consumido** — esfuerzo agregado del proyecto (horas planificadas vs reales).

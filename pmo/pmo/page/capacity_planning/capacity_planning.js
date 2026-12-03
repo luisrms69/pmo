@@ -417,6 +417,11 @@ class CapacityPlanning {
 		}
 
 		const idx = this._index_rows();
+		// Trabajo sin programar: per-Employee (una sola fila lo trae); consistente con Uso de recursos.
+		const unsched = {};
+		this.state.rows.forEach((r) => {
+			unsched[r.employee] = flt(unsched[r.employee]) + flt(r.unscheduled_hours);
+		});
 
 		const head = periods
 			.map(
@@ -430,6 +435,13 @@ class CapacityPlanning {
 		const body = employees
 			.map((res) => {
 				const name = frappe.utils.escape_html(res.employee_name || res.employee);
+				const u = flt(unsched[res.employee]);
+				const u_tag =
+					u > 0
+						? `<span class="pmo-cap-u-unsched" title="${__(
+								"Assigned work pending scheduling. It does not consume free capacity."
+						  )}">&#9888; ${format_number(u, null, 2)} h ${__("Unscheduled")}</span>`
+						: "";
 				const cells = periods
 					.map((p) => {
 						const row = idx[`${res.employee}|${p}`];
@@ -454,7 +466,7 @@ class CapacityPlanning {
 					.join("");
 				return `
 					<tr>
-						<th class="pmo-cap-h-res" title="${name}">${name}</th>
+						<th class="pmo-cap-h-res" title="${name}">${name}${u_tag}</th>
 						${cells}
 					</tr>`;
 			})
@@ -758,13 +770,30 @@ class CapacityPlanning {
 		const parent = rows.find((r) => r.indent === 0);
 		const children = rows.filter((r) => r.indent === 1);
 		const fmt = (v) => (v === null || v === undefined ? "&mdash;" : format_number(v, null, 2));
+		// Trabajo asignado sin programar (sin fechas) del empleado, tomado del reporte de capacidad. No aparece
+		// en el detalle por proyecto/periodo; se identifica aquí para no sugerir que no hay trabajo asignado.
+		const unsched = this.state.rows
+			.filter((r) => r.employee === emp.employee)
+			.reduce((s, r) => s + flt(r.unscheduled_hours), 0);
+		const unsched_note =
+			unsched > 0
+				? `<div class="pmo-cap-usage-note pmo-cap-u-unsched">&#9888; ${__(
+						"{0} h of assigned work are pending scheduling (no dates) and are not shown in the detail below. Schedule the tasks to see them here.",
+						[format_number(unsched, null, 2)]
+				  )}</div>`
+				: "";
 
 		if (!children.length || !periodCols.length) {
 			this.$body.find(".pmo-cap-chart-card").attr("hidden", true);
 			$view.html(
-				`<div class="pmo-cap-empty text-muted">${__(
-					"No planning for this employee in the range."
-				)}</div>`
+				`<div class="pmo-cap-empty text-muted">${
+					unsched > 0
+						? __(
+								"No scheduled work for this employee in the range. However, {0} h of assigned work are pending scheduling (no dates); schedule the tasks to see them here.",
+								[format_number(unsched, null, 2)]
+						  )
+						: __("No planning for this employee in the range.")
+				}</div>`
 			);
 			return;
 		}
@@ -808,6 +837,7 @@ class CapacityPlanning {
 		)}</td></tr>`;
 
 		$view.html(`
+			${unsched_note}
 			<div class="pmo-cap-matrix-wrap">
 				<table class="pmo-cap-matrix pmo-cap-usage">
 					<thead>
@@ -1299,6 +1329,7 @@ class CapacityPlanning {
 .pmo-cap-usage .pmo-cap-u-emprow th { position:sticky; left:0; z-index:1; background:var(--subtle-fg,var(--bg-color)); text-align:left; font-weight:600; padding:8px 12px; color:var(--text-color); }
 .pmo-cap-usage-note { font-size:var(--text-xs); padding:0 2px 8px; }
 .pmo-cap-u-unsched { margin-left:10px; font-weight:400; font-size:var(--text-xs); color:var(--yellow-600,#a16207); cursor:help; }
+.pmo-cap-h-res .pmo-cap-u-unsched { display:block; margin-left:0; margin-top:3px; }
 .pmo-cap-u-metric { position:sticky; left:0; z-index:1; background:var(--card-bg); text-align:left; font-weight:400; color:var(--text-muted); padding:6px 12px 6px 22px; white-space:nowrap; }
 .pmo-cap-u-cell { text-align:center; padding:6px 10px; min-width:58px; }
 .pmo-cap-u-cell.ok { background:rgba(40,167,69,.14); }

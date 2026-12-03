@@ -117,6 +117,21 @@ class TestRiskSignals(IntegrationTestCase):
 		_risk(p, status="Open", high=False, response="Plan A")  # con tratamiento
 		self.assertEqual(compute_risk_signals(p)["no_response"], 1)
 
+	def test_identified_pending_evaluation(self):
+		# Riesgo identificado SIN evaluar (en blanco): visible como pendiente, NUNCA como abierto ni como
+		# exposición baja/alta, y exige atención (no queda excluido del seguimiento).
+		p = _project("RS Identified")
+		frappe.get_doc(
+			{"doctype": "PMO Project Risk", "project": p, "status": "Identified", "source_question": "ref"}
+		).insert(ignore_permissions=True)
+		_risk(p, status="Open", high=False)  # un evaluado vivo (exposición baja)
+		s = compute_risk_signals(p)
+		self.assertEqual(s["pending_evaluation"], 1)
+		self.assertEqual(s["total"], 2)
+		self.assertEqual(s["open"], 1)  # Identified NO cuenta como abierto (evaluado)
+		self.assertEqual(s["high_exposure"], 0)  # sin exposición → nunca alta
+		self.assertTrue(s["needs_attention"])  # pendiente de evaluar requiere atención
+
 	def test_p4_authorized(self):
 		owner = _user("rs_owner@example.com", roles=("Projects User",))
 		p = _project("RS P4ok", owner=owner)

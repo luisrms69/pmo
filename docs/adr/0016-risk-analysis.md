@@ -23,6 +23,13 @@ economía/Change Control (ADR-0012/0015), Project Control (ADR-0011), PHI (**ADR
 > 5. **Historia del riesgo — NATIVA** (`track_changes` → `Version` + Timeline). El motivo funcional obligatorio
 >    del cambio se publica como **Comment nativo** desde el campo transitorio `update_note` (ver D7, enmienda Opción E).
 
+> **Enmienda (2026-12-02) — Modelo B + estados derivados.** La prueba funcional posterior refinó el ciclo:
+> la identificación **ya no exige** descripción/probabilidad/impacto, el `status` pasa a ser **derivado y de
+> solo lectura**, y Closed/Materialized se vuelven **transiciones explícitas con motivo**. Esto **supera**
+> (sin borrar) las partes en conflicto de **D5**, **D6** y **D6b**, y añade **Identified** como estado. Ver la
+> sección **«Enmienda R1 — Modelo B: identificación en blanco, estados derivados y transiciones terminales»**
+> al final de este ADR (fuente vigente del comportamiento).
+
 ## Contexto
 
 `pmo` cubre planeación, capacidad, baselines, control, cambios, economía, gobernanza y mejora continua, pero el
@@ -190,3 +197,77 @@ cerrado con este diseño; su UX podrá reencuadrarse dentro de ese replanteamien
 rescate porque su solución aún no está diseñada.
 - Las señales de Risk hacia Project Control quedan **habilitadas** (hay exposure/estado consultables) pero
   **no** conectadas: se abordarán en una iniciativa posterior.
+
+## Enmienda R1 — Modelo B: identificación en blanco, estados derivados y transiciones terminales (2026-12-02)
+
+> **Alcance e inmutabilidad.** Esta enmienda **evoluciona** D5, D6 y D6b a partir de la prueba funcional del
+> ciclo de riesgos. El texto histórico de esas decisiones se **conserva** (inmutable) y queda **superado por
+> lo aquí descrito donde haya conflicto**. No se tocan: matriz 3×3, exposición derivada, P4, frontera
+> Risk ≠ Change Control, historia nativa (`Version`/Timeline + Comment), ni el "fuera de alcance (R1)".
+
+### DB1 — El cuestionario SOLO identifica (deroga la evaluación *as identified* de D5/D6b)
+
+Marcar `applies = Yes` y guardar **ya no exige** `description`/`probability`/`impact`: genera un
+`PMO Project Risk` en estado **`Identified`**, **en blanco**, con el **enunciado de la pregunta como
+referencia** en el nuevo campo `source_question` (read-only; no es la descripción del riesgo). La
+**descripción, evaluación (prob/impacto), gestión (responsable/respuesta), reevaluación, cierre y
+materialización ocurren EXCLUSIVAMENTE en el `PMO Project Risk`**. Se deroga, por tanto, el requisito de
+"fila aplicable completa (description+probability+impact) antes de materializar" de D6b. El `PMO Project
+Risk Item` deja de capturar evaluación; conserva `applies` + el snapshot del enunciado + el link `risk`.
+
+### DB2 — `status` DERIVADO de la completitud (read-only; añade el estado `Identified`)
+
+El enum pasa a **`Identified / Open / Managing / Closed / Materialized`** (se añade `Identified`). El campo
+`status` es **de solo lectura** y se **recalcula server-side en cada guardado** (`PMOProjectRisk.validate`),
+sin Workflow:
+
+- **Identified** = evaluación incompleta.
+- **Open** = `description` + `probability` + `impact` completos.
+- **Managing** = lo anterior + `risk_owner` + `response` (plan de respuesta).
+
+Si se **elimina** información necesaria, el estado **baja automáticamente** (Managing → Open → Identified).
+Deroga la regla de D6 "el owner fija el estado a mano" para estos tres estados (ahora derivados); el usuario
+ya no mantiene el estado manualmente.
+
+### DB3 — Transiciones terminales EXPLÍCITAS (Closed / Materialized / reapertura) con motivo
+
+`Closed` y `Materialized` **no** se derivan: son acciones deliberadas desde el form del `PMO Project Risk`
+(botones nativos **Cerrar / Materializar / Reabrir**) con **confirmación + motivo obligatorio**, **protegidas
+también en servidor** (no solo en la UI). Reglas:
+
+- Se puede **cerrar un riesgo `Identified` sin evaluarlo** (descarte temprano).
+- **Reabrir** (terminal → no-terminal) **recalcula** el estado derivado desde los campos actuales.
+- El **motivo** de cerrar/materializar/reabrir queda en el **historial nativo** (Comment en el Timeline).
+
+### DB4 — Semántica del motivo (`update_note`): `status` deja de ser "material"
+
+Como `status` es ahora derivado, **sale** del conjunto de campos materiales que exigían motivo (D7). El
+`update_note` es obligatorio **solo** cuando: (a) cambia un **valor material ya establecido** (reevaluación
+de `description`/`probability`/`impact`/`risk_owner`/`response`/`may_affect_controlled` con valor previo no
+vacío), o (b) ocurre una **transición terminal/reapertura** (DB3). El **primer llenado** de un campo vacío y
+los **cambios automáticos de estado** **no** exigen motivo.
+
+### DB5 — Señal `pending_evaluation` (identificados sin evaluar)
+
+`pmo.risk_signals` añade `pending_evaluation` (conteo de `status == Identified`): visibles y bajo
+seguimiento, **nunca** contados como "abiertos" ni como exposición baja/alta. Se integra en
+`needs_attention`, en Governance Inbox (deficiencia del control de riesgo), en los conteos de
+`project_governance_state` (tarjeta de riesgo de la pestaña PMO) y en los indicadores del form de Project.
+Las cuentas de "abiertos" siguen siendo `Open + Managing`.
+
+### DB6 — Catálogo ampliado a 23 preguntas
+
+El catálogo de identificación se amplía de 6 a **23 preguntas** (patch idempotente `expand_risk_catalog_23`,
+seed-if-empty por `code`; no pisa ediciones del admin, coherente con D10).
+
+### DB7 — Migración de datos existente (idempotente, no destructiva)
+
+Patch `rederive_risk_status`: recalcula el `status` de los `PMO Project Risk` existentes conforme a DB2,
+**respetando los estados terminales** (`Closed`/`Materialized` no se tocan) y **conservando el historial**
+(`db.set_value` silencioso, sin `Version`/Comment nuevos). Idempotente.
+
+### Pendiente asociado
+
+La **terminología visible** de este ciclo (estados, botones, campos como *Exposición/Tratamiento/Nota de
+actualización*, indicadores y reportes) y su **traducción al español** se consolidan en el issue **#39**
+(i18n), junto con Acta de Inicio, Capacity Planning y SNET/FNLT. No forma parte de esta enmienda.

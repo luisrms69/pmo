@@ -574,3 +574,27 @@ class TestBaselineRevisionAndTypes(IntegrationTestCase):
 		# reutilizar el mismo CR (ya con baseline_after) en otra baseline -> bloqueado
 		with self.assertRaises(ValidationError):
 			_baseline(p, btype="Approved Change", change_request=cr.name)
+
+	def test_baseline_preflight_composes_without_duplicates(self):
+		# El resumen previo compone preflight (leaf_no_dates) + restricciones de cronograma (FNLT) SIN
+		# duplicar: la falta de fechas se reporta SOLO como leaf_no_dates (no como incomplete_dates).
+		from pmo.pmo.doctype.pmo_project_baseline.pmo_project_baseline import get_baseline_preflight
+
+		p = _project("BL Preflight")
+		a = _task("BLP con fechas", p, exp_start="2026-02-01", exp_end="2026-02-10")
+		frappe.db.set_value(
+			"Task",
+			a,
+			{
+				"pmo_constraint_type": "Finish No Later Than (FNLT)",
+				"pmo_constraint_date": "2026-02-05",  # fin 02-10 > 02-05 → FNLT incumplida
+			},
+		)
+		_task("BLP sin fechas", p)  # hoja sin fechas → leaf_no_dates
+		pf = get_baseline_preflight(p)
+		codes = {w["code"] for w in pf["warnings"]}
+		self.assertIn("leaf_no_dates", codes)
+		self.assertIn("fnlt_violation", codes)
+		self.assertNotIn("incomplete_dates", codes)  # dedup: no se duplica con el cronograma
+		self.assertNotIn("fechas_incompletas", codes)
+		self.assertEqual(pf["blocking"], [])  # sin reparto inconsistente → nada bloqueante

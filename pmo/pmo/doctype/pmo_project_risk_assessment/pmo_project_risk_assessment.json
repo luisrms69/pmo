@@ -45,6 +45,7 @@
    "read_only": 1
   },
   {
+   "description": "Two steps: 1) in Identification, mark the questions that apply (grouped by category); 2) switch to Evaluation to describe and rate only the applicable ones. Exposure is calculated automatically.",
    "fieldname": "section_questionnaire",
    "fieldtype": "Section Break",
    "label": "Risk questionnaire"
@@ -58,7 +59,12 @@
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [],
+ "links": [
+  {
+   "link_doctype": "PMO Project Risk",
+   "link_fieldname": "assessment"
+  }
+ ],
  "module": "PMO",
  "name": "PMO Project Risk Assessment",
  "naming_rule": "Expression (old style)",

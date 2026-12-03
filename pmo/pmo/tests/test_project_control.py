@@ -642,8 +642,8 @@ class TestSummaryView(IntegrationTestCase):
 		self.assertNotIn("costs", kw["sections"])
 		# Derivación de presentación: hitos con desviación = milestones con slip>0 (1 de 3).
 		self.assertIn("1 / 3", html)
-		self.assertIn("Avance del proyecto", html)
-		self.assertIn("Gobernanza del proyecto", html)
+		self.assertIn("Project progress", html)
+		self.assertIn("Project governance", html)
 
 	def test_render_blocks_and_semantics_es_mx(self):
 		html = self._render(self._ctx(with_derived=True))
@@ -655,18 +655,18 @@ class TestSummaryView(IntegrationTestCase):
 		self.assertIn("68%", html)  # progreso
 		self.assertIn("120 h", html)  # horas planificadas
 		# Riesgos: señales existentes (sin agregado artificial de "requieren atención")
-		self.assertIn("Sin responsable", html)
-		self.assertIn("Sin tratamiento", html)
+		self.assertIn("Without owner", html)
+		self.assertIn("Without treatment", html)
 		self.assertNotIn("Requieren atención", html)
 		self.assertNotIn("Requiere atención", html)
 		# Cambios: solo totales / abiertas
-		self.assertIn("Solicitudes totales", html)
-		self.assertIn("Solicitudes abiertas", html)
+		self.assertIn("Total requests", html)
+		self.assertIn("Open requests", html)
 		# Gobernanza: Acta de transferencia (NO "Charter"); Cierre/Revisión "No requerido"
-		self.assertIn("Acta de transferencia", html)
+		self.assertIn("Handoff record", html)
 		self.assertNotIn("Charter", html)
 		self.assertIn("BL-002", html)  # línea base vigente
-		self.assertIn("No requerido", html)  # closure/review no requeridos
+		self.assertIn("Not required", html)  # closure/review no requeridos
 
 	def test_no_costs_block_in_summary(self):
 		# Economía vive en la pestaña Financiera: el Resumen no la muestra aunque el gate pasara.
@@ -683,26 +683,26 @@ class TestScheduleView(IntegrationTestCase):
 		# El tipo etiqueta la RAZÓN de la desviación temporal; prioriza vencida > desplazada/hito desviado >
 		# adelantada > excede compromiso. Ya no clasifica composición (Fuera de línea base / Retirada): esos
 		# cambios viven en el Gantt y no son desviaciones.
-		self.assertEqual(_exc_type({"overdue_at_status_date": True, "slip_days": 3}), "Vencida")
-		self.assertEqual(_exc_type({"is_milestone": 1, "slip_days": 4}), "Hito desviado")
-		self.assertEqual(_exc_type({"slip_days": 2}), "Desplazada")
-		self.assertEqual(_exc_type({"slip_days": -3}), "Adelantada")
-		self.assertEqual(_exc_type({"exceeds_deadline": True, "slip_days": 0}), "Excede compromiso")
+		self.assertEqual(_exc_type({"overdue_at_status_date": True, "slip_days": 3}), "Overdue")
+		self.assertEqual(_exc_type({"is_milestone": 1, "slip_days": 4}), "Deviated milestone")
+		self.assertEqual(_exc_type({"slip_days": 2}), "Shifted")
+		self.assertEqual(_exc_type({"slip_days": -3}), "Ahead")
+		self.assertEqual(_exc_type({"exceeds_deadline": True, "slip_days": 0}), "Exceeds commitment")
 		# Un hito sin desviación no debe etiquetarse como desviación (además el filtro lo excluye del bloque).
 		self.assertEqual(_exc_type({"is_milestone": 1, "slip_days": 0}), "—")
 		self.assertEqual(_exc_type({"slip_days": 0}), "—")
 
 	def test_exc_deviation_reference(self):
 		# 2.1 — la desviación indica inequívocamente su referencia (línea base vs compromiso).
-		self.assertEqual(_exc_deviation("Desplazada", {"slip_days": 5}), (5, "línea base"))
-		self.assertEqual(_exc_deviation("Adelantada", {"slip_days": -2}), (-2, "línea base"))
-		# «Excede compromiso» se mide contra la fecha comprometida, no contra baseline (evita el "0 d" ambiguo).
+		self.assertEqual(_exc_deviation("Shifted", {"slip_days": 5}), (5, "baseline"))
+		self.assertEqual(_exc_deviation("Ahead", {"slip_days": -2}), (-2, "baseline"))
+		# «Exceeds commitment» se mide contra la fecha comprometida, no contra baseline (evita el "0 d" ambiguo).
 		self.assertEqual(
 			_exc_deviation(
-				"Excede compromiso",
+				"Exceeds commitment",
 				{"slip_days": 0, "current_exp_end_date": "2026-09-25", "pmo_deadline": "2026-09-20"},
 			),
-			(5, "compromiso"),
+			(5, "commitment"),
 		)
 
 	def test_schedule_deviations_only_real_deviations(self):
@@ -799,11 +799,11 @@ class TestScheduleView(IntegrationTestCase):
 		by_name = {r["name"]: r for r in out}
 		# Aparecen SOLO las desviaciones reales, cada una por su razón.
 		self.assertEqual(set(by_name), {"PRUEBAS", "REPLAN", "DESPLIEGUE"})
-		self.assertEqual(by_name["PRUEBAS"]["type"], "Vencida")
-		self.assertEqual(by_name["REPLAN"]["type"], "Desplazada")
-		self.assertEqual(by_name["REPLAN"]["dev_ref"], "línea base")
-		self.assertEqual(by_name["DESPLIEGUE"]["type"], "Excede compromiso")
-		self.assertEqual(by_name["DESPLIEGUE"]["dev_ref"], "compromiso")
+		self.assertEqual(by_name["PRUEBAS"]["type"], "Overdue")
+		self.assertEqual(by_name["REPLAN"]["type"], "Shifted")
+		self.assertEqual(by_name["REPLAN"]["dev_ref"], "baseline")
+		self.assertEqual(by_name["DESPLIEGUE"]["type"], "Exceeds commitment")
+		self.assertEqual(by_name["DESPLIEGUE"]["dev_ref"], "commitment")
 		self.assertEqual(by_name["DESPLIEGUE"]["dev_days"], 5)
 		# NO aparecen por su sola clasificación.
 		self.assertNotIn("HITO", by_name)  # hito sin desviación
@@ -987,7 +987,7 @@ class TestScheduleView(IntegrationTestCase):
 				# viven en el Gantt/leyenda. Aquí, Vencida (vs línea base) y Excede compromiso (vs compromiso).
 				"deviations": [
 					{
-						"type": "Vencida",
+						"type": "Overdue",
 						"name": "T1",
 						"subject": "Diseño",
 						"is_milestone": 0,
@@ -995,11 +995,11 @@ class TestScheduleView(IntegrationTestCase):
 						"baseline_exp_end_date": "2026-09-05",
 						"current_exp_end_date": "2026-09-10",
 						"dev_days": 5,
-						"dev_ref": "línea base",
+						"dev_ref": "baseline",
 						"status": "Working",
 					},
 					{
-						"type": "Excede compromiso",
+						"type": "Exceeds commitment",
 						"name": "T2",
 						"subject": "Despliegue",
 						"is_milestone": 0,
@@ -1007,7 +1007,7 @@ class TestScheduleView(IntegrationTestCase):
 						"baseline_exp_end_date": "2026-09-20",
 						"current_exp_end_date": "2026-09-25",
 						"dev_days": 5,
-						"dev_ref": "compromiso",
+						"dev_ref": "commitment",
 						"status": "Open",
 					},
 				],
@@ -1018,29 +1018,29 @@ class TestScheduleView(IntegrationTestCase):
 		with patch("pmo.project_control._schedule_view", return_value=dict(self._sv())):
 			html = get_schedule_html("PROJ-X", cutoff="2026-09-30")
 		# 4 bloques es-MX
-		self.assertIn("Estado del cronograma", html)
-		self.assertIn("línea base vs plan vigente", html)
-		self.assertIn("Estado de ejecución", html)
+		self.assertIn("Schedule status", html)
+		self.assertIn("baseline vs current plan", html)
+		self.assertIn("Execution status", html)
 		# Renombrado: el bloque responde «¿dónde está desviado el cronograma?».
-		self.assertIn("Desviaciones del cronograma", html)
+		self.assertIn("Schedule deviations", html)
 		self.assertNotIn("Excepciones del cronograma", html)
 		# semántica: "plan vigente", NO "pronosticado"
-		self.assertIn("Fin plan vigente", html)
+		self.assertIn("Current plan finish", html)
 		self.assertNotIn("pronosticado", html.lower())
 		# Gantt: barras + corte + drill a Task
-		self.assertIn("Línea base", html)
-		self.assertIn("Plan vigente", html)
+		self.assertIn("Baseline", html)
+		self.assertIn("Current plan", html)
 		self.assertIn('data-task="T1"', html)
 		# 2.1 — desviación con referencia inequívoca (línea base vs compromiso)
-		self.assertIn("5 d vs línea base", html)
-		self.assertIn("5 d vs compromiso", html)
+		self.assertIn("5 d vs baseline", html)
+		self.assertIn("5 d vs commitment", html)
 		# Composición (añadida/retirada) se diferencia en la LEYENDA del Gantt, no como fila de desviación.
-		self.assertIn("Fuera de línea base", html)
-		self.assertIn("Retirada del plan", html)
+		self.assertIn("Outside baseline", html)
+		self.assertIn("Removed from plan", html)
 		# ejecución (barra segmentada) + total
-		self.assertIn("Total tareas", html)
+		self.assertIn("Total tasks", html)
 		# Sección 5 (consumo de esfuerzo por tarea) SÍ aparece en Estado/Cronograma (rescate de PvA).
-		self.assertIn("Consumo de esfuerzo por tarea", html)
+		self.assertIn("Effort consumption by task", html)
 		# Pero NO se etiqueta como "planificado al corte": expected_time es presupuesto TOTAL, no plan a la
 		# fecha. Economía / riesgos / gobernanza siguen FUERA de esta pestaña.
 		for token in (

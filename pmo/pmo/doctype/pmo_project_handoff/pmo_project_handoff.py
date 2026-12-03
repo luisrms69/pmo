@@ -149,72 +149,60 @@ class PMOProjectHandoff(Document):
 		# `reqd` del formulario): objetivo, alcance, fecha comprometida, checks de coordinación/readiness,
 		# identidad de quien autorizó y confirmación de autorización explícita. El backend es la autoridad.
 		if not (self.project_objective or "").strip():
-			frappe.throw(frappe._("Captura el Objetivo del proyecto antes de emitir el Handoff."))
+			frappe.throw(frappe._("Enter the Project objective before issuing the Handoff."))
 		if not (self.scope_high_level or "").strip():
-			frappe.throw(frappe._("Captura el Alcance de alto nivel antes de emitir el Handoff."))
+			frappe.throw(frappe._("Enter the high-level scope before issuing the Handoff."))
 		if not self.committed_end_date:
-			frappe.throw(
-				frappe._(
-					"Captura la Fecha comprometida de terminación (Fin comprometido) antes de emitir el Handoff."
-				)
-			)
+			frappe.throw(frappe._("Enter the committed completion date before issuing the Handoff."))
 		if not self.pm_informed_coordinated:
 			frappe.throw(
-				frappe._("Confirma 'PM informado y transferencia coordinada' antes de emitir el Handoff.")
+				frappe._(
+					"Confirm 'Project manager informed and transfer coordinated' before issuing the Handoff."
+				)
 			)
 		if not self.internal_team_informed:
-			frappe.throw(
-				frappe._("Confirma 'Equipo interno necesario informado' antes de emitir el Handoff.")
-			)
+			frappe.throw(frappe._("Confirm 'Internal team informed' before issuing the Handoff."))
 		if not self.startup_conditions_reviewed:
 			frappe.throw(
 				frappe._(
-					"Confirma 'Condiciones de arranque y pendientes revisados' antes de emitir el Handoff."
+					"Confirm 'Start-up conditions and pending items reviewed' before issuing the Handoff."
 				)
 			)
 		# Readiness contractual/legal previa a ejecución: PMO no aprueba jurídicamente ni captura contratos;
 		# solo confirma que los requisitos para iniciar se verificaron cuando aplica.
 		if not self.contractual_legal_ready:
 			frappe.throw(
-				frappe._("Confirma 'Readiness contractual/legal verificada' antes de emitir el Handoff.")
+				frappe._("Confirm 'Contractual/legal readiness verified' before issuing the Handoff.")
 			)
 		# Autorización formal para iniciar: identidad de quien autorizó + confirmación explícita (ADR-0014).
 		if not (self.authorized_by or "").strip():
 			frappe.throw(
-				frappe._("Indica quién autorizó el inicio ('Autorizado por') antes de emitir el Handoff.")
+				frappe._("Indicate who authorized the start ('Authorized by') before issuing the Handoff.")
 			)
 		if not self.start_authorization_confirmed:
-			frappe.throw(
-				frappe._(
-					"Confirma 'Autorización explícita para iniciar obtenida' antes de emitir el Handoff."
-				)
-			)
+			frappe.throw(frappe._("Confirm 'Explicit authorization obtained' before issuing the Handoff."))
 
 		# Project Manager: FUENTE ÚNICA = Project.pmo_project_manager. Se sella server-side (no se confía en el
 		# valor del cliente ni se permite elegir otro), se congela como evidencia y NO se sincroniza de vuelta.
 		# Sin PM canónico en el Project no puede emitirse (sin fallback inventado).
 		canonical_pm = frappe.db.get_value("Project", self.project, "pmo_project_manager")
 		if not canonical_pm:
-			frappe.throw(
-				frappe._(
-					"Define el Project Manager (Responsable del proyecto) en el Project antes de emitir el Handoff."
-				)
-			)
+			frappe.throw(frappe._("Set the Project Manager on the Project before issuing the Handoff."))
 		self.project_manager = canonical_pm
 
 		# Responsable operativo y contacto del cliente: se CAPTURAN en el Acta (ya no se toman del Project).
 		# Obligatorios server-side; al emitir se sincronizan al Project y quedan congelados en el Handoff.
 		if not self.operational_owner:
-			frappe.throw(frappe._("Indica el Responsable operativo interno antes de emitir el Handoff."))
+			frappe.throw(frappe._("Indicate the internal operational owner before issuing the Handoff."))
 		if not self.customer_contact:
-			frappe.throw(frappe._("Indica el Contacto principal del cliente antes de emitir el Handoff."))
+			frappe.throw(frappe._("Indicate the client's main contact before issuing the Handoff."))
 		# El contacto se valida contra el Customer del Project usando la relación NATIVA (Contact.links →
 		# Dynamic Link a Customer). Sin Customer no puede validarse la relación → se exige definirlo primero.
 		customer = frappe.db.get_value("Project", self.project, "customer")
 		if not customer:
 			frappe.throw(
 				frappe._(
-					"Define el Customer en el Project antes de emitir el Handoff (requerido para el Contacto del cliente)."
+					"Set the Customer on the Project before issuing the Handoff (required for the client contact)."
 				)
 			)
 		if not frappe.db.exists(
@@ -228,7 +216,7 @@ class PMOProjectHandoff(Document):
 		):
 			frappe.throw(
 				frappe._(
-					"El Contacto principal del cliente no está relacionado con el Customer del Project. Selecciona un contacto del Customer."
+					"The client's main contact is not linked to the Project's Customer. Select a contact of the Customer."
 				)
 			)
 

@@ -378,6 +378,34 @@ def get_baseline_state(project: str) -> dict:
 
 
 @frappe.whitelist()
+def get_baseline_preflight(project: str) -> dict:
+	"""Resumen READ-ONLY de observaciones previas a (re)emitir una línea base, para mostrarlas en el diálogo
+	nativo ANTES de confirmar. NO bloquea nada (las validaciones bloqueantes siguen en establish/new_baseline).
+
+	Compone dos mecanismos existentes SIN duplicar advertencias:
+	  - `pmo.baseline.run_preflight`: `warnings` (no bloquean) y `blocking` (impiden congelar).
+	  - `pmo.scheduling.analyze_schedule_integrity`: SOLO las **restricciones de cronograma incumplidas**
+	    (FNLT/SNET). «Tareas sin fechas» proviene únicamente del preflight (`leaf_no_dates`); NO se incluye
+	    `fechas_incompletas` del cronograma (es el mismo concepto → evita duplicado).
+	Devuelve conteos por `code`; las etiquetas visibles las compone el cliente (traducibles)."""
+	frappe.has_permission("Project", ptype="read", doc=project, throw=True)
+	from collections import Counter
+
+	from pmo.scheduling import analyze_schedule_integrity
+
+	pf = run_preflight(project)
+	wc = Counter(w["code"] for w in pf["warnings"])
+	warnings = [{"code": code, "count": n} for code, n in wc.items()]
+	summary = analyze_schedule_integrity(project)["summary"]
+	if cint(summary.get("fnlt_violada")) > 0:
+		warnings.append({"code": "fnlt_violation", "count": cint(summary["fnlt_violada"])})
+	if cint(summary.get("snet_violada")) > 0:
+		warnings.append({"code": "snet_violation", "count": cint(summary["snet_violada"])})
+	blocking = [{"code": code, "count": n} for code, n in Counter(b["code"] for b in pf["blocking"]).items()]
+	return {"warnings": warnings, "blocking": blocking}
+
+
+@frappe.whitelist()
 def establish_baseline(project: str, reason: str | None = None) -> dict:
 	"""«Establecer línea base» (Original) desde Project. Solo si aún no hay baseline vigente. Congela el
 	plan/Tasks actuales con el motor canónico (snapshot + submit). Inmutable tras el submit. El motivo es

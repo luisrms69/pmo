@@ -7,10 +7,14 @@ La historia del riesgo la conserva Frappe nativamente (`track_changes` → `Vers
 cuándo; consultable en el Timeline). NO hay child de historia. Lo único custom es el MOTIVO obligatorio ante
 cambio material (`update_note`), que tras un save exitoso se publica como **Comment nativo** y se limpia.
 
-Cubre: exposición derivada, status default, descripción obligatoria, motivo obligatorio por cada campo material,
-varios cambios en un Save → un solo Comment, cambio no material sin nota, contenido exacto del Comment,
-`update_note` limpiado, `Version` nativo registra old → new, creación inicial sin nota, riesgo manual, P4 y el
-Risk Register."""
+Status es DERIVADO de la completitud (read-only; no es campo material). El motivo (`update_note`) se exige al
+CAMBIAR un valor material YA establecido (no al llenarlo por primera vez) y en las transiciones explícitas
+(cerrar/materializar/reabrir).
+
+Cubre: exposición derivada, status derivado por defecto, descripción opcional (Identified en blanco), status NO
+es trigger (cambio automático sin nota), motivo por cambio de valor material establecido, varios cambios en un
+Save → un solo Comment, cambio no material sin nota, contenido exacto del Comment, `update_note` limpiado,
+`Version` nativo registra old → new, creación inicial sin nota, riesgo manual, P4 y el Risk Register."""
 
 import json
 
@@ -92,11 +96,14 @@ class TestProjectRisk(IntegrationTestCase):
 		self.assertEqual(r.status, "Open")
 		self.assertTrue(r.identified_on)
 
-	def test_description_required(self):
-		with self.assertRaises(frappe.exceptions.ValidationError):
-			frappe.get_doc(
-				{"doctype": "PMO Project Risk", "project": _project("PR NoDesc"), "description": "  "}
-			).insert(ignore_permissions=True)
+	def test_blank_description_stays_identified(self):
+		# La descripción ya NO es obligatoria: un riesgo sin descripción/prob/impacto nace Identified (no error).
+		r = frappe.get_doc({"doctype": "PMO Project Risk", "project": _project("PR NoDesc")}).insert(
+			ignore_permissions=True
+		)
+		self.assertEqual(r.status, "Identified")
+		self.assertFalse((r.description or "").strip())
+		self.assertIsNone(r.exposure)
 
 	def test_manual_direct_risk(self):
 		r = _risk(_project("PR Manual"), description="Riesgo directo")
@@ -120,13 +127,32 @@ class TestProjectRisk(IntegrationTestCase):
 		self.assertEqual(len(_comments(r.name)), 0)  # sin Comment artificial en la creación
 
 	def test_material_change_requires_note(self):
-		r = _risk(_project("PR NoteReq"), probability="High likelihood", impact="High")
-		r.status = "Managing"  # cambio material sin nota → bloquea
+		r = _risk(
+			_project("PR NoteReq"), description="Riesgo inicial", probability="High likelihood", impact="High"
+		)
+		r.description = "Riesgo reformulado"  # cambio de un valor establecido → exige motivo
 		with self.assertRaises(frappe.exceptions.ValidationError):
 			r.save()
 
-	def _assert_field_is_trigger(self, name, field, value, note):
-		r = _risk(_project(name), probability="High likelihood", impact="High")
+	def test_status_is_not_material_trigger(self):
+		# status es DERIVADO: completar responsable+respuesta (primer llenado) lo mueve a Managing
+		# automáticamente, SIN exigir motivo ni generar Comment.
+		r = _risk(_project("PR Status"), probability="High likelihood", impact="High")
+		self.assertEqual(r.status, "Open")
+		r.risk_owner = "Administrator"
+		r.response = "Plan A"
+		r.save()  # sin update_note: no debe lanzar
+		r.reload()
+		self.assertEqual(r.status, "Managing")
+		self.assertEqual(len(_comments(r.name)), 0)
+
+	def _assert_field_is_trigger(self, name, field, initial, value, note):
+		# El motivo se exige al CAMBIAR un valor material ya establecido (no al llenarlo por primera vez):
+		# el riesgo se crea con `initial` y luego se cambia a `value`.
+		kwargs = {"probability": "High likelihood", "impact": "High"}
+		kwargs[field] = initial
+		r = _risk(_project(name), **kwargs)
+		r.reload()
 		setattr(r, field, value)
 		with self.assertRaises(frappe.exceptions.ValidationError):
 			r.save()  # cambio material sin nota → bloquea
@@ -143,27 +169,31 @@ class TestProjectRisk(IntegrationTestCase):
 
 	def test_description_is_material_trigger(self):
 		self._assert_field_is_trigger(
-			"PR Desc", "description", "Enunciado refinado", "Se aclara el enunciado."
+			"PR Desc", "description", "Enunciado inicial", "Enunciado refinado", "Se aclara el enunciado."
 		)
 
 	def test_probability_is_material_trigger(self):
-		self._assert_field_is_trigger("PR Prob", "probability", "Low likelihood", "Baja la probabilidad.")
+		self._assert_field_is_trigger(
+			"PR Prob", "probability", "High likelihood", "Low likelihood", "Baja la probabilidad."
+		)
 
 	def test_impact_is_material_trigger(self):
-		self._assert_field_is_trigger("PR Impact", "impact", "Low", "Menor impacto estimado.")
-
-	def test_status_is_material_trigger(self):
-		self._assert_field_is_trigger("PR Status", "status", "Managing", "Entra en gestión activa.")
+		self._assert_field_is_trigger("PR Impact", "impact", "High", "Low", "Menor impacto estimado.")
 
 	def test_owner_is_material_trigger(self):
-		self._assert_field_is_trigger("PR Owner", "risk_owner", "Administrator", "Se reasigna responsable.")
+		other = _user("pr_owner2@example.com")
+		self._assert_field_is_trigger(
+			"PR Owner", "risk_owner", "Administrator", other, "Se reasigna responsable."
+		)
 
 	def test_response_is_material_trigger(self):
-		self._assert_field_is_trigger("PR Resp", "response", "Proveedor alterno", "Se define tratamiento.")
+		self._assert_field_is_trigger(
+			"PR Resp", "response", "Plan inicial", "Proveedor alterno", "Se define tratamiento."
+		)
 
 	def test_may_affect_controlled_is_material_trigger(self):
 		self._assert_field_is_trigger(
-			"PR Signal", "may_affect_controlled", "Yes", "Podría afectar el alcance."
+			"PR Signal", "may_affect_controlled", "No", "Yes", "Podría afectar el alcance."
 		)
 
 	def test_multiple_material_changes_single_comment(self):
@@ -193,9 +223,10 @@ class TestProjectRisk(IntegrationTestCase):
 		self.assertEqual(len(_comments(r.name)), 0)
 
 	def test_native_version_records_old_to_new(self):
-		r = _risk(_project("PR Version"), probability="High likelihood", impact="High")
-		r.status = "Managing"
-		r.update_note = "Cambio de estado."
+		r = _risk(_project("PR Version"), probability="High likelihood", impact="High")  # Open derivado
+		# Gestionar (responsable + respuesta) deriva Managing; track_changes registra status Open → Managing.
+		r.risk_owner = "Administrator"
+		r.response = "Plan de respuesta"
 		# Frappe desactiva Version en modo test por defecto (document.py: ignore_version = frappe.in_test);
 		# lo forzamos para verificar que track_changes registra old → new.
 		r.save(ignore_version=False)
