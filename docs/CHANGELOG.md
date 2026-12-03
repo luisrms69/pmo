@@ -1,5 +1,42 @@
 # Changelog — pmo
 
+## [0.25.0] — 2026-12-03
+
+Cierre funcional de los cinco bloques del workflow PMO (gobernanza end-to-end), riesgos **Modelo B**,
+regularización **i18n** y **corrección de los indicadores de cronograma**.
+
+### Added
+- **Advertencias no bloqueantes** antes de emitir la **Línea base** y el **Acta de Cierre** (tareas no
+  terminales y riesgos pendientes de evaluación/gestión), reutilizando las señales de gobernanza.
+- **Riesgos — Modelo B**: ciclo integral de administración con estados derivados y catálogo ampliado.
+- **Capacity Planning**: indicadores de trabajo asignado sin programar.
+- **Reportes PMO**: footer compartido y cierre visual (CSS propio *scoped* `.pmo-report`).
+- **Acta de Cierre**: evidencia de **fin real** (`actual_end`/`end_basis`) en el snapshot y el Print Format.
+
+### Changed
+- **Indicadores de cronograma a nivel proyecto** (`baseline_end`, `forecast_end`, deslizamientos) se derivan
+  de las **tareas hoja** (fin de línea base congelado · fin previsto vigente · fin real por evidencia de
+  terminación), ya no del campo nativo `Project.expected_end_date`. Se preserva la **no evaluabilidad** ante
+  programación incompleta y se distingue **Completed/Cancelled**. Con cronograma completo, la dimensión
+  Schedule del **PHI** vuelve a reflejar el deslizamiento; **fórmulas y ponderaciones del PHI sin cambios**.
+- **i18n**: fuente de texto a **inglés canónico** + traducciones `es.po` en toda la UI (JSON de DocTypes,
+  plantillas de Project Control, gobernanza, orientación, Handoff y claves de desviación).
+- **PHI**: la etiqueta de la condición de riesgo se alinea al **modelo de exposición** ("Riesgo de alta
+  exposición pendiente de gestión"), sin cambiar la lógica.
+
+### Fixed
+- Las **desviaciones finales** vs línea base/compromiso dejaban de calcularse en proyectos PMO (leían un
+  campo nativo que PMO no gestiona).
+
+### Notas de actualización
+- Ejecutar **`bench migrate`** (schema de riesgos + 2 patches idempotentes: `rederive_risk_status`,
+  `expand_risk_catalog_23`), **`bench compile-po-to-mo`** (traducciones) y **`bench build`** (assets).
+- Sin cambios de `required_apps` (`erpnext`, `hrms`). **Actas y líneas base emitidas permanecen inmutables.**
+
+### Conocido / fuera de alcance
+- Aplicar una addenda genera tareas de coordinación aunque el delta sea $0 (pendiente en
+  `erpnext_proposals`; **no bloquea** PMO).
+
 ## [0.24.1] — 2026-11-29
 
 Regularización documental conforme al estándar del ecosistema. Sin cambios de código ni de comportamiento.
