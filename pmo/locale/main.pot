@@ -5565,3 +5565,7 @@ msgstr ""
 msgid "{0} non-terminal activity(ies)"
 msgstr ""
 
+#: pmo/pmo/print_format/pmo_project_closure/pmo_project_closure.json
+msgid "Final end (real)"
+msgstr ""
+

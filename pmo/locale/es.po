@@ -5572,3 +5572,7 @@ msgstr "— (sin línea base a la fecha)"
 msgid "{0} non-terminal activity(ies)"
 msgstr "{0} actividad(es) sin terminar"
 
+#: pmo/pmo/print_format/pmo_project_closure/pmo_project_closure.json
+msgid "Final end (real)"
+msgstr "Fin real"
+

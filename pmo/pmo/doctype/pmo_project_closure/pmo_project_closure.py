@@ -95,6 +95,8 @@ def build_closure_snapshot(
 			"baseline_end": proj.get("baseline_end"),
 			"committed_end": proj.get("committed_end"),
 			"forecast_end": proj.get("forecast_end"),
+			"actual_end": proj.get("actual_end"),
+			"end_basis": proj.get("end_basis"),
 			"slip_vs_baseline_days": kpis.get("slip_baseline_days"),
 			"slip_vs_committed_days": kpis.get("slip_committed_days"),
 			"overdue_at_cutoff": kpis.get("overdue_tasks"),

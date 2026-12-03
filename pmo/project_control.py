@@ -273,6 +273,7 @@ def _project_section(project: str, sr: dict) -> dict:
 	customer_name = None
 	if meta.get("customer"):
 		customer_name = frappe.db.get_value("Customer", meta.customer, "customer_name") or meta.customer
+	ind = sr.get("indicators") or {}
 	return {
 		"name": project,
 		"project_name": meta.get("project_name"),
@@ -283,9 +284,13 @@ def _project_section(project: str, sr: dict) -> dict:
 		"start_date": meta.get("expected_start_date"),  # Fecha de inicio planeada (nativo ERPNext)
 		"cutoff": sr.get("status_date"),
 		"has_baseline": sr.get("baseline") is not None,
-		"forecast_end": (sr.get("current") or {}).get("expected_end_date"),
-		"baseline_end": (sr.get("baseline") or {}).get("expected_end_date"),
+		# Extremos derivados del cronograma (tareas hoja) — ya no del campo nativo expected_end_date.
+		"forecast_end": ind.get("forecast_end"),
+		"baseline_end": ind.get("baseline_end"),
 		"committed_end": sr.get("committed_end_date"),
+		"actual_end": ind.get("actual_end"),
+		"effective_end": ind.get("effective_end"),
+		"end_basis": ind.get("end_basis"),
 	}
 
 
@@ -1070,8 +1075,8 @@ def _schedule_view(project: str, cutoff=None) -> dict:
 			"has_baseline": baseline_snap is not None,
 			"baseline_ref": baseline_rev,
 			"baseline_name": baseline_name,
-			"baseline_end": (sr.get("baseline") or {}).get("expected_end_date"),
-			"current_end": (sr.get("current") or {}).get("expected_end_date"),
+			"baseline_end": ind.get("baseline_end"),
+			"current_end": ind.get("forecast_end"),
 			"committed_end": sr.get("committed_end_date"),
 			"slip_baseline": ind.get("final_date_slip_days"),
 			"slip_committed": ind.get("slip_vs_committed_days"),
