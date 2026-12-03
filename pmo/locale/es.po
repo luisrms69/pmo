@@ -1173,8 +1173,8 @@ msgid "Critical path period:"
 msgstr "Periodo de la ruta crítica:"
 
 #: pmo/phi.py:33
-msgid "Critical risk pending management"
-msgstr "Riesgo crítico pendiente de gestión"
+msgid "High-exposure risk pending management"
+msgstr "Riesgo de alta exposición pendiente de gestión"
 
 #: pmo/templates/project_control/estado.html:400
 msgid "Critical task"

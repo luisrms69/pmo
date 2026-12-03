@@ -30,7 +30,7 @@ PHI_CONDITION_LABELS = {
 	"economic_reference_inconsistent": N_("Economic reference inconsistent"),
 	"cost_overrun": N_("Cost overrun"),
 	"effort_overrun": N_("Effort overrun"),
-	"high_exposure_risk_unmanaged": N_("Critical risk pending management"),
+	"high_exposure_risk_unmanaged": N_("High-exposure risk pending management"),
 	"governance_baseline_missing": N_("Baseline missing"),
 }
 PHI_UNAVAILABLE_TITLE = N_("PHI unavailable")
