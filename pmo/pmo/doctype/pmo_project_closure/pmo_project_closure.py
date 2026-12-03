@@ -226,3 +226,34 @@ class PMOProjectClosure(Document):
 		eco = build_closure_economics(self.project, frappe.session.user)
 		self.economics_snapshot = canonical_json(eco)
 		self.economics_snapshot_hash = snapshot_hash(eco)
+
+
+# --- Advertencias NO bloqueantes previas a emitir el Acta (patrón `get_baseline_preflight`, ADR-0014) -----
+# Reutiliza señales ya existentes (tareas no terminales + `pmo.risk_signals`) para avisar —sin bloquear ni
+# duplicar la validación nativa de ERPNext que ya impide completar un Project con tareas abiertas— antes de
+# emitir el Closure. Misma forma de retorno que `get_baseline_preflight`: {"warnings": [{code, count}]}, nunca
+# "blocking". El cliente (pmo_project_closure.js) compone las etiquetas traducibles y las muestra en el form.
+_NONTERMINAL_TASK_STATUSES = ("Completed", "Cancelled", "Template")
+
+
+@frappe.whitelist()
+def get_closure_preflight(project: str) -> dict:
+	"""Advertencias informativas (no bloqueantes) para la emisión del Acta de Cierre. P4: exige READ del
+	Project. No introduce bloqueos ni recalcula nada nativo: solo compone conteos ya derivados."""
+	frappe.has_permission("Project", ptype="read", doc=project, throw=True)
+	from pmo.risk_signals import compute_risk_signals
+
+	warnings = []
+	nonterminal = frappe.db.count(
+		"Task", {"project": project, "status": ["not in", _NONTERMINAL_TASK_STATUSES]}
+	)
+	if nonterminal:
+		warnings.append({"code": "nonterminal_tasks", "count": nonterminal})
+	rs = compute_risk_signals(project)
+	if rs.get("pending_evaluation"):
+		warnings.append({"code": "risks_pending_evaluation", "count": rs["pending_evaluation"]})
+	if rs.get("no_owner"):
+		warnings.append({"code": "risks_no_owner", "count": rs["no_owner"]})
+	if rs.get("no_response"):
+		warnings.append({"code": "risks_no_response", "count": rs["no_response"]})
+	return {"warnings": warnings}

@@ -5561,3 +5561,7 @@ msgstr ""
 msgid "— (no baseline at date)"
 msgstr ""
 
+#: pmo/pmo/doctype/pmo_project_closure/pmo_project_closure.js
+msgid "{0} non-terminal activity(ies)"
+msgstr ""
+

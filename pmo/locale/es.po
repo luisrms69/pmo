@@ -5568,3 +5568,7 @@ msgstr "«Current» es el plan de hoy evaluado contra la fecha de corte, no una 
 msgid "— (no baseline at date)"
 msgstr "— (sin línea base a la fecha)"
 
+#: pmo/pmo/doctype/pmo_project_closure/pmo_project_closure.js
+msgid "{0} non-terminal activity(ies)"
+msgstr "{0} actividad(es) sin terminar"
+
