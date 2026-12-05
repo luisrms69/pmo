@@ -130,6 +130,9 @@ class CapacityPlanning {
 						</div>
 					</main>
 				</div>
+				<div class="pmo-ui-footer">
+					<div class="pmo-ui-foot-brand">Powered by: <b>Buzola</b> - Consultoría en Negocios y Aplicaciones</div>
+				</div>
 			</div>
 		`);
 
@@ -1256,6 +1259,16 @@ class CapacityPlanning {
 	// --- estilos (scoped .pmo-cap; compatibles con Desk light/dark) ---------------
 
 	_inject_styles() {
+		// Carga resiliente del sistema centralizado (tokens + footer institucional) por si la
+		// sesión del Desk se abrió antes de registrarse en hooks. No altera el diseño de Capacity.
+		if (!document.getElementById("pmo-ui-css")) {
+			const link = document.createElement("link");
+			link.id = "pmo-ui-css";
+			link.rel = "stylesheet";
+			link.type = "text/css";
+			link.href = "/assets/pmo/css/pmo_ui.css";
+			document.head.appendChild(link);
+		}
 		if (document.getElementById("pmo-cap-styles")) return;
 		const css = `
 .pmo-cap { --cap-gap: 12px; }

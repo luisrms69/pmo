@@ -14,7 +14,7 @@
 {%- macro sevcls(s) -%}{% if s in ('bad','critical','breach') %}bad{% elif s == 'warn' %}warn{% elif s == 'ok' %}ok{% endif %}{%- endmacro -%}
 <div class="pmo-sch pmo-report">
 <style>
-.pmo-sch{--acc:#2b3a67;--bl:#9aa3bd;--cur:#2490ef;color:var(--text-color);font-size:13px}
+.pmo-sch{--acc:var(--pmo-acc,#2b3a67);--bl:#9aa3bd;--cur:var(--pmo-cur,#2490ef);color:var(--text-color);font-size:13px}
 .pmo-sch *{box-sizing:border-box}
 .pmo-sch .band{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
   border-radius:10px;border:1px solid var(--border-color);border-left:5px solid var(--acc);

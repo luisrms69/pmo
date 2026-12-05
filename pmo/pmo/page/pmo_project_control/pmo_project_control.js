@@ -108,6 +108,9 @@ class PMOProjectControl {
 				<div class="pmo-pc-context" data-region="context"></div>
 				<div class="pmo-pc-tabs" data-region="tabs"></div>
 				<div class="pmo-pc-view" data-region="view"></div>
+				<div class="pmo-ui-footer" data-region="footer">
+					<div class="pmo-ui-foot-brand">Powered by: <b>Buzola</b> - Consultoría en Negocios y Aplicaciones</div>
+				</div>
 			</div>
 		`).appendTo(this.page.body);
 		this._render_tabs();
@@ -856,74 +859,18 @@ class PMOProjectControl {
 	}
 
 	_inject_styles() {
-		if (document.getElementById("pmo-pc-styles")) return;
-		const css = `
-.pmo-pc{padding:6px 2px}
-.pmo-pc-context{display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
-.pmo-pc-proj{font-weight:700;font-size:15px}
-.pmo-pc-cut{color:var(--text-muted);font-size:12px}
-.pmo-pc-open{font-size:12px;cursor:pointer}
-.pmo-pc-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border-color);margin-bottom:14px;flex-wrap:wrap}
-.pmo-pc-tab{border:none;background:transparent;padding:8px 14px;font-size:13px;color:var(--text-muted);border-bottom:2px solid transparent;cursor:pointer}
-.pmo-pc-tab.active{color:var(--text-color);border-bottom-color:var(--primary);font-weight:600}
-.pmo-pc-kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.pmo-pc-kpi{flex:1 1 120px;min-width:104px;border:1px solid var(--border-color);border-radius:8px;padding:6px 10px;background:var(--card-bg)}
-.pmo-pc-kpi .v{font-size:16px;font-weight:700;line-height:1.1}
-.pmo-pc-kpi .l{font-size:10px;color:var(--text-muted);margin-top:3px;text-transform:uppercase;letter-spacing:.02em}
-.pmo-pc-kpi.bad .v{color:var(--red-600)}.pmo-pc-kpi.warn .v{color:var(--orange-600)}.pmo-pc-kpi.ok .v{color:var(--green-600)}.pmo-pc-kpi.info .v{color:var(--blue-600)}
-.pmo-pc-kpi.zero{opacity:.5}.pmo-pc-kpi.zero .v{font-weight:600}
-.pmo-pc-bcbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.pmo-pc-bcbar label{font-size:11px;color:var(--text-muted);margin:0}
-.pmo-pc-bcbar select{max-width:280px}
-.pmo-pc-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;color:#fff}
-.pmo-pc-badge.green{background:var(--green-500)}.pmo-pc-badge.orange{background:var(--orange-500)}.pmo-pc-badge.red{background:var(--red-500)}.pmo-pc-badge.blue{background:var(--blue-500)}.pmo-pc-badge.gray{background:var(--gray-500)}
-.pmo-pc-empty,.pmo-pc-loading{padding:12px 2px;color:var(--text-muted)}
-.pmo-pc-empty.note{border:1px dashed var(--border-color);border-radius:8px;padding:14px 16px;background:var(--subtle-fg,var(--gray-50));font-size:13px}
-.pmo-pc-tablewrap{overflow-x:auto;border:1px solid var(--border-color);border-radius:8px}
-.pmo-pc-table{width:100%;border-collapse:collapse;font-size:12px}
-.pmo-pc-table th,.pmo-pc-table td{padding:8px 10px;border-bottom:1px solid var(--border-color);text-align:left;white-space:nowrap}
-.pmo-pc-table thead th{background:var(--subtle-fg,var(--gray-100));color:var(--text-muted);font-weight:600}
-.pmo-pc-table td.num,.pmo-pc-table th.num{text-align:right}
-.pmo-pc-table td.sec{color:var(--text-muted)}
-.pmo-pc-table td.bad{color:var(--red-600);font-weight:600}
-.pmo-pc-table .dash{color:var(--gray-400)}
-.pmo-pc-table .proj,.pmo-pc-table .crlink{cursor:pointer;font-weight:600}
-.pmo-pc-table .muted{font-size:10px;color:var(--text-muted)}
-.pmo-pc-pct{display:inline-block;width:64px;height:8px;border-radius:4px;background:var(--gray-200);overflow:hidden;vertical-align:middle;margin-right:6px}
-.pmo-pc-pct span{display:block;height:100%}
-.pmo-pc-pct span.ok{background:var(--green-500)}.pmo-pc-pct span.warn{background:var(--orange-500)}.pmo-pc-pct span.bad{background:var(--red-500)}
-.pmo-pc-table .pct-t{font-size:11px;color:var(--text-muted)}
-/* Gobernanza (consola del ciclo) */
-.gv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 6px;flex-wrap:wrap}
-.gv-title{font-size:15px;font-weight:600}
-.gv-sub{font-size:12px;color:var(--text-muted)}
-.gv-badge{padding:4px 12px;border-radius:12px;font-size:12px;font-weight:700}
-.gv-badge.warn{background:var(--orange-100,#fdecd2);color:var(--orange-700,#a5680d)}
-.gv-badge.ok{background:var(--green-100,#d7f0e0);color:var(--green-700,#1a7a4d)}
-.gv-next{font-size:12px;color:var(--text-color);margin:2px 0 12px}
-.gv-cycle{display:flex;flex-wrap:nowrap;align-items:stretch;gap:0}
-.gv-card{flex:1 1 0;min-width:0;border:1px solid var(--border-color);border-radius:10px;padding:11px 11px 10px;display:flex;flex-direction:column;gap:6px;background:var(--card-bg)}
-.gv-cn{display:flex;align-items:center;gap:8px}
-.gv-num{width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
-.gv-nm{font-weight:600;font-size:12.5px;line-height:1.15}
-.gv-own{margin-left:auto;padding:0 7px;border-radius:9px;font-size:10px;font-weight:700}
-.gv-own.pmo{background:var(--red-100,#fde4e4);color:var(--red-700,#a82121)}
-.gv-own.pm{background:var(--blue-100,#d3e6fb);color:var(--blue-700,#12659e)}
-.gv-desc{font-size:11px;color:var(--text-muted);line-height:1.3;min-height:42px}
-.gv-st{font-size:11px;font-weight:600}
-.gv-st.ok{color:var(--green-600,#28a745)}.gv-st.pend{color:var(--orange-600,#e8951b)}.gv-st.na{color:var(--text-muted)}
-.gv-line{font-size:11px;color:var(--text-color)}.gv-line.muted{color:var(--text-muted)}
-.gv-acts{margin-top:auto;display:flex;flex-wrap:wrap;gap:5px;padding-top:4px}
-.gv-acts .btn-xs{font-size:11px;padding:2px 8px}
-.gv-arrow{align-self:center;color:var(--text-muted);font-size:16px;flex:0 0 auto;padding:0 2px}
-.gv-exempt{padding:14px;border:1px dashed var(--border-color);border-radius:10px}
-.gv-exempt .gv-r{color:var(--text-muted);font-size:12px;margin-top:4px}
-@media(max-width:1000px){.gv-cycle{flex-wrap:wrap}.gv-card{flex:1 1 150px;min-width:150px}.gv-arrow{display:none}}
-`;
-		const style = document.createElement("style");
-		style.id = "pmo-pc-styles";
-		style.textContent = css;
-		document.head.appendChild(style);
+		// Los estilos (tokens + primitivos .pmo-pc/.pmo-ui) viven centralizados en
+		// pmo/public/css/pmo_ui.css (hooks.app_include_css). Para resiliencia —que ninguna
+		// sesión del Desk ya abierta quede sin estilos— la página garantiza la carga de la
+		// hoja mediante un <link> on-demand idempotente (fuente única, sin duplicar CSS).
+		if (!document.getElementById("pmo-ui-css")) {
+			const link = document.createElement("link");
+			link.id = "pmo-ui-css";
+			link.rel = "stylesheet";
+			link.type = "text/css";
+			link.href = "/assets/pmo/css/pmo_ui.css";
+			document.head.appendChild(link);
+		}
 		// drill-down de celdas Link (Task/Project) — delegación por instancia
 		this._bind_cell_drill = true;
 	}
