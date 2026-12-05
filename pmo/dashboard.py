@@ -177,6 +177,32 @@ def economics_block():
 	return {"economics": _data()["economics"]}
 
 
+@frappe.whitelist()
+def dashboard_bundle():
+	"""P1 — Lote único para los bloques del Workspace PMO.
+
+	Reúne en una sola respuesta todo lo que consumen los bloques (KPIs, economía, recursos,
+	atención, clientes, gobernanza) a partir de **una sola** ejecución de `_data()`. Así los
+	bloques pasan de varias llamadas concurrentes a UNA, evitando el *cache stampede* del primer
+	acceso (varios `_build()` en paralelo). **No** introduce caché nueva (reusa la caché
+	por-usuario de 60s de `_data()`), **no** recalcula ni modifica motores, y **hereda la P4**
+	de `_data()`/`_build()` (los proyectos fuera del alcance del observador nunca se componen).
+	Devuelve exactamente los mismos valores que los métodos individuales por bloque."""
+	d = _data()
+	econ = d["economics"]
+	return {
+		"kpis": d["kpis"],
+		"resources": d["resources"],
+		"economics": econ,
+		"econ_access": bool(econ.get("has_access")),
+		"currency": econ.get("currency"),
+		"attention": d["attention"],
+		"delayed_tasks": d["delayed_tasks"],
+		"customers": d["customers"],
+		"governance": d["governance"],
+	}
+
+
 def _metric(filters):
 	filters = frappe.parse_json(filters) if isinstance(filters, str) else (filters or {})
 	return filters.get("metric")
