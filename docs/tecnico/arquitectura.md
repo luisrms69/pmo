@@ -559,6 +559,21 @@ Request). **Sin** charts/number_cards (no duplica métricas). **No modifica** `P
 (se conservan como agrupaciones detalladas). Roles: Projects User / Employee / PMO Manager / PMO Executive
 Access / System Manager. Tests: `test_pmo_workspace.py`.
 
+### Carga consolidada de los bloques — `dashboard_bundle()` (v0.25.1)
+Los 4 Custom HTML Blocks del Workspace PMO (Resumen Ejecutivo, Situación Económica, Panorama Operativo,
+Customers) se alimentan de `pmo.dashboard.dashboard_bundle()`: un whitelisted que reúne KPIs/economía/
+recursos/atención/clientes/gobernanza desde **una sola** ejecución de `_data()` (reusa su caché por-usuario
+de 60 s y hereda la P4; **sin** caché nueva ni cambios de motor). En cliente, los bloques comparten la
+petición mediante un *single-flight* (`window.__pmoBundleP`), de modo que una carga concurrente dispara **1**
+request en vez de 6 → elimina el *cache stampede* del primer acceso. Los métodos individuales
+(`portfolio_kpi`/`economics_block`/`resource_kpi`/`customers_block`) se conservan (Number Cards nativas).
+
+### Sistema de estilos centralizado `pmo_ui.css` (v0.25.1)
+`pmo/public/css/pmo_ui.css` concentra los tokens theme-aware y primitivos de UI reutilizables de PMO
+(scope `.pmo-pc`/`.pmo-ui`), registrado en `hooks.app_include_css` y cargado de forma resiliente por las
+Pages (inyección idempotente de `<link>`). Soporta el uplift visual de Project Control, la presencia del
+Portafolio y el **footer institucional único** (clase `.pmo-ui-footer`). No modifica componentes nativos.
+
 ## PMO Project Status — Print Format presentable (v0.12.0)
 Salida imprimible/PDF por Project para stakeholders. **Print Format estándar** Jinja `PMO Project Status`
 (`pmo/pmo/print_format/pmo_project_status/`, `doc_type` Project, `standard: Yes`, sync por migrate).

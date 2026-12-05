@@ -18,7 +18,7 @@
 {%- set worst = [kp.slip_committed_days or 0, kp.slip_baseline_days or 0] | max -%}
 <div class="pmo-sum pmo-report">
 <style>
-.pmo-sum{--acc:#2b3a67;color:var(--text-color);font-size:13px}
+.pmo-sum{--acc:var(--pmo-acc,#2b3a67);color:var(--text-color);font-size:13px}
 .pmo-sum *{box-sizing:border-box}
 
 /* A. Cabecera de control — franja dominante */

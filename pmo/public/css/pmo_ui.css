@@ -1,0 +1,614 @@
+/* ============================================================================
+   PMO UI — sistema de estilos centralizado (uplift visual)
+   ----------------------------------------------------------------------------
+   Fuente ÚNICA de tokens y primitivos de interfaz reutilizables de PMO.
+   Alcance actual: página «Control de Proyecto» (.pmo-pc), tratada como una
+   unidad visual coherente a través de sus seis pestañas.
+   Preparado para extenderse al resto de PMO mediante el alias .pmo-ui.
+
+   Reglas de diseño:
+   - Theme-aware: deriva de las variables de tema de Frappe (claro/oscuro);
+     nunca fija colores de fondo/texto propios que rompan el tema nativo.
+   - No toca componentes nativos de Frappe; solo clases propias .pmo-*.
+   - Los tokens viven aquí; los estilos específicos de cada plantilla los
+     consumen (var(--pmo-*)). Así la armonización es central.
+   ============================================================================ */
+
+/* ─── 1. Tokens ──────────────────────────────────────────────────────────── */
+.pmo-pc,
+.pmo-pf,
+.pmo-cap,
+.pmo-ui {
+	/* Acento institucional (azul marino PMO). Se aclara en modo oscuro. */
+	--pmo-acc: #2b3a67;
+	--pmo-acc-soft: #5a6aa0;
+	--pmo-acc-weak: rgba(43, 58, 103, 0.08);
+
+	/* Estados — derivados del tema para adaptarse a claro/oscuro. */
+	--pmo-ok: var(--green-600, #1f9d55);
+	--pmo-bad: var(--red-600, #c02b2b);
+	--pmo-warn: var(--orange-600, #d97706);
+	--pmo-info: var(--blue-600, #2490ef);
+	--pmo-cur: var(--blue-500, #2490ef);
+
+	/* Superficies / líneas (mapeadas al tema). */
+	--pmo-card: var(--card-bg, var(--fg-color, #fff));
+	--pmo-subtle: var(--subtle-fg, var(--gray-50, #f7f8fa));
+	--pmo-line: var(--border-color, #e5e7eb);
+
+	/* Forma y ritmo. */
+	--pmo-radius: 10px;
+	--pmo-radius-sm: 8px;
+	--pmo-radius-pill: 13px;
+	--pmo-gap: 14px;
+	--pmo-section-gap: 30px;
+	--pmo-pad: 16px;
+
+	/* Elevación discreta (presencia sin ruido). */
+	--pmo-elev: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
+	--pmo-elev-soft: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+[data-theme="dark"] .pmo-pc,
+[data-theme="dark"] .pmo-pf,
+[data-theme="dark"] .pmo-cap,
+[data-theme="dark"] .pmo-ui {
+	--pmo-acc: #8aa0e8;
+	--pmo-acc-soft: #6b7fc4;
+	--pmo-acc-weak: rgba(138, 160, 232, 0.12);
+	--pmo-elev: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--pmo-elev-soft: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+/* ─── 2. Contenedor y ritmo general ──────────────────────────────────────── */
+.pmo-pc {
+	padding: 10px 6px 0;
+	color: var(--text-color);
+}
+/* Más aire entre bloques de contenido de cualquier pestaña. */
+.pmo-pc .pmo-pc-view > .pmo-report > * + h2,
+.pmo-pc .pmo-report + .pmo-report {
+	margin-top: var(--pmo-section-gap);
+}
+
+/* ─── 3. Cabecera de contexto (identidad del proyecto) ───────────────────── */
+.pmo-pc-context {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 4px;
+	flex-wrap: wrap;
+}
+.pmo-pc-proj {
+	font-weight: 700;
+	font-size: 15px;
+	letter-spacing: 0.01em;
+}
+.pmo-pc-cut {
+	color: var(--text-muted);
+	font-size: 12px;
+}
+.pmo-pc-open {
+	font-size: 12px;
+	cursor: pointer;
+}
+
+/* ─── 4. Pestañas (navegación de la unidad) ──────────────────────────────── */
+.pmo-pc-tabs {
+	display: flex;
+	gap: 2px;
+	border-bottom: 1px solid var(--pmo-line);
+	margin: 6px 0 22px;
+	flex-wrap: wrap;
+}
+.pmo-pc-tab {
+	border: none;
+	background: transparent;
+	padding: 9px 16px;
+	font-size: 13px;
+	color: var(--text-muted);
+	border-bottom: 2px solid transparent;
+	border-radius: 6px 6px 0 0;
+	cursor: pointer;
+	transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.pmo-pc-tab:hover {
+	color: var(--text-color);
+	background: var(--pmo-acc-weak);
+}
+.pmo-pc-tab.active {
+	color: var(--pmo-acc);
+	border-bottom-color: var(--pmo-acc);
+	font-weight: 600;
+}
+
+/* ─── 5. KPIs (indicadores con presencia) ────────────────────────────────── */
+.pmo-pc-kpis {
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-bottom: 16px;
+}
+.pmo-pc-kpi {
+	flex: 1 1 140px;
+	min-width: 120px;
+	border: 1px solid var(--pmo-line);
+	border-radius: var(--pmo-radius-sm);
+	padding: 13px 15px;
+	background: var(--pmo-card);
+	box-shadow: var(--pmo-elev-soft);
+}
+.pmo-pc-kpi .v {
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.2px;
+	font-variant-numeric: tabular-nums;
+}
+.pmo-pc-kpi .l {
+	font-size: 10px;
+	color: var(--text-muted);
+	margin-top: 5px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+.pmo-pc-kpi.bad .v {
+	color: var(--pmo-bad);
+}
+.pmo-pc-kpi.warn .v {
+	color: var(--pmo-warn);
+}
+.pmo-pc-kpi.ok .v {
+	color: var(--pmo-ok);
+}
+.pmo-pc-kpi.info .v {
+	color: var(--pmo-info);
+}
+.pmo-pc-kpi.zero {
+	opacity: 0.55;
+}
+.pmo-pc-kpi.zero .v {
+	font-weight: 600;
+}
+
+/* Barra de selección de línea base (baseline). */
+.pmo-pc-bcbar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-bottom: 16px;
+	padding: 12px 14px;
+	border: 1px solid var(--pmo-line);
+	border-radius: var(--pmo-radius-sm);
+	background: var(--pmo-subtle);
+}
+.pmo-pc-bcbar label {
+	font-size: 11px;
+	color: var(--text-muted);
+	margin: 0;
+}
+.pmo-pc-bcbar select {
+	max-width: 280px;
+}
+
+/* ─── 6. Badges / píldoras de estado ─────────────────────────────────────── */
+.pmo-pc-badge {
+	display: inline-block;
+	padding: 3px 9px;
+	border-radius: var(--pmo-radius-pill);
+	font-size: 11px;
+	font-weight: 600;
+	color: #fff;
+}
+.pmo-pc-badge.green {
+	background: var(--green-500);
+}
+.pmo-pc-badge.orange {
+	background: var(--orange-500);
+}
+.pmo-pc-badge.red {
+	background: var(--red-500);
+}
+.pmo-pc-badge.blue {
+	background: var(--blue-500);
+}
+.pmo-pc-badge.gray {
+	background: var(--gray-500);
+}
+
+/* ─── 7. Vacíos / cargando ───────────────────────────────────────────────── */
+.pmo-pc-empty,
+.pmo-pc-loading {
+	padding: 14px 2px;
+	color: var(--text-muted);
+}
+.pmo-pc-empty.note {
+	border: 1px dashed var(--pmo-line);
+	border-radius: var(--pmo-radius-sm);
+	padding: 16px 18px;
+	background: var(--pmo-subtle);
+	font-size: 13px;
+}
+
+/* ─── 8. Tablas (lectura ejecutiva) ──────────────────────────────────────── */
+.pmo-pc-tablewrap {
+	overflow-x: auto;
+	border: 1px solid var(--pmo-line);
+	border-radius: var(--pmo-radius-sm);
+	box-shadow: var(--pmo-elev-soft);
+}
+.pmo-pc-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+}
+.pmo-pc-table th,
+.pmo-pc-table td {
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--pmo-line);
+	text-align: left;
+	white-space: nowrap;
+}
+.pmo-pc-table thead th {
+	background: var(--pmo-subtle);
+	color: var(--text-muted);
+	font-weight: 600;
+	font-size: 10px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.pmo-pc-table tbody tr {
+	transition: background 0.1s ease;
+}
+.pmo-pc-table tbody tr:nth-child(even) {
+	background: var(--pmo-acc-weak);
+}
+.pmo-pc-table tbody tr:hover {
+	background: var(--pmo-subtle);
+}
+.pmo-pc-table tbody tr:last-child td {
+	border-bottom: none;
+}
+.pmo-pc-table td.num,
+.pmo-pc-table th.num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.pmo-pc-table td.sec {
+	color: var(--text-muted);
+}
+.pmo-pc-table td.bad {
+	color: var(--pmo-bad);
+	font-weight: 600;
+}
+.pmo-pc-table .dash {
+	color: var(--gray-400);
+}
+.pmo-pc-table .proj,
+.pmo-pc-table .crlink {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--pmo-acc);
+}
+.pmo-pc-table .proj:hover,
+.pmo-pc-table .crlink:hover {
+	text-decoration: underline;
+}
+.pmo-pc-table .muted {
+	font-size: 10px;
+	color: var(--text-muted);
+}
+.pmo-pc-pct {
+	display: inline-block;
+	width: 64px;
+	height: 8px;
+	border-radius: 4px;
+	background: var(--gray-200);
+	overflow: hidden;
+	vertical-align: middle;
+	margin-right: 6px;
+}
+.pmo-pc-pct span {
+	display: block;
+	height: 100%;
+}
+.pmo-pc-pct span.ok {
+	background: var(--green-500);
+}
+.pmo-pc-pct span.warn {
+	background: var(--orange-500);
+}
+.pmo-pc-pct span.bad {
+	background: var(--red-500);
+}
+.pmo-pc-table .pct-t {
+	font-size: 11px;
+	color: var(--text-muted);
+}
+
+/* Encabezados de sección coherentes en toda la unidad.
+   Armoniza los <h2> de la vista Financiera (.pmo-report h2) con las etiquetas
+   de sección (.sec) de Resumen/Estado, SIN alterar .pmo-report fuera de aquí. */
+.pmo-pc .pmo-report h2 {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+	border: none;
+	padding: 0;
+	margin: var(--pmo-section-gap) 0 12px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.pmo-pc .pmo-report h2::before {
+	content: "";
+	width: 4px;
+	height: 14px;
+	border-radius: 2px;
+	background: var(--pmo-acc);
+	flex: 0 0 auto;
+}
+.pmo-pc .pmo-report > h2:first-of-type {
+	margin-top: 10px;
+}
+
+/* ─── 9. Gobernanza (consola del ciclo) ──────────────────────────────────── */
+.gv-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 2px 0 6px;
+	flex-wrap: wrap;
+}
+.gv-title {
+	font-size: 15px;
+	font-weight: 600;
+}
+.gv-sub {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+.gv-badge {
+	padding: 4px 12px;
+	border-radius: 12px;
+	font-size: 12px;
+	font-weight: 700;
+}
+.gv-badge.warn {
+	background: var(--orange-100, #fdecd2);
+	color: var(--orange-700, #a5680d);
+}
+.gv-badge.ok {
+	background: var(--green-100, #d7f0e0);
+	color: var(--green-700, #1a7a4d);
+}
+.gv-next {
+	font-size: 12px;
+	color: var(--text-color);
+	margin: 2px 0 14px;
+}
+.gv-cycle {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: stretch;
+	gap: 0;
+}
+.gv-card {
+	flex: 1 1 0;
+	min-width: 0;
+	border: 1px solid var(--pmo-line);
+	border-radius: var(--pmo-radius);
+	padding: 13px 13px 11px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	background: var(--pmo-card);
+	box-shadow: var(--pmo-elev-soft);
+}
+.gv-cn {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.gv-num {
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+}
+.gv-nm {
+	font-weight: 600;
+	font-size: 12.5px;
+	line-height: 1.15;
+}
+.gv-own {
+	margin-left: auto;
+	padding: 0 7px;
+	border-radius: 9px;
+	font-size: 10px;
+	font-weight: 700;
+}
+.gv-own.pmo {
+	background: var(--red-100, #fde4e4);
+	color: var(--red-700, #a82121);
+}
+.gv-own.pm {
+	background: var(--blue-100, #d3e6fb);
+	color: var(--blue-700, #12659e);
+}
+.gv-desc {
+	font-size: 11px;
+	color: var(--text-muted);
+	line-height: 1.3;
+	min-height: 42px;
+}
+.gv-st {
+	font-size: 11px;
+	font-weight: 600;
+}
+.gv-st.ok {
+	color: var(--pmo-ok);
+}
+.gv-st.pend {
+	color: var(--pmo-warn);
+}
+.gv-st.na {
+	color: var(--text-muted);
+}
+.gv-line {
+	font-size: 11px;
+	color: var(--text-color);
+}
+.gv-line.muted {
+	color: var(--text-muted);
+}
+.gv-acts {
+	margin-top: auto;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	padding-top: 4px;
+}
+.gv-acts .btn-xs {
+	font-size: 11px;
+	padding: 2px 8px;
+}
+.gv-arrow {
+	align-self: center;
+	color: var(--text-muted);
+	font-size: 16px;
+	flex: 0 0 auto;
+	padding: 0 2px;
+}
+.gv-exempt {
+	padding: 14px;
+	border: 1px dashed var(--pmo-line);
+	border-radius: var(--pmo-radius);
+}
+.gv-exempt .gv-r {
+	color: var(--text-muted);
+	font-size: 12px;
+	margin-top: 4px;
+}
+@media (max-width: 1000px) {
+	.gv-cycle {
+		flex-wrap: wrap;
+	}
+	.gv-card {
+		flex: 1 1 150px;
+		min-width: 150px;
+	}
+	.gv-arrow {
+		display: none;
+	}
+}
+
+/* ─── 10. Footer institucional ÚNICO (centralizado) ──────────────────────────
+   Un solo footer para todas las superficies de PMO: visible, consistente y
+   suficientemente separado del contenido. Theme-aware. */
+.pmo-ui-footer {
+	margin-top: 48px;
+	padding: 22px 8px 56px;
+	border-top: 1px solid var(--pmo-line, var(--border-color));
+	text-align: center;
+}
+.pmo-ui-foot-brand {
+	font-size: 12px;
+	color: var(--text-muted);
+	letter-spacing: 0.02em;
+}
+.pmo-ui-foot-brand b {
+	color: var(--pmo-acc, #2b3a67);
+	font-weight: 700;
+}
+
+/* ─── 11. Presencia de componentes (uplift sobre superficies de plantilla) ──
+   Overrides scopeados bajo .pmo-pc (mayor especificidad) que aplican elevación
+   discreta y ritmo de sección a los componentes de Resumen (.pmo-sum) y
+   Estado/Cronograma (.pmo-sch). Consumen los tokens centrales (--pmo-elev,
+   --pmo-section-gap); no cambian estructura, color de dato ni comportamiento. */
+
+/* Elevación: las tarjetas/bandas ganan presencia sin ruido. */
+.pmo-pc .pmo-sum .ctl,
+.pmo-pc .pmo-sum .phi-main,
+.pmo-pc .pmo-sum .adv .a,
+.pmo-pc .pmo-sum .cp,
+.pmo-pc .pmo-sch .band,
+.pmo-pc .pmo-sch .cell {
+	box-shadow: var(--pmo-elev-soft);
+}
+.pmo-pc .pmo-sum .ctl,
+.pmo-pc .pmo-sch .band {
+	box-shadow: var(--pmo-elev);
+}
+.pmo-pc .pmo-sch .gwrap,
+.pmo-pc .pmo-sch .xwrap {
+	box-shadow: var(--pmo-elev-soft);
+}
+
+/* Ritmo de sección: más aire entre bloques de cada pestaña. */
+.pmo-pc .pmo-sum .sec,
+.pmo-pc .pmo-sch .sec {
+	margin-top: var(--pmo-section-gap);
+}
+
+/* Indicador principal (PHI): un poco más de presencia. */
+.pmo-pc .pmo-sum .phi-main {
+	padding: 16px 22px;
+}
+
+/* ─── 12. Portafolio — mejora moderada (reutiliza .pmo-pf-*, sin tocar lógica) ─
+   Elevación discreta, encabezados de sección coherentes, ritmo y pulido de tabla.
+   Overrides scopeados bajo .pmo-pf (mayor especificidad que el CSS embebido). */
+.pmo-pf {
+	padding: 10px 6px 0;
+}
+.pmo-pf .pmo-pf-kpi,
+.pmo-pf .pmo-pf-hl,
+.pmo-pf .pmo-pf-att {
+	box-shadow: var(--pmo-elev-soft);
+}
+.pmo-pf .pmo-pf-kpi {
+	padding: 13px 15px;
+	border-radius: var(--pmo-radius-sm);
+}
+.pmo-pf .pmo-pf-tablewrap {
+	box-shadow: var(--pmo-elev-soft);
+	border-radius: var(--pmo-radius-sm);
+}
+.pmo-pf .pmo-pf-table th,
+.pmo-pf .pmo-pf-table td {
+	padding: 10px 12px;
+}
+.pmo-pf .pmo-pf-table tbody tr:hover {
+	background: var(--pmo-subtle);
+}
+/* Encabezado de sección coherente con el resto de PMO (tick de acento). */
+.pmo-pf .pmo-pf-section {
+	margin-top: var(--pmo-section-gap);
+}
+.pmo-pf .pmo-pf-h2 {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	letter-spacing: 0.06em;
+}
+.pmo-pf .pmo-pf-h2::before {
+	content: "";
+	width: 4px;
+	height: 14px;
+	border-radius: 2px;
+	background: var(--pmo-acc);
+	flex: 0 0 auto;
+}
+

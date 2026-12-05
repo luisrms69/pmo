@@ -1,5 +1,40 @@
 # Changelog — pmo
 
+## [0.25.1] — 2026-12-05
+
+Mejora visual del panel de Control de Proyecto y optimización de la carga del Workspace PMO.
+Cambios acotados a **presentación** y **transporte de datos**; sin cambios de motores, fórmulas,
+indicadores, permisos ni reglas de negocio.
+
+### Added
+- **Sistema de estilos centralizado** `pmo/public/css/pmo_ui.css` (tokens theme-aware, primitivos
+  `.pmo-pc`/`.pmo-ui`, elevación, encabezados de sección), registrado en `app_include_css` y con carga
+  resiliente vía `<link>` on-demand en las páginas.
+- **Footer institucional único** («Powered by: Buzola - Consultoría en Negocios y Aplicaciones») en
+  Project Control, Portafolio, Capacity Planning y el bloque del Workspace Gobernanza PMO.
+- **`dashboard_bundle()`**: endpoint que reúne los datos de los bloques del Workspace PMO en una sola
+  ejecución de `_data()` (P1), consumido por los bloques mediante un *single-flight* compartido en cliente
+  (P2). Reutiliza la caché por-usuario de 60 s y la P4 existentes; **no** introduce caché nueva.
+
+### Changed
+- **Uplift visual de Project Control** (6 pestañas como unidad coherente): más espaciado, presencia de
+  indicadores, pulido de tablas y armonización de encabezados, consumiendo los tokens centrales.
+- **Mejora moderada de presentación del Portafolio** (elevación y encabezados con acento).
+- **Carga del Workspace PMO**: los 4 bloques pasan de 6 peticiones concurrentes a 1 petición compartida,
+  eliminando el *cache stampede* del primer acceso. Render y manejo de error de cada bloque sin cambios.
+
+### Performance (benchmark Playwright — 37 proyectos, 10 corridas/escenario, objetivo)
+- **Primer acceso (caché fría)** — tiempo hasta disponer de toda la información: **~19.1 s → ~3.2 s
+  (-83 %)**; peticiones al dashboard **7 → 1**; bloques con error de carga **3 → 0**.
+- **Acceso con caché caliente (< 60 s)** — mejora **marginal (~13 %)**: ambos ~2 s. El beneficio se
+  concentra en el **primer acceso**; reaperturas dentro de la ventana de 60 s se perciben similares.
+
+### Limitaciones observadas (pruebas manuales)
+- La optimización **no modifica el motor de cálculo** (fuera de alcance); el costo de un cómputo en frío
+  permanece (~2.4 s) — la ganancia proviene de eliminar los cómputos concurrentes redundantes.
+- El resultado **visual** es una mejora moderada dentro del lenguaje nativo de Frappe; el footer se
+  consideró **pequeño y con consistencia mejorable**, sin refinamiento adicional por decisión de alcance.
+
 ## [0.25.0] — 2026-12-03
 
 Cierre funcional de los cinco bloques del workflow PMO (gobernanza end-to-end), riesgos **Modelo B**,

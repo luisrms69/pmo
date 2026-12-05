@@ -104,6 +104,9 @@ class PMOPortfolio {
 					<div class="pmo-pf-h2">${__("Portfolio")}</div>
 					<div data-region="table"></div>
 				</div>
+				<div class="pmo-ui-footer">
+					<div class="pmo-ui-foot-brand">Powered by: <b>Buzola</b> - Consultoría en Negocios y Aplicaciones</div>
+				</div>
 			</div>
 		`).appendTo(this.page.body);
 	}
@@ -526,6 +529,16 @@ class PMOPortfolio {
 	}
 
 	_inject_styles() {
+		// Carga resiliente del sistema centralizado (tokens + footer institucional + overrides
+		// de presencia .pmo-pf) por si la sesión del Desk se abrió antes de registrarse en hooks.
+		if (!document.getElementById("pmo-ui-css")) {
+			const link = document.createElement("link");
+			link.id = "pmo-ui-css";
+			link.rel = "stylesheet";
+			link.type = "text/css";
+			link.href = "/assets/pmo/css/pmo_ui.css";
+			document.head.appendChild(link);
+		}
 		if (document.getElementById("pmo-pf-styles")) return;
 		const css = `
 .pmo-pf{padding:6px 2px}

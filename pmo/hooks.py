@@ -26,7 +26,8 @@ required_apps = ["erpnext", "hrms"]
 
 # include js, css files in header of desk.html
 # Cierre visual de los reportes HTML propios de PMO (clase `.pmo-report`, scoping propio → no afecta nativo).
-app_include_css = "/assets/pmo/css/pmo_reports.css"
+# pmo_ui.css: sistema de estilos centralizado (tokens + primitivos .pmo-pc/.pmo-ui) del uplift visual.
+app_include_css = ["/assets/pmo/css/pmo_reports.css", "/assets/pmo/css/pmo_ui.css"]
 # app_include_js = "/assets/pmo/js/pmo.js"
 
 # include js, css files in header of web template

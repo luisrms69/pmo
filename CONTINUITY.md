@@ -1,72 +1,71 @@
 # CONTINUITY.md — pmo
 
-**Fecha:** 2026-12-03
-**Rama activa:** `fix/handoff-ux-acta-inicio` (base `version-16` @ v0.24.1 → objetivo PR **v0.25.0**, MINOR)
-**Tarea actual:** ciclo `/ship` de release **v0.25.0** — cierre funcional de los cinco bloques del workflow PMO.
+**Fecha:** 2026-12-05
+**Rama activa:** `feat/pmo-visual-uplift` (base `version-16` @ v0.25.0 → objetivo PR **v0.25.1**, PATCH)
+**Tarea actual:** ciclo `/ship` de release **v0.25.1** — uplift visual de Project Control + optimización de carga del Workspace PMO (P1+P2).
 
 ---
 
 ## Recuperación rápida
 
 Estoy trabajando en:
-El cierre `/ship` de la rama `fix/handoff-ux-acta-inicio` hacia `version-16` (objetivo **v0.25.0**, MINOR).
-La rama consolida **12 commits funcionales aprobados** (Acta de Inicio, Capacity, Riesgos Modelo B, Línea
-base, Reportes, i18n, PHI, Cierre, indicadores de cronograma) + el bump + CONTINUITY.
+El cierre `/ship` de la rama `feat/pmo-visual-uplift` hacia `version-16` (objetivo **v0.25.1**, PATCH).
+La rama consolida 3 commits: uplift visual (`0daf54d`), optimización `dashboard_bundle` P1+P2 (`bca8bf2`) y
+el paquete de release (bump + CHANGELOG + docs).
 
 Plan que estoy siguiendo:
-`/ship pr` (bump 0.24.1→0.25.0 + CONTINUITY ya commiteados) → gate pr-ready → push + PR hacia `version-16`
-→ CI verde → `/ship comentario-pr` → `/ship merge` (**merge manual del usuario** en GitHub) → `/ship release`
-v0.25.0 (tag + GitHub Release) → `/sync-check`.
+`/ship pr` (bump 0.25.0→0.25.1 + CHANGELOG + docs + CONTINUITY) → gate pr-ready → push + PR hacia
+`version-16` → CI verde → `/ship comentario-pr` → `/ship merge` (**merge manual del usuario** en GitHub) →
+`/ship release` v0.25.1 (tag + GitHub Release) → `/sync-check` → eliminación de la rama de trabajo
+(local + remota, con verificación de integración).
 
 Objetivo inmediato:
-PR OPEN único contra `version-16` con los 12 commits funcionales + bump, listo para revisión y CI.
+PR OPEN único contra `version-16` con los 3 commits, listo para revisión y CI verde.
 
 Criterio de avance:
-PR creado y CI verde; tras el merge, las 4 fuentes de verdad alineadas (versión 0.25.0 · mergeCommit · tag
-v0.25.0 · GitHub Release v0.25.0).
+PR creado y CI verde; tras el merge, las 4 fuentes de verdad alineadas (versión 0.25.1 · mergeCommit · tag
+v0.25.1 · GitHub Release v0.25.1).
 
 ---
 
 ## Estado actual
 
-### Alcance consolidado (12 commits funcionales, base ccce8d6)
-- **Ciclo de gobernanza end-to-end** (bloques 1–5): Acta de Inicio, Línea base, Control de cambios
-  (addenda-céntrico), Cierre y Revisión posterior.
-- **Riesgos Modelo B** (estados derivados + catálogo) — **2 patches idempotentes** (`rederive_risk_status`,
-  `expand_risk_catalog_23`).
-- **Advertencias no bloqueantes** antes de emitir Línea base y Acta de Cierre.
-- **Indicadores de cronograma** a nivel proyecto derivados de tareas hoja (fin baseline/previsto/real) +
-  consumidores (Project Control, PHI, Acta, reportes). Fórmulas/ponderaciones del PHI sin cambios.
-- **Capacity Planning** (trabajo sin programar), **Reportes** (footer + cierre visual), **i18n** (inglés
-  canónico + `es.po`), **PHI** (etiqueta de riesgo alineada al modelo de exposición).
+### Alcance consolidado
+- **Uplift visual** de Project Control (6 pestañas como unidad), footer institucional único, mejora
+  moderada del Portafolio, sistema de estilos centralizado `pmo_ui.css` (tokens + primitivos `.pmo-ui`).
+- **Optimización P1+P2** del Workspace PMO: `dashboard_bundle()` (1 `_data()` por carga) + *single-flight*
+  en los 4 bloques → 6 peticiones concurrentes a 1; elimina el *cache stampede* del primer acceso.
+- **Benchmark (Playwright, objetivo):** primer acceso frío ~19.1 s → ~3.2 s (−83 %), 7→1 peticiones,
+  3→0 errores de carga; caliente marginal (~13 %).
 
 ### Pendiente inmediato
 1. Gate pr-ready → push + creación del PR hacia `version-16`.
 2. CI verde del PR.
-3. `/ship comentario-pr` → `/ship merge` (**merge manual**) → `/ship release` v0.25.0 → `/sync-check`.
+3. `/ship comentario-pr` → `/ship merge` (**merge manual**) → `/ship release` v0.25.1 → `/sync-check` →
+   borrar la rama de trabajo (local + remota) tras verificar integración.
 
 ### No repetir / no ampliar
-- **No** incorporar mejoras adicionales ni repetir las pruebas funcionales ya aprobadas.
-- **No** incluir `working_docs/revision-workflow-iso-ipa.md` (excluido).
+- **No** más cambios visuales, funcionales ni de rendimiento.
+- Mantener **fuera del repositorio** (`one_offs/` gitignored + untracked): respaldos del diseño original,
+  entregables de evaluación externa, resultados del benchmark, capturas/scripts de demo y
+  `working_docs/revision-workflow-iso-ipa.md`.
 
 ---
 
 ## Decisiones vigentes
-- SemVer **MINOR** (0.24.1 → **0.25.0**): funcionalidad nueva compatible, sin breaking changes.
+- SemVer **PATCH** (0.25.0 → **0.25.1**): solo presentación y transporte de datos; sin motores, fórmulas,
+  indicadores, permisos ni reglas de negocio.
 - **Merge = acción manual del usuario** en GitHub (Squash & Merge); Claude prepara gates + anexo y se detiene.
-- **Actas y líneas base emitidas son inmutables**: la corrección de cronograma rige para cálculos nuevos;
-  los snapshots congelados no se recomputan.
-- **Instrucciones de actualización (en el release):** `bench migrate` obligatorio (schema de riesgos + 2
-  patches idempotentes), `bench compile-po-to-mo` para traducciones, `bench build` para assets; sin cambios
-  de `required_apps` (erpnext, hrms).
+- **Instrucciones de actualización (en el release):** `bench migrate` (sincroniza el fixture de los Custom
+  HTML Blocks del Workspace PMO) y `bench build` (assets: `pmo_ui.css`). Sin `export-fixtures`.
 
 ---
 
 ## Riesgos / cuidados
-- **Pendiente de `erpnext_proposals` (NO bloquea el release de PMO):** aplicar una addenda arrastra el
-  paquete de coordinación PMO (required_item_rule por Item Group) y genera tareas aunque el delta sea $0.
-  La solución (marcador administrativo / idempotencia de coordinación) vive en `erpnext_proposals`.
-- Deuda menor: ~70 msgids legacy en español huérfanos en `es.po` (se muestran en español; limpieza futura).
+- La mejora de rendimiento es decisiva en **frío** (primer acceso); en **caliente** (<60 s) es marginal.
+  No se optimizó el motor de cálculo (fuera de alcance).
+- El footer institucional quedó **pequeño y con consistencia mejorable** (decisión de alcance: sin
+  refinamiento adicional).
 
 ---
 
