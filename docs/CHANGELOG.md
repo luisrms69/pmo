@@ -1,5 +1,23 @@
 # Changelog — pmo
 
+## [0.26.0] — 2026-12-09
+
+Mejoras exclusivamente **visuales y de usabilidad**; sin cambios funcionales, de indicadores, cálculos,
+consultas, permisos ni reglas de negocio.
+
+### Added
+- **Secciones colapsables en el Portafolio** (`PMO Portfolio`): las cinco secciones (salud PHI, proyectos
+  por cliente, requiere atención, cronograma y la tabla completa) se expanden/contraen desde su encabezado
+  (clic y teclado *Enter*/*Espacio*), con indicador de estado accesible (`aria-expanded`) y conservación del
+  estado al refrescar o cambiar filtros. Estado en memoria, sin persistencia. Cambio solo de presentación:
+  no toca datos, indicadores, consultas ni el orden de las secciones.
+
+### Fixed
+- **Footer de Gobernanza descentrado:** el footer institucional del Custom HTML Block del Workspace
+  Gobernanza se renderiza en *shadow DOM*, al que no llega `pmo_ui.css`; se incorporan sus reglas de estilo
+  en el propio bloque para que quede **centrado** e idéntico al de Portafolio, Project Control y Capacity
+  Planning.
+
 ## [0.25.1] — 2026-12-05
 
 Mejora visual del panel de Control de Proyecto y optimización de la carga del Workspace PMO.
