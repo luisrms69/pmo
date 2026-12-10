@@ -1,73 +1,82 @@
 # CONTINUITY.md — pmo
 
-**Fecha:** 2026-12-05
-**Rama activa:** `feat/pmo-visual-uplift` (base `version-16` @ v0.25.0 → objetivo PR **v0.25.1**, PATCH)
-**Tarea actual:** ciclo `/ship` de release **v0.25.1** — uplift visual de Project Control + optimización de carga del Workspace PMO (P1+P2).
+**Fecha:** 2026-12-09
+**Rama activa:** `feat/portfolio-collapsible-sections` (base `version-16` @ v0.25.1 → objetivo PR **v0.26.0**, MINOR)
+**Tarea actual:** ciclo `/ship pr` de dos mejoras visuales aprobadas — secciones colapsables del Portafolio + footer de Gobernanza centrado.
 
 ---
 
 ## Recuperación rápida
 
 Estoy trabajando en:
-El cierre `/ship` de la rama `feat/pmo-visual-uplift` hacia `version-16` (objetivo **v0.25.1**, PATCH).
-La rama consolida 3 commits: uplift visual (`0daf54d`), optimización `dashboard_bundle` P1+P2 (`bca8bf2`) y
-el paquete de release (bump + CHANGELOG + docs).
+El cierre `/ship` de la rama `feat/portfolio-collapsible-sections` hacia `version-16` (objetivo **v0.26.0**, MINOR).
+Dos mejoras exclusivamente de presentación, ya validadas en GUI por el usuario en `proposals-acti.dev` (8410).
 
 Plan que estoy siguiendo:
-`/ship pr` (bump 0.25.0→0.25.1 + CHANGELOG + docs + CONTINUITY) → gate pr-ready → push + PR hacia
+`/ship pr` (bump 0.25.1→0.26.0 + CONTINUITY + doc-review + tests) → gate `pr-ready` → push + PR hacia
 `version-16` → CI verde → `/ship comentario-pr` → `/ship merge` (**merge manual del usuario** en GitHub) →
-`/ship release` v0.25.1 (tag + GitHub Release) → `/sync-check` → eliminación de la rama de trabajo
-(local + remota, con verificación de integración).
+`/ship release` v0.26.0 (tag + GitHub Release) → `/sync-check` → eliminación de la rama (con verificación de integración).
 
 Objetivo inmediato:
-PR OPEN único contra `version-16` con los 3 commits, listo para revisión y CI verde.
+Presentar el gate `pr-ready` y, tras autorización, push + creación del PR único contra `version-16`.
 
 Criterio de avance:
-PR creado y CI verde; tras el merge, las 4 fuentes de verdad alineadas (versión 0.25.1 · mergeCommit · tag
-v0.25.1 · GitHub Release v0.25.1).
+PR OPEN con los commits de la rama y CI verde; tras el merge, 4 fuentes de verdad alineadas (v0.26.0 ·
+mergeCommit · tag v0.26.0 · GitHub Release v0.26.0).
 
 ---
 
 ## Estado actual
 
-### Alcance consolidado
-- **Uplift visual** de Project Control (6 pestañas como unidad), footer institucional único, mejora
-  moderada del Portafolio, sistema de estilos centralizado `pmo_ui.css` (tokens + primitivos `.pmo-ui`).
-- **Optimización P1+P2** del Workspace PMO: `dashboard_bundle()` (1 `_data()` por carga) + *single-flight*
-  en los 4 bloques → 6 peticiones concurrentes a 1; elimina el *cache stampede* del primer acceso.
-- **Benchmark (Playwright, objetivo):** primer acceso frío ~19.1 s → ~3.2 s (−83 %), 7→1 peticiones,
-  3→0 errores de carga; caliente marginal (~13 %).
+### Ya cerrado
+- Implementación + bump commiteados (`ded3b13`): `pmo_portfolio.js`, `fixtures/custom_html_block.json`, `__init__.py`.
+- Validación visual del usuario en 8410: **ambas mejoras aprobadas**.
+- Fixture materializado en `proposals-acti.dev` vía `bench migrate` (autorizado).
+
+### En progreso
+- `/ship pr`: CONTINUITY (este commit) → `/doc-review` → `/test-guard` → gate `pr-ready`.
 
 ### Pendiente inmediato
-1. Gate pr-ready → push + creación del PR hacia `version-16`.
-2. CI verde del PR.
-3. `/ship comentario-pr` → `/ship merge` (**merge manual**) → `/ship release` v0.25.1 → `/sync-check` →
-   borrar la rama de trabajo (local + remota) tras verificar integración.
+1. `/doc-review` alcance=push y `/test-guard`.
+2. Gate `pr-ready` → autorización del usuario para push + creación del PR.
+3. Tras merge: `/ship release` v0.26.0 + `/sync-check` + borrado de rama.
 
-### No repetir / no ampliar
-- **No** más cambios visuales, funcionales ni de rendimiento.
-- Mantener **fuera del repositorio** (`one_offs/` gitignored + untracked): respaldos del diseño original,
-  entregables de evaluación externa, resultados del benchmark, capturas/scripts de demo y
-  `working_docs/revision-workflow-iso-ipa.md`.
+### No repetir
+- No re-investigar la expiración de sesiones (cerrada por decisión del usuario; ajena a esta rama).
+- No proponer mecanismos alternativos a `bench migrate` para fixtures (único autorizado).
+- No tocar `working_docs/revision-workflow-iso-ipa.md` (untracked pre-existente, fuera de alcance).
 
 ---
 
 ## Decisiones vigentes
-- SemVer **PATCH** (0.25.0 → **0.25.1**): solo presentación y transporte de datos; sin motores, fórmulas,
-  indicadores, permisos ni reglas de negocio.
+- Alcance funcional congelado: SOLO las dos mejoras visuales. Versionado/CONTINUITY/doc/tests son artefactos del procedimiento, autorizados por el usuario.
+- SemVer **MINOR** (0.25.1 → **0.26.0**): secciones colapsables = funcionalidad visible nueva al usuario; footer = fix. Gana MINOR.
+- Footer de Gobernanza: las reglas CSS viven en el `style` del propio Custom HTML Block porque el shadow DOM no recibe `pmo_ui.css`.
+- Estado de colapso **en memoria** (sin persistencia), por diseño.
 - **Merge = acción manual del usuario** en GitHub (Squash & Merge); Claude prepara gates + anexo y se detiene.
-- **Instrucciones de actualización (en el release):** `bench migrate` (sincroniza el fixture de los Custom
-  HTML Blocks del Workspace PMO) y `bench build` (assets: `pmo_ui.css`). Sin `export-fixtures`.
+- Instrucción de actualización en el release: `bench migrate` (sincroniza el fixture del Custom HTML Block de Gobernanza). Sin `export-fixtures`.
+
+---
+
+## Archivos relevantes ahora
+
+### Leer primero
+- `pmo/pmo/page/pmo_portfolio/pmo_portfolio.js` — secciones colapsables.
+- `pmo/fixtures/custom_html_block.json` — bloque "PMO Governance" (footer).
+
+### Probablemente editar
+- `CONTINUITY.md` (este commit).
+
+### No tocar
+- `working_docs/revision-workflow-iso-ipa.md` (ajeno a la rama).
 
 ---
 
 ## Riesgos / cuidados
-- La mejora de rendimiento es decisiva en **frío** (primer acceso); en **caliente** (<60 s) es marginal.
-  No se optimizó el motor de cálculo (fuera de alcance).
-- El footer institucional quedó **pequeño y con consistencia mejorable** (decisión de alcance: sin
-  refinamiento adicional).
+- CI: no introducir correcciones de código operativo para poner CI en verde sin autorización (regla de remediación de CI).
+- El Custom HTML Block se cachea en navegador; validar footer con hard refresh.
 
 ---
 
 ## Información faltante
-- Ninguna para continuar; tras el PR y CI verde, el merge es manual del usuario en GitHub.
+- Ninguna conocida para cerrar el PR.
