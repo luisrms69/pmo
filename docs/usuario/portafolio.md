@@ -23,6 +23,16 @@ Desde cualquier proyecto (en "Requiere atención" o en la tabla) se abre **`PMO 
 proyecto (que a su vez ofrece "Abrir Project" al documento nativo); el detalle a fecha sigue en
 `PMO Status Report` / `PMO Planned vs Actual`.
 
+## Secciones colapsables
+
+Cada sección del Portafolio (**Salud del proyecto (PHI)**, **Proyectos por cliente**, **Requiere atención**,
+**Cronograma** y la tabla **Portafolio**) puede **contraerse o expandirse** haciendo clic en su encabezado
+—también con el teclado: *Tab* hasta el encabezado y *Enter* o *Espacio*—. Un indicador junto al título señala
+si está abierta o cerrada, y cada sección opera de forma independiente. Al iniciar, aparecen **expandidas**
+*Salud del proyecto (PHI)* y *Requiere atención*, y **contraídas** *Proyectos por cliente*, *Cronograma* y
+*Portafolio*. El estado se conserva al refrescar la vista o cambiar los filtros (no se guarda entre recargas
+completas de la página). Es solo una ayuda visual: no cambia los datos ni oculta información de forma permanente.
+
 > **Punto de entrada:** el workspace **PMO** (menú lateral) es el centro de control: enlaza el Portafolio y
 > todos los reportes de control y capacidad, más la configuración (`PMO Capacity`, baselines, change requests).
 
