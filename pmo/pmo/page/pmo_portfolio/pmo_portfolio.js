@@ -47,6 +47,15 @@ class PMOPortfolio {
 			const p = $(e.currentTarget).attr("data-project");
 			if (p) this._open_project(p);
 		});
+		// Colapsar/expandir secciones (solo presentación; el estado vive en el DOM estable
+		// de la sección, por eso sobrevive a refresh/cambio de filtros sin storage).
+		this.$root.on("click", ".pmo-pf-h2", (e) => this._toggle_section(e.currentTarget));
+		this.$root.on("keydown", ".pmo-pf-h2", (e) => {
+			if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+				e.preventDefault(); // evita el scroll del navegador con Space
+				this._toggle_section(e.currentTarget);
+			}
+		});
 		this.refresh();
 	}
 
@@ -77,38 +86,55 @@ class PMOPortfolio {
 	}
 
 	// Contenedor propio APPENDED a page.body (no reemplaza su contenido -> .page-form/filtros intactos).
+	// Las 5 secciones (mismo orden y contenido de siempre) se generan colapsables: encabezado como
+	// control accesible (role=button, teclado, aria-expanded) y cuerpo ocultable. El estado inicial de
+	// cada una se fija aquí; los `data-region` internos no cambian (los sigue poblando `_render`).
 	_build_layout() {
+		// collapsed = estado inicial pedido por el cliente (expandida/colapsada). El orden es el mismo.
+		const sections = [
+			{ region: "phi", title: __("Project health (PHI)"), collapsed: false },
+			{
+				region: "bycustomer",
+				title: __("Projects by customer"),
+				collapsed: true,
+				cls: "pmo-pf-bycust",
+			},
+			{ region: "attention", title: __("Requires attention"), collapsed: false },
+			{ region: "cronograma", title: __("Schedule"), collapsed: true },
+			{ region: "table", title: __("Portfolio"), collapsed: true },
+		];
+		const section = (s) => {
+			const bodyId = `pmo-pf-body-${s.region}`;
+			const expanded = s.collapsed ? "false" : "true";
+			return `
+				<div class="pmo-pf-section ${s.cls || ""}${s.collapsed ? " is-collapsed" : ""}">
+					<div class="pmo-pf-h2" role="button" tabindex="0" aria-expanded="${expanded}" aria-controls="${bodyId}">
+						<span class="pmo-pf-twisty" aria-hidden="true"></span>
+						<span class="pmo-pf-h2-label">${s.title}</span>
+					</div>
+					<div class="pmo-pf-sbody" id="${bodyId}"><div data-region="${s.region}"></div></div>
+				</div>`;
+		};
 		this.$root = $(`
 			<div class="pmo-pf">
 				<div class="pmo-pf-band">
 					<div class="pmo-pf-summary" data-region="summary"></div>
 					<div class="pmo-pf-healthbox" data-region="health"></div>
 				</div>
-				<div class="pmo-pf-section">
-					<div class="pmo-pf-h2">${__("Project health (PHI)")}</div>
-					<div data-region="phi"></div>
-				</div>
-				<div class="pmo-pf-section pmo-pf-bycust">
-					<div class="pmo-pf-h2">${__("Projects by customer")}</div>
-					<div data-region="bycustomer"></div>
-				</div>
-				<div class="pmo-pf-section">
-					<div class="pmo-pf-h2">${__("Requires attention")}</div>
-					<div data-region="attention"></div>
-				</div>
-				<div class="pmo-pf-section">
-					<div class="pmo-pf-h2">${__("Schedule")}</div>
-					<div data-region="cronograma"></div>
-				</div>
-				<div class="pmo-pf-section">
-					<div class="pmo-pf-h2">${__("Portfolio")}</div>
-					<div data-region="table"></div>
-				</div>
+				${sections.map(section).join("")}
 				<div class="pmo-ui-footer">
 					<div class="pmo-ui-foot-brand">Powered by: <b>Buzola</b> - Consultoría en Negocios y Aplicaciones</div>
 				</div>
 			</div>
 		`).appendTo(this.page.body);
+	}
+
+	// Alterna el colapso de una sección. Solo toca clase CSS + aria-expanded del encabezado; cada
+	// sección es independiente y el cambio no dispara ninguna consulta ni re-render de datos.
+	_toggle_section(header) {
+		const $section = $(header).closest(".pmo-pf-section");
+		const collapsed = $section.toggleClass("is-collapsed").hasClass("is-collapsed");
+		$(header).attr("aria-expanded", collapsed ? "false" : "true");
 	}
 
 	refresh() {
@@ -563,7 +589,12 @@ class PMOPortfolio {
 .pmo-pf-hl .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .pmo-pf-hl .legend i.ok{background:var(--green-500)}.pmo-pf-hl .legend i.warn{background:var(--orange-500)}.pmo-pf-hl .legend i.bad{background:var(--red-500)}
 .pmo-pf-section{margin-top:16px}
-.pmo-pf-h2{font-size:12px;margin:0 0 8px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+.pmo-pf-h2{font-size:12px;margin:0 0 8px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.pmo-pf-h2:hover{color:var(--text-color)}
+.pmo-pf-h2:focus-visible{outline:none;box-shadow:0 0 0 2px var(--primary,#2490ef);border-radius:4px}
+.pmo-pf-twisty{flex:0 0 auto;width:0;height:0;border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transform:rotate(90deg);transition:transform .15s ease}
+.pmo-pf-section.is-collapsed .pmo-pf-twisty{transform:rotate(0deg)}
+.pmo-pf-section.is-collapsed .pmo-pf-sbody{display:none}
 .pmo-pf-cbars{display:flex;flex-direction:column;gap:6px}
 .pmo-pf-cbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;align-items:center;gap:10px}
 .pmo-pf-cbar-l{font-size:12px;color:var(--text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
