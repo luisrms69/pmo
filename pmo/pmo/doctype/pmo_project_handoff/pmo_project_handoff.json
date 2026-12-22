@@ -68,11 +68,11 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Project manager. Taken from the project; not edited here.",
+   "description": "Responsable de dirigir el proyecto, coordinar al equipo y asegurar el cumplimiento del alcance, fechas y presupuesto. Se toma del proyecto; no se edita aquí.",
    "fetch_from": "project.pmo_project_manager",
    "fieldname": "project_manager",
    "fieldtype": "Link",
-   "label": "Project manager",
+   "label": "Responsable del proyecto",
    "options": "User",
    "read_only": 1
   },
@@ -90,10 +90,10 @@
    "label": "Responsables"
   },
   {
-   "description": "Person in charge of the project's day-to-day execution.",
+   "description": "Responsable de organizar la ejecución diaria, coordinar las actividades técnicas y reportar avances e impedimentos al PM.",
    "fieldname": "operational_owner",
    "fieldtype": "Link",
-   "label": "Internal operational owner",
+   "label": "Responsable operativo del proyecto",
    "options": "Employee",
    "reqd": 1
   },
@@ -102,11 +102,11 @@
    "fieldname": "operational_owner_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Operational owner name",
+   "label": "Nombre del responsable operativo",
    "read_only": 1
   },
   {
-   "description": "Main contact person at the client. The client's contacts are shown.",
+   "description": "Persona que representa al cliente para coordinar actividades, acuerdos y aceptación de entregables. Se muestran los contactos del cliente.",
    "fieldname": "customer_contact",
    "fieldtype": "Link",
    "label": "Contacto principal del cliente",
