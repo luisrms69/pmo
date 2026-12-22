@@ -785,7 +785,7 @@ msgstr "Solicitudes de cambio"
 
 #: pmo/public/js/project_pmo.js:161
 msgid "Change committed date"
-msgstr "Cambiar fin comprometido"
+msgstr "Cambiar fecha comprometida de finalización"
 
 #: pmo/governance_inbox.py:254
 #, python-brace-format
@@ -5575,4 +5575,28 @@ msgstr "{0} actividad(es) sin terminar"
 #: pmo/pmo/print_format/pmo_project_closure/pmo_project_closure.json
 msgid "Final end (real)"
 msgstr "Fin real"
+
+#: pmo/templates/project_control/estado.html
+msgid "Schedule commitment"
+msgstr "Cumplimiento de plazos"
+
+#: pmo/templates/project_control/estado.html
+msgid "Projected overrun"
+msgstr "Desviación prevista"
+
+#: pmo/templates/project_control/estado.html
+msgid "On the committed date"
+msgstr "En la fecha comprometida"
+
+#: pmo/templates/project_control/estado.html
+msgid "Not evaluable"
+msgstr "No evaluable"
+
+#: pmo/templates/project_control/estado.html
+msgid "Margin"
+msgstr "Margen"
+
+#: pmo/templates/project_control/estado.html
+msgid "The schedule bar requires a planned start and finish date (incomplete scheduling)."
+msgstr "La barra de plazos requiere fecha de inicio y de fin previstas (programación incompleta)."
 

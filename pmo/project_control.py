@@ -1035,6 +1035,80 @@ def _effort_by_task(project: str, cutoff) -> list:
 	return rows
 
 
+def _effort_reconciliation(project: str, cutoff) -> dict | None:
+	"""Conciliación SOLO de presentación de las horas reales del proyecto al corte: cuánto está atribuido a
+	tareas y cuánto se registró directamente contra el proyecto SIN tarea. Reutiliza las fuentes existentes
+	(``_actual_hours_to_date`` por proyecto y ``get_actual_hours_by_task_asof`` por tarea), con el MISMO
+	criterio de corte y Timesheet confirmado. NO crea tareas, NO modifica registros, NO recalcula costos.
+	``no_task = total_proyecto - atribuidas_a_tareas`` (clamp a 0 por salvaguarda)."""
+	if not cutoff:
+		return None
+	from pmo.status_date import _actual_hours_to_date
+
+	total = flt(_actual_hours_to_date(project, cutoff))
+	task_hours = flt(sum(flt(v) for v in get_actual_hours_by_task_asof(project, cutoff).values()))
+	no_task = total - task_hours
+	if no_task < 0:
+		no_task = 0.0  # salvaguarda: no debería ocurrir (ambas fuentes usan el mismo criterio)
+	return {"total": flt(total, 2), "task_hours": flt(task_hours, 2), "no_task": flt(no_task, 2)}
+
+
+def _plazos_bar(start, current_end, committed, slip_committed):
+	"""Composición SOLO de presentación de la barra de plazos (inicio previsto · fin previsto · fecha
+	comprometida) de la banda de Estado del cronograma.
+
+	NO calcula fechas ni slips: posiciona en una escala horizontal los valores que el motor YA entregó y
+	clasifica margen/desviación a partir del `slip_committed` (días naturales) ya calculado por el motor.
+	Degrada seguro y nunca inventa valores:
+	- sin fin previsto o sin inicio → no hay barra (programación insuficiente);
+	- sin fecha comprometida → barra sin marcador ni color (estado neutro).
+	"""
+	s = getdate(start) if start else None
+	f = getdate(current_end) if current_end else None
+	c = getdate(committed) if committed else None
+
+	# Clasificación margen/desviación: SOLO desde el slip ya calculado (positivo = desviación, negativo =
+	# margen, 0 = coinciden, None = no evaluable). El template no decide signo ni umbrales.
+	if slip_committed is None:
+		state = "na"
+	elif slip_committed > 0:
+		state = "deviation"
+	elif slip_committed < 0:
+		state = "margin"
+	else:
+		state = "ontime"
+	days = abs(slip_committed) if slip_committed is not None else None
+
+	out = {
+		"has_bar": False,
+		"state": state,
+		"days": days,
+		"start": start,
+		"current_end": current_end,
+		"committed": committed,
+	}
+	# La barra requiere al menos inicio y fin previsto para trazar el tramo planeado.
+	if not (s and f):
+		return out
+
+	points = [s, f] + ([c] if c else [])
+	lo, hi = min(points), max(points)
+	span = (hi - lo).days or 1  # evita división por cero cuando todas las fechas coinciden
+
+	def pct(x):
+		return round((x - lo).days / span * 100, 2)
+
+	out.update(
+		{
+			"has_bar": True,
+			"start_pct": pct(s),
+			"end_pct": pct(f),
+			"committed_pct": pct(c) if c else None,
+		}
+	)
+	return out
+
+
 def _schedule_view(project: str, cutoff=None) -> dict:
 	"""Contexto de la pestaña Estado / Cronograma. Compone motores existentes; sin recálculo."""
 	# Corte por defecto = `Project.pmo_status_date` o hoy (misma resolución que build_project_control).
@@ -1072,6 +1146,9 @@ def _schedule_view(project: str, cutoff=None) -> dict:
 			"customer_name": cust_name,
 			"start_date": meta.get("expected_start_date"),
 			"cutoff": sd,
+			# Flag SOLO de presentación: ¿el corte efectivo es HOY (consulta actual) o una fecha anterior?
+			# Permite a la vista distinguir "consulta actual" de "consulta con corte anterior". No recalcula.
+			"cutoff_is_today": str(sd) == str(today()),
 			"has_baseline": baseline_snap is not None,
 			"baseline_ref": baseline_rev,
 			"baseline_name": baseline_name,
@@ -1082,11 +1159,21 @@ def _schedule_view(project: str, cutoff=None) -> dict:
 			"slip_committed": ind.get("slip_vs_committed_days"),
 			"note": sr.get("note"),
 		},
+		# Barra de plazos (SOLO presentación): posiciona inicio/fin previsto/fecha comprometida ya calculados
+		# y clasifica margen/desviación desde `slip_vs_committed_days` (días naturales) del motor. No recalcula.
+		"plazos": _plazos_bar(
+			meta.get("expected_start_date"),
+			ind.get("forecast_end"),
+			sr.get("committed_end_date"),
+			ind.get("slip_vs_committed_days"),
+		),
 		"gantt": _comparative_gantt(project, baseline_snap, current_snap, sd, tvb_map),
 		"execution": _execution_state(project, tvb_map, baseline_snap is not None),
 		"deviations": _schedule_deviations(project, ind, baseline_snap, current_snap),
 		# Sección 5 (aditiva): consumo de esfuerzo por tarea hoja (real acumulado ≤ corte vs estimado total).
 		"effort": _effort_by_task(project, sd),
+		# Conciliación de horas reales: atribuidas a tareas vs registradas sin tarea (presentación).
+		"effort_recon": _effort_reconciliation(project, sd),
 		# Sección 6 (ADR-0017, I.1): diagnóstico de integridad del programa (read-only, degrada seguro).
 		"integrity": _schedule_integrity(project, sd),
 		# Sección 7 (ADR-0017, I.2): holgura / slack de la red (read-only, degrada seguro).

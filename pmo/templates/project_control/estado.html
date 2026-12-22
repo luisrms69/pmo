@@ -31,6 +31,20 @@
 .pmo-sch .cell .l{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--text-muted)}
 .pmo-sch .cell .v{font-size:15px;font-weight:700;margin-top:3px}
 .pmo-sch .cell .v.bad{color:var(--red-600)}.pmo-sch .cell .v.ok{color:var(--green-600)}
+/* 1b. barra de cumplimiento de plazos (presentación de inicio/fin previsto/comprometido ya calculados) */
+.pmo-sch .plazos{margin-top:12px;border:1px solid var(--border-color);border-radius:8px;padding:12px 14px;background:var(--card-bg)}
+.pmo-sch .pz-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.pmo-sch .pz-title{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.pmo-sch .pz-badge{padding:4px 11px;border-radius:12px;font-weight:700;font-size:12px;color:#fff;white-space:nowrap}
+.pmo-sch .pz-badge.ok{background:#1f9d55}.pmo-sch .pz-badge.bad{background:#c02b2b}.pmo-sch .pz-badge.neutral{background:var(--gray-500,#98a2b3)}
+.pmo-sch .pz-track{position:relative;height:16px;background:var(--subtle-fg,var(--gray-100));border:1px solid var(--border-color);border-radius:8px;margin:10px 0}
+.pmo-sch .pz-plan{position:absolute;top:3px;height:8px;border-radius:4px;background:var(--cur);min-width:2px}
+.pmo-sch .pz-plan.ok{background:#1f9d55}.pmo-sch .pz-plan.bad{background:#c02b2b}
+.pmo-sch .pz-commit{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid var(--acc);z-index:2}
+.pmo-sch .pz-commit:after{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;transform:rotate(45deg);background:var(--acc);border-radius:1px}
+.pmo-sch .pz-labels{display:flex;flex-wrap:wrap;gap:16px;font-size:11px;color:var(--text-muted);margin-top:8px}
+.pmo-sch .pz-labels b{color:var(--text-color)}
+.pmo-sch .pz-empty{color:var(--text-muted);font-size:12px}
 /* 2. gantt */
 .pmo-sch .legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:8px;font-size:11px;color:var(--text-muted)}
 .pmo-sch .legend i{display:inline-block;width:16px;height:8px;border-radius:2px;vertical-align:middle;margin-right:5px}
@@ -103,7 +117,8 @@
 <div class="band">
   <div>
     <h1>{{ h.project_name or h.name }}</h1>
-    <div class="sub">{{ d(h.customer_name) }} · {{ h.name }} · {{ d(h.status) }} · Corte {{ d(h.cutoff) }}</div>
+    <div class="sub">{{ d(h.customer_name) }} · {{ h.name }} · {{ d(h.status) }} ·
+      {% if h.cutoff_is_today %}Corte: hoy ({{ d(h.cutoff) }}) · consulta actual{% else %}Corte: {{ d(h.cutoff) }} · consulta con fecha anterior{% endif %}</div>
   </div>
   {%- if not h.has_baseline -%}<span class="sbadge warn">{{ _("No baseline") }}</span>
   {%- elif (h.slip_baseline or 0) > 0 -%}<span class="sbadge bad">{{ _("Behind") }} +{{ h.slip_baseline }} d</span>
@@ -131,6 +146,37 @@
   <div class="cell"><div class="l">{{ _("Baseline slip") }}</div><div class="v {% if (h.slip_baseline or 0) > 0 %}bad{% endif %}">{{ slip(h.slip_baseline) }}</div></div>
   <div class="cell"><div class="l">{{ _("Committed date") }}</div><div class="v">{{ d(h.committed_end) }}</div></div>
   <div class="cell"><div class="l">{{ _("Commitment slip") }}</div><div class="v {% if (h.slip_committed or 0) > 0 %}bad{% endif %}">{{ slip(h.slip_committed) }}</div></div>
+</div>
+
+{#- 1b. Barra de cumplimiento de plazos: inicio previsto · fin previsto · fecha comprometida. Presenta los
+    valores ya calculados (sv.plazos) y colorea margen (verde) / desviación (rojo); neutro si coinciden o si
+    falta la fecha comprometida; sin barra si no hay programación suficiente. NO calcula fechas ni slips. -#}
+{%- set pz = sv.plazos or {} -%}
+<div class="plazos">
+  <div class="pz-head">
+    <span class="pz-title">{{ _("Schedule commitment") }}</span>
+    {%- if pz.state == 'margin' -%}<span class="pz-badge ok">{{ _("Margin") }}: {{ pz.days }} {{ _("days") }}</span>
+    {%- elif pz.state == 'deviation' -%}<span class="pz-badge bad">{{ _("Projected overrun") }}: {{ pz.days }} {{ _("days") }}</span>
+    {%- elif pz.state == 'ontime' -%}<span class="pz-badge neutral">{{ _("On the committed date") }}</span>
+    {%- elif not pz.committed -%}<span class="pz-badge neutral">{{ _("No committed date") }}</span>
+    {%- else -%}<span class="pz-badge neutral">{{ _("Not evaluable") }}</span>{%- endif -%}
+  </div>
+  {% if pz.has_bar %}
+  <div class="pz-track">
+    <div class="pz-plan {% if pz.state == 'deviation' %}bad{% elif pz.state == 'margin' %}ok{% endif %}"
+         style="left:{{ pz.start_pct }}%;right:{{ 100 - pz.end_pct }}%"></div>
+    {%- if pz.committed_pct is not none -%}
+    <div class="pz-commit" style="left:{{ pz.committed_pct }}%" title="{{ _('Committed date') }}: {{ d(pz.committed) }}"></div>
+    {%- endif -%}
+  </div>
+  <div class="pz-labels">
+    <span>{{ _("Start") }}: <b>{{ d(pz.start) }}</b></span>
+    <span>{{ _("Current plan finish") }}: <b>{{ d(pz.current_end) }}</b></span>
+    <span>{{ _("Committed date") }}: <b>{{ d(pz.committed) }}</b></span>
+  </div>
+  {% else %}
+  <div class="pz-empty">{{ _("The schedule bar requires a planned start and finish date (incomplete scheduling).") }}</div>
+  {% endif %}
 </div>
 
 {#- 2. Gantt comparativo -#}
@@ -235,6 +281,10 @@
     ACUMULADO al corte vs estimado TOTAL (expected_time). NO es plan-al-corte. Todas las hojas, con/sin
     baseline. Reutiliza el estilo de la sección 4 (table.x). -#}
 <div class="sec">{{ _("5. Effort consumption by task") }}</div>
+{#- Conciliación (ADR — presentación): las filas por tarea suman las horas atribuidas; la fila "Horas
+    registradas sin tarea" muestra las horas del proyecto SIN tarea asociada; el total concilia ambas.
+    Mismo corte y criterio de Timesheet confirmado. No crea tareas ni modifica registros. -#}
+{%- set er = sv.effort_recon -%}
 {% if sv.effort %}
 <div class="xwrap">
 <table class="x">
@@ -254,11 +304,31 @@
       </td>
     </tr>
   {% endfor %}
+  {% if er and (er.no_task or 0) > 0 %}
+    <tr style="border-top:2px solid var(--border-color)">
+      <td><b>Horas registradas sin tarea</b> <span class="text-muted" style="font-size:11px">· no atribuidas a ninguna tarea</span></td>
+      <td class="num">—</td>
+      <td class="num">{{ er.no_task }}</td>
+      <td class="epct">—</td>
+    </tr>
+  {% endif %}
+  {% if er %}
+    <tr style="border-top:1px solid var(--border-color);font-weight:700">
+      <td>Total de horas reales del proyecto (al corte)</td>
+      <td class="num">—</td>
+      <td class="num">{{ er.total }}</td>
+      <td class="epct">—</td>
+    </tr>
+  {% endif %}
   </tbody>
 </table>
 </div>
 {% else %}
-<div class="empty">{{ _("No leaf tasks with effort.") }}</div>
+  {% if er and (er.total or 0) > 0 %}
+  <div class="empty">Horas registradas sin tarea: <b>{{ er.no_task }}</b> · Total de horas reales del proyecto (al corte): <b>{{ er.total }}</b> <span class="text-muted">(no hay tareas hoja con esfuerzo)</span></div>
+  {% else %}
+  <div class="empty">{{ _("No leaf tasks with effort.") }}</div>
+  {% endif %}
 {% endif %}
 
 {#- 6. Revisión del cronograma (ADR-0017, I.1). Diagnóstico READ-ONLY de la red nativa Task Depends On

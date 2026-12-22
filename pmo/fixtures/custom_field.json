@@ -56,13 +56,13 @@
   "dt": "Project",
   "module": "PMO",
   "fieldname": "pmo_committed_end_date",
-  "label": "Fin comprometido",
+  "label": "Fecha comprometida de finalización",
   "fieldtype": "Date",
   "insert_after": "pmo_customer_contact",
   "no_copy": 1,
   "read_only": 1,
   "depends_on": "eval:doc.pmo_committed_end_date",
-  "description": "Fecha comprometida de terminación (compromiso vigente). Se establece desde el Acta/Handoff y se modifica solo por la acción gobernada 'Cambiar fin comprometido'. Read-only en el formulario; visible cuando tiene valor."
+  "description": "Fecha acordada para la terminación del proyecto. Se establece en el Acta de inicio y sus cambios requieren autorización."
  },
  {
   "doctype": "Custom Field",
@@ -70,11 +70,11 @@
   "dt": "Project",
   "module": "PMO",
   "fieldname": "pmo_status_date",
-  "label": "PMO Status Date",
+  "label": "Fecha de corte de seguimiento",
   "fieldtype": "Date",
   "insert_after": "expected_end_date",
   "no_copy": 1,
-  "description": "Cutoff date (Data Date) of the Project's as-of control (ADR-0006). Only today or past; no future date allowed. It is the default value of the cutoff-date status report."
+  "description": "Déjela vacía para consultar el estado actual del proyecto. Indique una fecha anterior únicamente cuando necesite evaluar el proyecto a esa fecha."
  },
  {
   "doctype": "Custom Field",
@@ -88,7 +88,7 @@
   "insert_after": "pmo_project_manager",
   "read_only": 1,
   "depends_on": "eval:doc.pmo_operational_owner",
-  "description": "Valor vigente sincronizado desde el Acta/Handoff. Read-only en Project (se captura al crear el Acta); visible cuando tiene valor."
+  "description": "Responsable de organizar la ejecución diaria, coordinar las actividades técnicas y reportar avances e impedimentos al PM. Se define en el Acta de inicio."
  },
  {
   "doctype": "Custom Field",
@@ -102,7 +102,7 @@
   "insert_after": "pmo_col_resp",
   "read_only": 1,
   "depends_on": "eval:doc.pmo_customer_contact",
-  "description": "Valor vigente sincronizado desde el Acta/Handoff. Read-only en Project (se captura al crear el Acta, filtrado por el Customer); visible cuando tiene valor."
+  "description": "Persona que representa al cliente para coordinar actividades, acuerdos y aceptación de entregables. Se define en el Acta de inicio."
  },
  {
   "doctype": "Custom Field",
@@ -122,11 +122,11 @@
   "dt": "Project",
   "module": "PMO",
   "fieldname": "pmo_project_manager",
-  "label": "Project Manager / Responsable del proyecto",
+  "label": "Responsable del proyecto",
   "fieldtype": "Link",
   "options": "User",
   "insert_after": "pmo_sec_resp",
-  "description": "Responsable de administrar este proyecto. Usado por Gobernanza para atribuir la siguiente acción."
+  "description": "Responsable de dirigir el proyecto, coordinar al equipo y asegurar el cumplimiento del alcance, fechas y presupuesto."
  },
  {
   "doctype": "Custom Field",
@@ -134,12 +134,12 @@
   "dt": "Project",
   "module": "PMO",
   "fieldname": "pmo_governance_exempt",
-  "label": "Excluido de gobernanza PMO",
+  "label": "Proyecto excluido de gobernanza PMO",
   "fieldtype": "Check",
   "default": "0",
   "insert_after": "pmo_sec_gov",
   "no_copy": 1,
-  "description": "Declaración explícita de que este proyecto NO está sujeto al proceso de gobernanza PMO. Default: No (sujeto). Solo PMO Manager o System Manager pueden cambiarlo (enforcement server-side). Un proyecto excluido no genera desviaciones de gobernanza pero sigue siendo visible para la PMO."
+  "description": "Marque esta opción si el proyecto no requiere el proceso formal de gobernanza. Continuará disponible para su seguimiento por la PMO. Solo usuarios autorizados pueden modificar esta decisión."
  },
  {
   "doctype": "Custom Field",
@@ -153,7 +153,7 @@
   "depends_on": "eval:doc.pmo_governance_exempt",
   "mandatory_depends_on": "eval:doc.pmo_governance_exempt",
   "no_copy": 1,
-  "description": "Justificación obligatoria de por qué el proyecto se excluye de la gobernanza PMO. Requerido cuando 'Excluido de gobernanza PMO' está activo."
+  "description": "Justifique por qué el proyecto no requiere el proceso formal de gobernanza."
  },
  {
   "doctype": "Custom Field",
@@ -168,7 +168,7 @@
   "depends_on": "eval:doc.pmo_governance_exempt",
   "read_only": 1,
   "no_copy": 1,
-  "description": "Usuario (autoridad PMO) que autorizó la exclusión. Se fija server-side al activar la exclusión; no se confía en el valor enviado por el cliente."
+  "description": "Persona que autorizó la exclusión."
  },
  {
   "doctype": "Custom Field",
@@ -182,7 +182,7 @@
   "depends_on": "eval:doc.pmo_governance_exempt",
   "read_only": 1,
   "no_copy": 1,
-  "description": "Fecha/hora en que se autorizó la exclusión de gobernanza. Se fija server-side al activar la exclusión."
+  "description": "Fecha en que se autorizó la exclusión."
  },
  {
   "doctype": "Custom Field",

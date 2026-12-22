@@ -195,16 +195,21 @@ function pmo_can_change_committed() {
 // Diálogo mínimo para el cambio posterior del compromiso vigente (sin CR/baseline/rebaseline/Handoff nuevo).
 function pmo_change_committed_dialog(frm) {
 	const d = new frappe.ui.Dialog({
-		title: "Cambiar Fin comprometido",
+		title: "Cambiar fecha comprometida de finalización",
 		fields: [
 			{
 				fieldtype: "Date",
 				fieldname: "current",
-				label: "Fin comprometido actual",
+				label: "Fecha comprometida actual",
 				read_only: 1,
 				default: frm.doc.pmo_committed_end_date,
 			},
-			{ fieldtype: "Date", fieldname: "new_date", label: "Nuevo fin comprometido", reqd: 1 },
+			{
+				fieldtype: "Date",
+				fieldname: "new_date",
+				label: "Nueva fecha comprometida",
+				reqd: 1,
+			},
 			{ fieldtype: "Small Text", fieldname: "reason", label: "Motivo del cambio", reqd: 1 },
 		],
 		primary_action_label: "Guardar",
@@ -218,7 +223,7 @@ function pmo_change_committed_dialog(frm) {
 				.then(() => {
 					d.hide();
 					frappe.show_alert({
-						message: "Fin comprometido actualizado",
+						message: "Fecha comprometida actualizada",
 						indicator: "green",
 					});
 					frm.reload_doc(); // refresca el dato (y re-renderiza el display) sin recargar la página
