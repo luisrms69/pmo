@@ -11,8 +11,9 @@ Cadena de resolución (Employee, fecha):
        submitted/Active que cubre la fecha) y, si no hay, `Employee.default_shift`. Capacidad = jornada NETA =
        span bruto `(end_time - start_time)` - `Shift Type.pmo_unpaid_break_minutes` (Custom Field). Si el
        turno cruza medianoche, el span suma 24 h. `origin="shift"`, `missing_shift=False`.
-    2. si no hay Shift resoluble (o HRMS no instalado) → `PMO Settings.default_capacity_hours_per_day`.
-       `origin="default"`, `missing_shift=True` (falta jornada en HRMS, aunque haya fallback).
+    2. si no hay Shift resoluble (o HRMS no instalado) → default de la **Company del Employee**
+       (`PMO Settings.default_capacity_hours_per_day`); si esa Company no tiene registro, el predeterminado
+       versionado. `origin="default"`, `missing_shift=True` (falta jornada en HRMS, aunque haya fallback).
     3. si tampoco hay default → `hours=None`, `origin="missing"`, `missing_shift=True`.
 
 HRMS es **dependencia requerida** de pmo (`required_apps`), por lo que la resolución de Shift se usa
@@ -26,6 +27,11 @@ import frappe
 from frappe import _
 from frappe.utils import flt, get_time, getdate
 from hrms.hr.doctype.shift_assignment.shift_assignment import get_shifts_for_date
+
+# Valor predeterminado versionado de jornada/día cuando la Company del Employee NO tiene PMO Settings.
+# Preserva el comportamiento histórico (el Single siempre tenía 8). Un registro con 0/vacío sigue
+# significando "sin default" (None); solo la AUSENCIA de registro cae a este predeterminado.
+DEFAULT_CAPACITY_HOURS_PER_DAY = 8
 
 # --- fórmula de jornada neta (pura, sin dependencias de DocType) ----------------
 
@@ -84,9 +90,18 @@ def _net_hours_for_shift(shift_type_name: str) -> float | None:
 	return net_shift_hours(st.start_time, st.end_time, st.get("pmo_unpaid_break_minutes"))
 
 
-def _global_default_hours() -> float | None:
-	"""Default global de horas/día desde `PMO Settings.default_capacity_hours_per_day`. 0/None/neg → None."""
-	hours = flt(frappe.db.get_single_value("PMO Settings", "default_capacity_hours_per_day"))
+def _global_default_hours(company: str | None = None) -> float | None:
+	"""Default de horas/día de la Company desde `PMO Settings.default_capacity_hours_per_day`.
+
+	Resolución estricta por Company (sin fallback a otra empresa):
+	    - Company CON registro → su valor; `0`/vacío/negativo → `None` (semántica "sin default").
+	    - Company SIN registro (o Employee sin company) → predeterminado versionado
+	      (`DEFAULT_CAPACITY_HOURS_PER_DAY`), preservando el comportamiento histórico.
+	"""
+	name = frappe.db.get_value("PMO Settings", {"company": company}, "name") if company else None
+	if not name:
+		return DEFAULT_CAPACITY_HOURS_PER_DAY
+	hours = flt(frappe.db.get_value("PMO Settings", name, "default_capacity_hours_per_day"))
 	return hours if hours > 0 else None
 
 
@@ -113,7 +128,8 @@ def get_employee_daily_capacity(employee: str, date=None) -> dict:
 			"missing_shift": False,
 		}
 
-	default_hours = _global_default_hours()
+	company = frappe.db.get_value("Employee", employee, "company") if employee else None
+	default_hours = _global_default_hours(company)
 	if default_hours is not None:
 		return {"hours": default_hours, "origin": "default", "shift_type": None, "missing_shift": True}
 

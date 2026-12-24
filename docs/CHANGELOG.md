@@ -1,5 +1,29 @@
 # Changelog — pmo
 
+## [0.29.0] — 2026-12-25
+
+### Changed
+- **`PMO Settings` pasa de DocType Single a DocType normal con un registro por Company** (ADR-0019).
+  `autoname: field:company`, campo `company` **reqd + unique** y validación explícita de unicidad. Resuelve
+  la configuración de forma **estricta por empresa, sin fallback a otra Company**: el PHI por `Project.company`
+  y la jornada predeterminada por `Employee.company`. La firma pública
+  `pmo.capacity.get_employee_daily_capacity(employee, date)` **no cambia** (la company se deriva internamente).
+- **Empresa sin configuración → valores predeterminados versionados, sin creación automática de registros.**
+  PHI → `PHI_WEIGHTS` (50/35/15); capacidad → `pmo.capacity.DEFAULT_CAPACITY_HOURS_PER_DAY = 8`. Semántica
+  preservada: un registro con `0`/vacío significa "sin default" (`None`); solo la **ausencia** de registro cae
+  al predeterminado.
+- **Portafolio (`PMO Portfolio`):** nota discreta a nivel de reporte cuando los proyectos listados usan más de
+  un conjunto de ponderaciones PHI (configuración distinta por Company → PHI no directamente comparables).
+
+### Migration / Ops
+- **Sin patches** (regla de desarrollo): la conversión de esquema la realiza `bench migrate` de forma nativa;
+  `tabSingles` se conserva (rollback). En los sitios reales los valores almacenados **igualaban** los
+  predeterminados, por lo que la migración de datos es un **no-op** (cero registros a crear; resultados de PHI
+  y Capacity idénticos antes/después, verificado en los sitios de desarrollo existentes, incluido uno
+  multi-Company).
+  Compatibilidad con el patch histórico `init_default_capacity_hours` **sin modificarlo**. Runbook reproducible
+  en el inventario privado (`frappe-infrastructure/checkpoints/`).
+
 ## [0.28.0] — 2026-12-23
 
 ### Added

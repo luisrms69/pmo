@@ -17,10 +17,11 @@ from pmo.pmo.report.pmo_resource_capacity.pmo_resource_capacity import (
 	_summary,
 	execute,
 )
+from pmo.pmo.tests.capacity_helpers import assign_company, set_company_default_capacity
 
 
 def _set_default(hours):
-	frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", hours)
+	set_company_default_capacity(hours)
 
 
 def _user(email):
@@ -39,6 +40,7 @@ def _employee(name, user_id=None):
 	)
 	if user_id:
 		frappe.db.set_value("Employee", emp, "user_id", user_id)
+	assign_company(emp)  # requisito de la resolución de capacidad por Company
 	return emp
 
 
