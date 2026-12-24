@@ -266,3 +266,12 @@ vistas actuales.
 - Horas por asignado nunca pierden parte de `expected_time` en silencio (D3).
 - ERPNext suficiente; HRMS solo enriquece. Ningún cálculo asume 8h fijas ni ignora festivos/ausencias.
 - Reportes de capacidad respetan ADR-0002/P4 sin fugas de identidad.
+
+## Addendum (ADR-0019) — default de jornada **por Company**
+
+El `default_capacity_hours_per_day` dejó de ser global: desde **ADR-0019**, `PMO Settings` es un registro
+**por Company** y el fallback de jornada se resuelve por **`Employee.company`**. La firma pública
+`get_employee_daily_capacity(employee, date)` **no cambia** (la company se deriva internamente). Semántica
+preservada: Company **con** registro → su valor (`0`/vacío → `None`, "sin default"); Company **sin** registro
+(o Employee sin company) → predeterminado versionado `pmo.capacity.DEFAULT_CAPACITY_HOURS_PER_DAY = 8`. Sin
+fallback a la configuración de otra empresa. Ver ADR-0019.

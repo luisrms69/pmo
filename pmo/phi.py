@@ -176,7 +176,8 @@ def get_project_phi(project: str, cutoff: str | None = None) -> dict:
 	from pmo.pmo.doctype.pmo_settings.pmo_settings import get_phi_weights
 
 	frappe.has_permission("Project", ptype="read", doc=project, throw=True)
-	return compute_phi(gather_phi_signals(project, cutoff), weights=get_phi_weights())
+	company = frappe.db.get_value("Project", project, "company")
+	return compute_phi(gather_phi_signals(project, cutoff), weights=get_phi_weights(company))
 
 
 def decorate_phi(r: dict) -> dict:
@@ -216,10 +217,14 @@ def phi_for_row(project: str, sr: dict, cutoff: str | None = None) -> dict:
 	Devuelve solo lo necesario para tabla/orden; sin re-ejecutar build_status_report."""
 	from pmo.pmo.doctype.pmo_settings.pmo_settings import get_phi_weights
 
-	r = decorate_phi(compute_phi(gather_phi_signals(project, cutoff, sr=sr), weights=get_phi_weights()))
+	company = frappe.db.get_value("Project", project, "company")
+	r = decorate_phi(
+		compute_phi(gather_phi_signals(project, cutoff, sr=sr), weights=get_phi_weights(company))
+	)
 	dims = r.get("dimensions") or {}
 	return {
 		"phi": r.get("phi"),
+		"phi_weights": r.get("weights"),  # pesos efectivos de la Company (comparabilidad de portafolio)
 		"phi_band": r.get("band"),  # clave interna estable (color/orden)
 		"phi_band_raw": r.get("band_raw"),
 		"phi_health": r.get("band_label") or r.get("display_title"),  # etiqueta visible

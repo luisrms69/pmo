@@ -12,6 +12,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from pmo.availability import _classify_leave, get_availability, get_availability_range
+from pmo.pmo.tests.capacity_helpers import assign_company, set_company_default_capacity
 
 HL = "PMO-HL-TEST"
 
@@ -53,37 +54,38 @@ def _assign_hl(emp):
 def _employee():
 	existing = frappe.db.exists("Employee", {"employee_name": "PMO Avail Emp"})
 	if existing:
-		_assign_hl(existing)
-		return existing
-	emp = (
-		frappe.get_doc(
-			{
-				"doctype": "Employee",
-				"first_name": "PMO Avail Emp",
-				"status": "Active",
-				"date_of_birth": "1990-01-01",
-				"date_of_joining": "2020-01-01",
-			}
+		emp = existing
+	else:
+		emp = (
+			frappe.get_doc(
+				{
+					"doctype": "Employee",
+					"first_name": "PMO Avail Emp",
+					"status": "Active",
+					"date_of_birth": "1990-01-01",
+					"date_of_joining": "2020-01-01",
+				}
+			)
+			.insert(ignore_permissions=True, ignore_mandatory=True)
+			.name
 		)
-		.insert(ignore_permissions=True, ignore_mandatory=True)
-		.name
-	)
 	_assign_hl(emp)
 	return emp
 
 
 def _global_capacity(hours, from_date="2026-01-01"):
-	# Capacity Paso 4 (site sin HRMS): la capacidad base viene del default de PMO Settings, no de PMO Capacity.
-	frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", hours)
+	# Capacity Paso 4 (site sin HRMS): la capacidad base viene del default del PMO Settings DE LA COMPANY.
+	set_company_default_capacity(hours)
 
 
 class TestAvailability(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.delete("PMO Capacity")  # aislamiento
-		# Sin default global de Settings: estos tests validan la ruta "sin capacidad configurada".
-		frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", 0)
+		# Sin default de Settings para la Company: estos tests validan la ruta "sin capacidad configurada".
+		set_company_default_capacity(0)
 		_holiday_list()
 		self.emp = _employee()
+		assign_company(self.emp)  # estos tests dependen de la resolución por Company (casos None/valor)
 
 	# --- clasificación de Leave (unit, sin HRMS) ---------------------------
 
@@ -145,9 +147,10 @@ class TestAvailabilityOptAEquivalence(IntegrationTestCase):
 
 	def setUp(self):
 		frappe.db.delete("PMO Capacity")
-		frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", 0)
+		set_company_default_capacity(0)
 		_holiday_list()
 		self.emp = _employee()
+		assign_company(self.emp)  # estos tests dependen de la resolución por Company (caso None)
 
 	def _assert_equiv(self, d):
 		import pmo.availability as av
@@ -242,7 +245,7 @@ class TestAvailabilityOptCEquivalence(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.delete("PMO Capacity")
 		frappe.db.delete("Leave Application", {"employee": ("like", "%")})  # aislamiento entre tests
-		frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", 8)
+		set_company_default_capacity(8)
 		_holiday_list()
 		self.emp = _employee()
 

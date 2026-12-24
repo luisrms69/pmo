@@ -14,6 +14,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from pmo.pmo.report.pmo_capacity_planning.pmo_capacity_planning import _build_summary, execute
+from pmo.pmo.tests.capacity_helpers import assign_company, set_company_default_capacity
 
 HL = "PMO-HL-TEST"
 
@@ -73,12 +74,13 @@ def _employee(name, user_id):
 	)
 	_assign_hl(emp)
 	frappe.db.set_value("Employee", emp, "user_id", user_id)
+	assign_company(emp)  # requisito de la resolución de capacidad por Company
 	return emp
 
 
 def _capacity_global(hours=8.0):
-	# Capacity Paso 4: la capacidad global ya no es una fila PMO Capacity, es el default de PMO Settings.
-	frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", hours)
+	# Capacity Paso 4: la capacidad global es el default del PMO Settings DE LA COMPANY (no una fila PMO Capacity).
+	set_company_default_capacity(hours)
 
 
 def _project(name, owner):
@@ -167,8 +169,8 @@ class TestCapacityReport(IntegrationTestCase):
 		frappe.db.delete("ToDo", {"reference_type": "Task"})
 		frappe.db.delete("Timesheet Detail")
 		frappe.db.delete("Timesheet")
-		# Capacity Paso 4 (site sin HRMS): capacidad = default de PMO Settings. Base: todos con 8h.
-		frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", 8)
+		# Capacity Paso 4 (site sin HRMS): capacidad = default del PMO Settings de la Company. Base: todos con 8h.
+		set_company_default_capacity(8)
 
 	def _run(self, observer, **filters):
 		return self._run_full(observer, **filters)[0]
@@ -261,10 +263,10 @@ class TestCapacityReport(IntegrationTestCase):
 
 	def test_missing_capacity_reports_none_not_overallocation(self):
 		# Capacity Paso 4: sin turno y sin default → capacidad no resoluble. En el site sin HRMS se
-		# simula poniendo el default global de PMO Settings en 0 (nadie tiene capacidad).
-		frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", 0)
+		# simula poniendo el default del PMO Settings de la Company en 0 (nadie tiene capacidad).
 		u = _user("cr-nocap@example.com")
 		emp = _employee("CR NoCap", u)
+		set_company_default_capacity(0)
 		_assign(_task("CR-T-NOCAP", _project("CR-P-NOCAP", owner=u), 4, "2025-06-02", "2025-06-02"), u)
 		data, _chart, summary = self._run_full(
 			self.exec_user, from_date="2025-06-02", to_date="2025-06-02", employee=emp

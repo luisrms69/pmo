@@ -20,12 +20,28 @@ from pmo.capacity import (
 	get_employee_daily_capacity,
 	net_shift_hours,
 )
-
-EMP1 = "EMP-CAP-0001"
+from pmo.pmo.tests.capacity_helpers import set_company_default_capacity, test_company
 
 
 def _set_default(hours):
+	"""Default global vía Single (tabSingles) — SOLO para los tests del patch histórico, que validan la
+	compatibilidad del patch `init_default_capacity_hours` tras la migración a por-Company."""
 	frappe.db.set_single_value("PMO Settings", "default_capacity_hours_per_day", hours)
+
+
+def _fallback_employee(company):
+	"""Employee ficticio CON company (requisito de la resolución por Company). Idempotente.
+
+	La company se fija por `set_value` (sin validación de Link, admite la centinela del site limpio)."""
+	name = frappe.db.exists("Employee", {"employee_name": "PMO Cap Fallback"})
+	if not name:
+		name = (
+			frappe.get_doc({"doctype": "Employee", "first_name": "PMO Cap Fallback", "status": "Active"})
+			.insert(ignore_permissions=True, ignore_mandatory=True)
+			.name
+		)
+	frappe.db.set_value("Employee", name, "company", company, update_modified=False)
+	return name
 
 
 class TestNetShiftHours(unittest.TestCase):
@@ -53,40 +69,43 @@ class TestNetShiftHours(unittest.TestCase):
 
 
 class TestCapacityFallback(IntegrationTestCase):
-	"""Employee sin turno resoluble (empleado ficticio, sin Shift): capacidad = default de PMO Settings."""
+	"""Employee sin turno resoluble (empleado ficticio, sin Shift): capacidad = default del PMO Settings
+	DE SU COMPANY. Un registro con 0/vacío → None (missing); sin registro → predeterminado versionado."""
 
 	def setUp(self):
-		_set_default(0)
+		self.company = test_company()
+		self.emp = _fallback_employee(self.company)
+		set_company_default_capacity(0, self.company)
 
 	def tearDown(self):
-		_set_default(0)
+		set_company_default_capacity(0, self.company)
 
 	def test_no_shift_uses_settings_default(self):
-		_set_default(8.0)
-		cap = get_employee_daily_capacity(EMP1, "2026-06-15")
+		set_company_default_capacity(8.0, self.company)
+		cap = get_employee_daily_capacity(self.emp, "2026-06-15")
 		self.assertEqual(cap["hours"], 8.0)
 		self.assertEqual(cap["origin"], "default")
 		self.assertTrue(cap["missing_shift"])
 		self.assertIsNone(cap["shift_type"])
-		self.assertEqual(get_capacity(EMP1, "2026-06-15"), 8.0)
+		self.assertEqual(get_capacity(self.emp, "2026-06-15"), 8.0)
 
 	def test_no_shift_no_default_is_missing(self):
-		_set_default(0)
-		cap = get_employee_daily_capacity(EMP1, "2026-06-15")
+		set_company_default_capacity(0, self.company)
+		cap = get_employee_daily_capacity(self.emp, "2026-06-15")
 		self.assertIsNone(cap["hours"])
 		self.assertEqual(cap["origin"], "missing")
 		self.assertTrue(cap["missing_shift"])
-		self.assertIsNone(get_capacity(EMP1, "2026-06-15"))
+		self.assertIsNone(get_capacity(self.emp, "2026-06-15"))
 
 	def test_detail_none_when_missing_and_throw(self):
-		_set_default(0)
-		self.assertIsNone(get_capacity_detail(EMP1, "2026-06-15"))
+		set_company_default_capacity(0, self.company)
+		self.assertIsNone(get_capacity_detail(self.emp, "2026-06-15"))
 		with self.assertRaises(frappe.ValidationError):
-			get_capacity(EMP1, "2026-06-15", throw=True)
+			get_capacity(self.emp, "2026-06-15", throw=True)
 
 	def test_detail_carries_origin_and_missing_shift(self):
-		_set_default(6.0)
-		d = get_capacity_detail(EMP1, "2026-06-15")
+		set_company_default_capacity(6.0, self.company)
+		d = get_capacity_detail(self.emp, "2026-06-15")
 		self.assertEqual(d["hours"], 6.0)
 		self.assertEqual(d["origin"], "default")
 		self.assertTrue(d["missing_shift"])

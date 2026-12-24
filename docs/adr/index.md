@@ -4,7 +4,7 @@ Registro **inmutable** de decisiones arquitectónicas: solo crecen, nunca se bor
 cambia se **supersede** con un ADR nuevo, no se reescribe el anterior. El estado real del sistema
 implementado vive en [tecnico/arquitectura.md](../tecnico/arquitectura.md).
 
-El **siguiente número** de ADR es **0019**.
+El **siguiente número** de ADR es **0020**.
 
 | ADR | Título | Área |
 |---|---|---|
@@ -29,3 +29,4 @@ El **siguiente número** de ADR es **0019**.
 | [0016](0016-risk-analysis.md) | Análisis de riesgos | Riesgos |
 | [0017](0017-schedule-intelligence.md) | Schedule Intelligence (CPM read-only) | Cronograma |
 | [0018](0018-schedule-constraints.md) | Schedule Constraints (SNET/FNLT) | Cronograma |
+| [0019](0019-pmo-settings-per-company.md) | PMO Settings por Company (Single → normal) | Arquitectura |

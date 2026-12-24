@@ -19,11 +19,13 @@ condiciones **inequívocas** (sobrecosto, sobreconsumo, inconsistencia, riesgo a
 de salud bilateral sin fasar el plan ni EVM.
 
 **Pesos capturables (única calibración en runtime).** Los **pesos de dimensión** viven en **PMO Settings**
-(Single): `Execution Weight` y `Schedule Weight` son capturables (PMO Manager / System Manager); `Governance
-Weight` se **calcula** (`100 - Execution - Schedule`) y valida `Execution + Schedule < 100` y `Governance > 0`.
-Defaults `50 / 35 / 15`. El resto de la calibración (thresholds, bandas, caps, gates) permanece **en código**
-(`pmo/health.py`); PMO Settings **no** es un catálogo general. `compute_phi` es puro: recibe los pesos; el
-adaptador los lee de Settings con fallback a defaults.
+(**un registro por Company** desde ADR-0019; antes era Single): `Execution Weight` y `Schedule Weight` son
+capturables (PMO Manager / System Manager); `Governance Weight` se **calcula** (`100 - Execution - Schedule`)
+y valida `Execution + Schedule < 100` y `Governance > 0`. Defaults `50 / 35 / 15`. El resto de la calibración
+(thresholds, bandas, caps, gates) permanece **en código** (`pmo/health.py`); PMO Settings **no** es un
+catálogo general. `compute_phi` es puro: recibe los pesos; el adaptador los lee del Settings **de la Company
+del Project** (`Project.company`) con fallback a los defaults versionados si esa Company no tiene registro
+(sin fallback a otra empresa — ADR-0019).
 
 ## 2. Catálogo de checks (scoring)
 | Check | Dim | Peso | Verde 1.0 | Amarillo 0.5 | Rojo 0.0 | N/A | N/E |

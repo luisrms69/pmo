@@ -116,9 +116,11 @@ de asignaciones. Decisiones en `docs/adr/0003-resource-capacity.md`; uso en `doc
 ### Cuatro conceptos (todos derivados)
 - **Capacity** (jornada neta potencial) — fuente = **HRMS Shift** (HRMS **requerido**): resolución única
   `pmo.capacity.get_employee_daily_capacity(employee, date)` = **Shift** (`get_shifts_for_date` →
-  `Employee.default_shift`; neta = span − `Shift Type.pmo_unpaid_break_minutes`) → **default de
-  `PMO Settings.default_capacity_hours_per_day`** (patch lo inicializa en 8) → **`None`** (sin 8h implícitas
-  en código). `origin` ∈ shift/default/missing; `missing_shift` señala falta de turno (informativo).
+  `Employee.default_shift`; neta = span − `Shift Type.pmo_unpaid_break_minutes`) → **default de la Company
+  del Employee** (`PMO Settings.default_capacity_hours_per_day`, un registro **por Company** — ADR-0019;
+  Company sin registro → predeterminado versionado `DEFAULT_CAPACITY_HOURS_PER_DAY = 8`; registro con 0/vacío
+  → **`None`**, sin 8h implícitas) → **`None`** (missing). `origin` ∈ shift/default/missing; `missing_shift`
+  señala falta de turno (informativo).
   **`PMO Capacity` queda deprecado y NO se consulta** (DocType presente; retiro en ciclo posterior).
 - **Availability** (derivado) — `pmo.availability.get_availability(employee, date)`: Capacity − festivos
   − Leave aprobada (`Leave Application`; medio día → Capacity/2). `Capacity None → None`. **HRMS es

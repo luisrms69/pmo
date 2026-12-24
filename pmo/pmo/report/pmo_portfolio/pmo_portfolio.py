@@ -65,7 +65,23 @@ def execute(filters=None):
 			continue
 	# Jerarquizar por criticidad PHI (peor primero) sin romper filtros ni P4 (solo reordena filas visibles).
 	data.sort(key=_criticality_key)
-	return _columns(), data, None, _health_chart(data), _summary(data)
+	return _columns(), data, _weights_warning(data), _health_chart(data), _summary(data)
+
+
+def _weights_warning(data):
+	"""Nota discreta (comparabilidad PHI, ADR-0013a): si los proyectos listados usan MÁS DE UN conjunto de
+	ponderaciones PHI (configuración distinta por Company), sus PHI no son directamente comparables. Se
+	activa SOLO al mezclar ponderaciones; `None` (sin aviso) cuando todas coinciden o hay una sola."""
+	seen = set()
+	for r in data:
+		w = r.get("phi_weights")
+		if r.get("phi") is not None and w:
+			seen.add((w.get("execution"), w.get("schedule"), w.get("governance")))
+	if len(seen) <= 1:
+		return None
+	return _(
+		"Note: the listed projects use different PHI weightings by company; their PHI scores are not directly comparable."
+	)
 
 
 def _visible_projects(user, filters):
