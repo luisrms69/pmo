@@ -28,6 +28,11 @@ siempre True/False.
 import frappe
 
 EXECUTIVE_ROLE = "PMO Executive Access"
+# Rol transversal de SOLO lectura: perfiles financieros/administrativos que necesitan CONSULTAR y
+# SELECCIONAR cualquier Project sin participar en él (sin owner ni DocShare). Excepción documentada al
+# modelo fail-closed de ADR-0002, acotada a Project y SOLO a lectura/selección: no concede write/create/
+# delete/share (eso lo siguen gobernando el DocPerm del rol y las ramas de escritura de has_permission_*).
+PROJECT_READER_ROLE = "PMO Project Viewer"
 _WRITE_PTYPES = ("write", "create", "delete", "submit", "cancel", "amend")
 # Autoridad PMO transversal: puede OPERAR ciertos artefactos de gobierno de cualquier proyecto (no solo el
 # owner). Se usa para el Post-Project Review (responsabilidad PMO por contrato de gobernanza). P4 de lectura
@@ -48,6 +53,12 @@ def _is_global_reader(user):
 
 def _is_executive(user):
 	return EXECUTIVE_ROLE in frappe.get_roles(user)
+
+
+def _is_project_reader(user):
+	"""True si `user` es lector transversal de Project (PMO Project Viewer). Solo abre LECTURA/SELECCIÓN
+	de Project; no interviene en las ramas de escritura/compartir de has_permission_project."""
+	return PROJECT_READER_ROLE in frappe.get_roles(user)
 
 
 # --- fuentes nativas de membresía: DocShare(Project) ---------------------------
@@ -101,7 +112,7 @@ def _has_active_todo(task, user):
 
 def get_permission_query_conditions_project(user=None):
 	user = user or frappe.session.user
-	if _is_global_reader(user):
+	if _is_global_reader(user) or _is_project_reader(user):
 		return ""
 	return f"`tabProject`.name in ({_member_projects_subquery(user)})"
 
@@ -165,6 +176,8 @@ def has_permission_project(doc, ptype=None, user=None):
 	if ptype in _WRITE_PTYPES:
 		# create: `is_owner` True por defecto (owner = creador). write/…: owner o DocShare(write).
 		return bool(is_owner or _has_project_share(doc.name, user, write=True))
+	if _is_project_reader(user):
+		return True  # lector transversal (ADR-0002): lectura de cualquier Project, nunca escritura
 	return is_project_visible(doc.name, user)  # read + otros ptypes de lectura
 
 

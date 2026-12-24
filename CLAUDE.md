@@ -54,9 +54,14 @@ Project Management Office. App de gestión de proyectos sobre el DocType nativo 
 
 ## Fixtures
 
-Los fixtures viven en `pmo/fixtures/` (custom_field, role, custom_role, workflow, workflow_state,
-custom_html_block) y se declaran en `hooks.py`. Al cambiar Custom Fields, Roles o Workspaces:
-`bench --site <site-dev> export-fixtures --app pmo`.
+Los fixtures viven en `pmo/fixtures/` (custom_field, role, custom_role, custom_docperm, workflow,
+workflow_state, custom_html_block) y se declaran en `hooks.py`. Al cambiar Custom Fields, Roles o
+Workspaces: `bench --site <site-dev> export-fixtures --app pmo`.
+
+> `custom_docperm.json`: Custom DocPerm sobre `Project` que concede al rol transversal `PMO Project
+> Viewer` **read+select de solo lectura** (ADR-0002, Addendum). La exención P4 de ese rol vive en
+> `pmo/permissions.py` (`_is_project_reader`). Editar el archivo versionado a mano es la fuente de
+> verdad; no regenerar desde BD.
 
 ---
 
