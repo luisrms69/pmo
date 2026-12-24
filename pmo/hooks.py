@@ -272,7 +272,20 @@ fixtures = [
 			]
 		],
 	},
-	{"dt": "Role", "filters": [["name", "in", ["PMO Manager", "PMO Executive Access"]]]},
+	{
+		"dt": "Role",
+		"filters": [["name", "in", ["PMO Manager", "PMO Executive Access", "PMO Project Viewer"]]],
+	},
+	# ADR-0002: rol transversal de SOLO lectura/selección de Project (lector global read-only).
+	# El Custom DocPerm concede read+select; permissions.py exime a este rol del filtro P4 solo en
+	# lectura de Project. Write/create/delete siguen negados por DocPerm y por has_permission_project.
+	{
+		"dt": "Custom DocPerm",
+		"filters": [
+			["parent", "=", "Project"],
+			["role", "=", "PMO Project Viewer"],
+		],
+	},
 	{
 		"dt": "Custom Role",
 		"filters": [

@@ -10,5 +10,11 @@
   "name": "PMO Executive Access",
   "role_name": "PMO Executive Access",
   "desk_access": 1
+ },
+ {
+  "doctype": "Role",
+  "name": "PMO Project Viewer",
+  "role_name": "PMO Project Viewer",
+  "desk_access": 1
  }
 ]

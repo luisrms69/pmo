@@ -1,5 +1,21 @@
 # Changelog — pmo
 
+## [0.28.0] — 2026-12-23
+
+### Added
+- **Rol transversal `PMO Project Viewer` (solo lectura de Project).** Perfiles financieros/administrativos
+  pueden **consultar y seleccionar** cualquier proyecto sin participar en él y **sin** compartición
+  individual. Rol (`role.json`) + **Custom DocPerm** sobre `Project` con `read=1`/`select=1` y el resto de
+  flags en `0` (`custom_docperm.json`), declarados en `hooks.py`.
+
+### Changed
+- **ADR-0002 (aislamiento P4 de Project/Task) — excepción documentada de solo lectura.** `permissions.py`
+  trata a `PMO Project Viewer` como lector global **solo en Project**: exención del filtro P4 en
+  `get_permission_query_conditions_project` y `read` concedido en `has_permission_project` tras las ramas
+  de `share`/`write`. **No** altera write/create/delete/share ni toca Task, Baseline, Change Request u
+  otros artefactos (el rol no tiene DocPerm sobre ellos). Ver `docs/adr/0002-project-task-privacy.md`
+  (Addendum).
+
 ## [0.26.0] — 2026-12-09
 
 Mejoras exclusivamente **visuales y de usabilidad**; sin cambios funcionales, de indicadores, cálculos,

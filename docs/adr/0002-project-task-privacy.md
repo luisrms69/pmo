@@ -248,3 +248,30 @@ auditado.
 - Sharing nativo intacto; `assign_to` no genera auto-share (o queda documentado).
 - Pregunta **"¿por qué X ve esto?"** → causa explícita: owner · PMO Project Member · Task Assignee ·
   Executive Access · Share explícito.
+
+## Addendum — Rol transversal de solo lectura (`PMO Project Viewer`)
+
+Excepción **acotada** al modelo fail-closed para habilitar a perfiles **financieros y administrativos**
+la **consulta y selección** de cualquier Project sin participar en él (sin owner ni DocShare) y **sin**
+compartición individual de proyectos. Se descartó el DocShare masivo/`everyone` (reintroduce administración
+por proyecto) y User Permissions (alcance global cross-doctype, no fail-closed).
+
+**Mecanismo (solo lectura, solo Project):**
+
+- **Rol** `PMO Project Viewer` (fixture `role.json`) + **Custom DocPerm** sobre `Project` con `read=1` y
+  `select=1` y el resto de flags en `0` (fixture `custom_docperm.json`). El rol **no** aparece en Task,
+  Baseline, Change Request ni demás artefactos → sigue sin verlos (la capa de capacidad de rol lo niega).
+- `permissions.py` trata al rol como **lector global solo en Project**: `_is_project_reader()` exime del
+  filtro P4 en `get_permission_query_conditions_project` (listas/Gantt/link/API) y concede `read` en
+  `has_permission_project` **después** de las ramas de `share`/`write` (que retornan antes).
+
+**Lo que NO concede (invariantes de ADR-0002 intactos):**
+
+- **Write/create/delete/submit/cancel/amend** sobre Project: negado por el Custom DocPerm (flags en 0) y
+  por `has_permission_project` (requiere owner o `DocShare(write)`).
+- **Share** de Project: sigue restringido a owner / `PMO Executive Access` / Administrator.
+- **Task, Baseline, Change Request, Handoff, Closure, Review, Risk**: sin cambios; el rol no los ve.
+- No se introduce DocShare ni compartición individual de ningún tipo.
+
+**Pregunta "¿por qué X ve este proyecto?"** suma una causa explícita más: **lector transversal
+(`PMO Project Viewer`)** — solo lectura, nunca escritura.
