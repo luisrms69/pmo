@@ -1,5 +1,35 @@
 # Changelog — pmo
 
+## [0.30.0] — 2026-12-25
+
+### Added
+- **Filtro por Company en Capacity Planning** (ADR-0020). Selector en la barra superior (**Todas las
+  empresas** por defecto / una empresa específica), combinable con elegibilidad, búsqueda y selección;
+  **client-side** (refina el alcance ya cargado; no recarga ni toca reportes/P4). Se aplica a las 5 vistas y
+  gráficas vía la selección efectiva (`seleccionados ∩ modo ∩ empresa`), preservando la selección al alternar
+  empresas. El aviso de elegibilidad responde **solo** a las empresas incluidas en el filtro. `get_resources`
+  añade `company` al payload.
+- **Filtrado de recursos elegibles en Capacity Planning** (ADR-0020). Selector compacto en el panel lateral
+  de empleados: **"Todo el personal"** (predeterminado, comportamiento actual) / **"Recursos elegibles"**.
+  La elegibilidad se resuelve **server-side por la Company de cada empleado** (`Employee.company`) según el
+  **Employee Grade** y el origen configurado en `PMO Settings`: **Local** (child table `PMO Eligible Grade`)
+  o **ERPNext Proposals** (grados comercializables, integración **opcional** con import guardado; sin tocar
+  `required_apps`).
+- **PMO Settings (por Company):** campos `resource_eligibility_source` (Select) y `eligible_grades` (tabla
+  de Employee Grades, visible con origen Local). DocTypes propios; metadata sincronizada por `migrate`.
+
+### Changed
+- **Selección efectiva en la Page:** las cinco vistas y los gráficos usan `seleccionados ∩ modo activo`.
+  Alternar modos **preserva** la selección; en "Recursos elegibles" los empleados no elegibles no afectan
+  los resultados. Contador, búsqueda, "Seleccionar todos" y "Limpiar" operan sobre el universo del modo.
+- **Fail-open por Company:** si una Company no tiene configuración resoluble (sin PMO Settings, origen
+  vacío, lista vacía o Proposals no disponible), su personal se muestra completo y se marca con un **aviso
+  discreto** (icono + notificación temporal; parcial si hay varias Companies). Sin paneles permanentes.
+
+### Notes
+- Sin cambios en motores de cálculo, asignaciones, Timesheets, líneas base, reportes existentes ni P4.
+  Sin patches; sin modificar Frappe/ERPNext/HRMS/Proposals. Traducciones ES (`es.po` + `compile-po-to-mo`).
+
 ## [0.29.0] — 2026-12-25
 
 ### Changed

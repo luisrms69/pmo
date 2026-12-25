@@ -17,7 +17,19 @@ from pmo.capacity_page import get_resources
 FROM = "2026-09-07"
 TO = "2026-09-11"
 
-SAFE_KEYS = {"employee", "employee_name", "email", "department", "designation", "branch"}
+# ADR-0020: get_resources añade `company` (filtro por empresa) y flags de elegibilidad (metadata org.
+# segura, sin identidad de Project/Task).
+SAFE_KEYS = {
+	"employee",
+	"employee_name",
+	"email",
+	"department",
+	"designation",
+	"branch",
+	"company",
+	"eligible",
+	"eligibility_resolved",
+}
 
 
 def _user(email, roles=()):

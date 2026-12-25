@@ -14,7 +14,10 @@
   "column_break_phi",
   "governance_weight",
   "capacity_section",
-  "default_capacity_hours_per_day"
+  "default_capacity_hours_per_day",
+  "eligibility_section",
+  "resource_eligibility_source",
+  "eligible_grades"
  ],
  "fields": [
   {
@@ -73,6 +76,26 @@
    "fieldtype": "Float",
    "label": "Default Capacity Hours Per Day",
    "non_negative": 1
+  },
+  {
+   "fieldname": "eligibility_section",
+   "fieldtype": "Section Break",
+   "label": "Resource Eligibility"
+  },
+  {
+   "description": "Origen de las categorías profesionales (Employee Grade) elegibles en Capacity Planning. Vacío = sin filtro para esta compañía (todo el personal). Local = la tabla de abajo. ERPNext Proposals = categorías comercializables de Proposal Settings (si la app está instalada).",
+   "fieldname": "resource_eligibility_source",
+   "fieldtype": "Select",
+   "label": "Eligible Categories Source",
+   "options": "\nLocal\nERPNext Proposals"
+  },
+  {
+   "depends_on": "eval:doc.resource_eligibility_source=='Local'",
+   "description": "Employee Grades elegibles cuando el origen es Local.",
+   "fieldname": "eligible_grades",
+   "fieldtype": "Table",
+   "label": "Eligible Grades (Local)",
+   "options": "PMO Eligible Grade"
   }
  ],
  "index_web_pages_for_search": 1,

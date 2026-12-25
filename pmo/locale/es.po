@@ -5600,3 +5600,58 @@ msgstr "Margen"
 msgid "The schedule bar requires a planned start and finish date (incomplete scheduling)."
 msgstr "La barra de plazos requiere fecha de inicio y de fin previstas (programación incompleta)."
 
+#. Label of the 'eligibility_section' (Section Break) field in DocType 'PMO Settings'
+#: pmo/pmo/doctype/pmo_settings/pmo_settings.json
+msgid "Resource Eligibility"
+msgstr "Elegibilidad de recursos"
+
+#. Label of the 'resource_eligibility_source' (Select) field in DocType 'PMO Settings'
+#: pmo/pmo/doctype/pmo_settings/pmo_settings.json
+msgid "Eligible Categories Source"
+msgstr "Origen de categorías elegibles"
+
+#. Label of the 'eligible_grades' (Table) field in DocType 'PMO Settings'
+#: pmo/pmo/doctype/pmo_settings/pmo_settings.json
+msgid "Eligible Grades (Local)"
+msgstr "Categorías elegibles (locales)"
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "Company"
+msgstr "Empresa"
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "All companies"
+msgstr "Todas las empresas"
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "Hours"
+msgstr "Horas"
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "All staff"
+msgstr "Todo el personal"
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "Eligible resources"
+msgstr "Recursos elegibles"
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "Resource filter"
+msgstr "Filtro de recursos"
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "Eligibility applies partially: some companies have no configured eligible categories; their staff is shown in full."
+msgstr "La elegibilidad se aplica parcialmente: algunas compañías no tienen categorías elegibles configuradas; su personal se muestra completo."
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "No eligible categories configured for the companies in scope; all staff is shown."
+msgstr "No hay categorías elegibles configuradas para las compañías en alcance; se muestra todo el personal."
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "Eligibility applied partially: some companies have no configuration; their staff is shown in full."
+msgstr "Elegibilidad aplicada parcialmente: algunas compañías no tienen configuración; su personal se muestra completo."
+
+#: pmo/pmo/page/capacity_planning/capacity_planning.js
+msgid "No eligibility configured; showing all staff."
+msgstr "Sin elegibilidad configurada; se muestra todo el personal."
+
