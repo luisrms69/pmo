@@ -46,7 +46,11 @@ class CapacityPlanning {
 		this.$body = $(page.body);
 		this.state = {
 			resources: [], // metadata segura de Employee (alcance del observador)
-			selected: new Set(), // employee ids seleccionados (persisten entre vistas/filtros)
+			res_by_id: {}, // employee id -> resource (para resolver company/eligible de las filas)
+			selected: new Set(), // employee ids seleccionados (persisten entre vistas/filtros/modos/empresas)
+			eligible_ids: new Set(), // ids con grade elegible (ADR-0020); se recalcula al cargar recursos
+			mode: "all", // "all" (todo el personal, default) | "eligible" (recursos elegibles)
+			company_filter: "", // "" = todas las empresas (default) | nombre de Company específica
 			rows: [], // filas del reporte (ya enmascaradas P4)
 			periods: [], // etiquetas de periodo en orden cronologico
 			view: "heatmap",
@@ -90,6 +94,10 @@ class CapacityPlanning {
 						<div class="pmo-cap-scale">${scale_btns}</div>
 					</div>
 					<div class="pmo-cap-field">
+						<label>${__("Company")}</label>
+						<select class="pmo-cap-company"></select>
+					</div>
+					<div class="pmo-cap-field">
 						<label>${__("Unit")}</label>
 						<span class="pmo-cap-unit">${__("Hours")}</span>
 					</div>
@@ -102,7 +110,18 @@ class CapacityPlanning {
 					<aside class="pmo-cap-side">
 						<div class="pmo-cap-side-head">
 							<span class="pmo-cap-side-title">${__("Employees")}</span>
-							<span class="pmo-cap-count text-muted"></span>
+							<span class="pmo-cap-head-right">
+								<span class="pmo-cap-elig-warn" role="img" hidden>&#9888;</span>
+								<span class="pmo-cap-count text-muted"></span>
+							</span>
+						</div>
+						<div class="pmo-cap-modes" role="tablist" aria-label="${__("Resource filter")}">
+							<button type="button" class="pmo-cap-mode-btn is-active" data-mode="all">${__(
+								"All staff"
+							)}</button>
+							<button type="button" class="pmo-cap-mode-btn" data-mode="eligible">${__(
+								"Eligible resources"
+							)}</button>
 						</div>
 						<input type="search" class="form-control input-xs pmo-cap-search"
 							placeholder="${__("Search employee...")}">
@@ -148,6 +167,14 @@ class CapacityPlanning {
 		});
 		this.$body.find(".pmo-cap-refresh").on("click", () => this.refresh());
 
+		// Filtro por Company (client-side: refina los recursos ya cargados; NO recarga del servidor).
+		// Preserva `selected` (no lo muta); la selección efectiva se intersecta con la empresa activa.
+		this.$body.find(".pmo-cap-company").on("change", (e) => {
+			this.state.company_filter = e.target.value || "";
+			this._render_resources();
+			this._render_view();
+		});
+
 		// panel de Empleados
 		this.$body.find(".pmo-cap-search").on("input", (e) => {
 			this.state.search = (e.target.value || "").toLowerCase();
@@ -160,6 +187,19 @@ class CapacityPlanning {
 		});
 		this.$body.find(".pmo-cap-none").on("click", () => {
 			this.state.selected.clear();
+			this._render_resources();
+			this._render_view();
+		});
+
+		// Toggle de modo: "Todo el personal" / "Recursos elegibles". NO muta `selected` (se preserva
+		// entre modos); solo cambia qué recursos son visibles y la selección EFECTIVA que ven las vistas.
+		this.$body.find(".pmo-cap-mode-btn").on("click", (e) => {
+			const mode = $(e.currentTarget).data("mode");
+			if (mode === this.state.mode) return;
+			this.state.mode = mode;
+			this.$body.find(".pmo-cap-mode-btn").removeClass("is-active");
+			$(e.currentTarget).addClass("is-active");
+			if (mode === "eligible") this._notify_eligibility();
 			this._render_resources();
 			this._render_view();
 		});
@@ -231,6 +271,11 @@ class CapacityPlanning {
 			.then((r) => {
 				const resources = r.message || [];
 				this.state.resources = resources;
+				this.state.res_by_id = {};
+				resources.forEach((x) => (this.state.res_by_id[x.employee] = x));
+				this.state.eligible_ids = new Set(
+					resources.filter((x) => x.eligible).map((x) => x.employee)
+				);
 				const ids = new Set(resources.map((x) => x.employee));
 				if (this.state.first_load) {
 					// primera carga -> seleccionar todos
@@ -242,7 +287,28 @@ class CapacityPlanning {
 						if (!ids.has(id)) this.state.selected.delete(id);
 					});
 				}
+				this._populate_companies();
 			});
+	}
+
+	// Opciones del selector de empresa = empresas PRESENTES en el alcance (coherente con P4; no consulta
+	// Companies sin empleados visibles). Conserva la empresa activa si sigue presente.
+	_populate_companies() {
+		const companies = [
+			...new Set(this.state.resources.map((r) => r.company).filter(Boolean)),
+		].sort();
+		if (this.state.company_filter && !companies.includes(this.state.company_filter)) {
+			this.state.company_filter = ""; // la empresa activa ya no está en alcance -> volver a Todas
+		}
+		const opts = [`<option value="">${__("All companies")}</option>`].concat(
+			companies.map(
+				(c) =>
+					`<option value="${frappe.utils.escape_html(c)}" ${
+						c === this.state.company_filter ? "selected" : ""
+					}>${frappe.utils.escape_html(c)}</option>`
+			)
+		);
+		this.$body.find(".pmo-cap-company").html(opts.join(""));
 	}
 
 	_load_rows(f) {
@@ -278,10 +344,33 @@ class CapacityPlanning {
 
 	// --- panel de Empleados ------------------------------------------------------
 
+	// ¿el empleado entra en el filtro de empresa activo? "" → todas; si no, su company debe coincidir.
+	_company_includes(employee) {
+		if (!this.state.company_filter) return true;
+		const r = this.state.res_by_id[employee];
+		return !!r && r.company === this.state.company_filter;
+	}
+
+	// ¿el empleado entra en el alcance efectivo (modo elegible + empresa)? Base de la selección efectiva.
+	_in_scope(employee) {
+		const by_mode = this.state.mode === "all" || this.state.eligible_ids.has(employee);
+		return by_mode && this._company_includes(employee);
+	}
+
+	// Recursos del alcance activo (modo + empresa). Base para búsqueda, contador y "Seleccionar todos".
+	_mode_resources() {
+		return this.state.resources.filter((r) => this._in_scope(r.employee));
+	}
+
+	// Recursos dentro del filtro de EMPRESA (sin aplicar el modo elegible). Base del cálculo del aviso.
+	_company_resources() {
+		return this.state.resources.filter((r) => this._company_includes(r.employee));
+	}
+
 	_visible_resources() {
 		const q = this.state.search;
-		if (!q) return this.state.resources;
-		return this.state.resources.filter((r) => {
+		return this._mode_resources().filter((r) => {
+			if (!q) return true;
 			const hay = [r.employee_name, r.email, r.department, r.designation, r.branch]
 				.filter(Boolean)
 				.join(" ")
@@ -294,9 +383,8 @@ class CapacityPlanning {
 		const $list = this.$body.find(".pmo-cap-list").empty();
 		const visible = this._visible_resources();
 
-		this.$body
-			.find(".pmo-cap-count")
-			.text(`${this.state.selected.size}/${this.state.resources.length}`);
+		this._update_count();
+		this._update_eligibility_warning();
 
 		if (!visible.length) {
 			$list.html(
@@ -329,13 +417,59 @@ class CapacityPlanning {
 			$item.find("input").on("change", (e) => {
 				if (e.target.checked) this.state.selected.add(r.employee);
 				else this.state.selected.delete(r.employee);
-				this.$body
-					.find(".pmo-cap-count")
-					.text(`${this.state.selected.size}/${this.state.resources.length}`);
+				this._update_count();
 				this._render_view();
 			});
 			$list.append($item);
 		});
+	}
+
+	// Contador: seleccionados EFECTIVOS / universo del modo activo (en "Todo el personal" = total real).
+	_update_count() {
+		const universe = this._mode_resources();
+		const selectedInMode = universe.filter((r) => this.state.selected.has(r.employee)).length;
+		this.$body.find(".pmo-cap-count").text(`${selectedInMode}/${universe.length}`);
+	}
+
+	// Aviso discreto (ADR-0020, fail-open): en modo "Recursos elegibles", si alguna Company en alcance no
+	// tiene configuración resoluble (o Proposals no está instalado), sus empleados se muestran igual. Se
+	// marca con un icono junto al contador y explicación accesible; si además hay Companies SÍ resueltas,
+	// el filtro es parcial. NO añade filas ni paneles permanentes.
+	_update_eligibility_warning() {
+		const $warn = this.$body.find(".pmo-cap-elig-warn");
+		// El aviso responde EXCLUSIVAMENTE a las empresas incluidas en el filtro de empresa activo.
+		const scope = this._company_resources();
+		const unresolved = scope.filter((r) => r.eligibility_resolved === false).length;
+		const resolved = scope.filter((r) => r.eligibility_resolved === true).length;
+		if (this.state.mode !== "eligible" || unresolved === 0) {
+			$warn.prop("hidden", true).removeAttr("title aria-label");
+			return;
+		}
+		const msg =
+			resolved > 0
+				? __(
+						"Eligibility applies partially: some companies have no configured eligible categories; their staff is shown in full."
+				  )
+				: __(
+						"No eligible categories configured for the companies in scope; all staff is shown."
+				  );
+		$warn.prop("hidden", false).attr({ title: msg, "aria-label": msg });
+	}
+
+	// Notificación temporal (no modal, no repetitiva) al activar "Recursos elegibles" con Companies sin
+	// configuración resoluble. Se emite una sola vez por activación del modo.
+	_notify_eligibility() {
+		const scope = this._company_resources();
+		const unresolved = scope.filter((r) => r.eligibility_resolved === false).length;
+		const resolved = scope.filter((r) => r.eligibility_resolved === true).length;
+		if (!unresolved) return;
+		const msg =
+			resolved > 0
+				? __(
+						"Eligibility applied partially: some companies have no configuration; their staff is shown in full."
+				  )
+				: __("No eligibility configured; showing all staff.");
+		frappe.show_alert({ message: msg, indicator: "orange" }, 5);
 	}
 
 	// --- render de la vista activa ----------------------------------------------
@@ -360,13 +494,20 @@ class CapacityPlanning {
 		}
 	}
 
+	// Selección EFECTIVA = seleccionados ∩ alcance activo (modo elegible + empresa). Los empleados fuera
+	// del alcance (no elegibles u otra empresa) NO afectan los resultados, aunque sigan en `selected` (se
+	// preservan para cuando se vuelva a "Todo el personal" o a "Todas las empresas"). ADR-0020.
 	_selected_rows() {
-		return this.state.rows.filter((r) => this.state.selected.has(r.employee));
+		return this.state.rows.filter(
+			(r) => this.state.selected.has(r.employee) && this._in_scope(r.employee)
+		);
 	}
 
-	// Empleados seleccionados, en el orden del panel.
+	// Empleados seleccionados (efectivos), en el orden del panel.
 	_selected_resources() {
-		return this.state.resources.filter((r) => this.state.selected.has(r.employee));
+		return this.state.resources.filter(
+			(r) => this.state.selected.has(r.employee) && this._in_scope(r.employee)
+		);
 	}
 
 	_index_rows() {
@@ -1276,6 +1417,7 @@ class CapacityPlanning {
 .pmo-cap-field { display:flex; flex-direction:column; gap:4px; }
 .pmo-cap-field > label { font-size:var(--text-xs); color:var(--text-muted); margin:0; font-weight:500; }
 .pmo-cap-toolbar input[type=date] { border:1px solid var(--border-color); border-radius:var(--border-radius-md,6px); background:var(--control-bg,var(--bg-color)); color:var(--text-color); padding:4px 8px; font-size:var(--text-sm); height:28px; }
+.pmo-cap-company { border:1px solid var(--border-color); border-radius:var(--border-radius-md,6px); background:var(--control-bg,var(--bg-color)); color:var(--text-color); padding:4px 8px; font-size:var(--text-sm); height:28px; max-width:220px; }
 .pmo-cap-scale { display:inline-flex; border:1px solid var(--border-color); border-radius:var(--border-radius-md,6px); overflow:hidden; height:28px; }
 .pmo-cap-scale-btn { border:0; background:var(--card-bg); color:var(--text-color); padding:0 12px; font-size:var(--text-sm); cursor:pointer; border-right:1px solid var(--border-color); }
 .pmo-cap-scale-btn:last-child { border-right:0; }
@@ -1300,6 +1442,13 @@ class CapacityPlanning {
 .pmo-cap-side-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px; }
 .pmo-cap-side-title { font-weight:600; font-size:var(--text-md); }
 .pmo-cap-count { font-size:var(--text-xs); }
+.pmo-cap-head-right { display:inline-flex; align-items:center; gap:5px; }
+.pmo-cap-elig-warn { color:var(--orange-500,#e9a100); font-size:var(--text-sm); cursor:help; line-height:1; }
+.pmo-cap-modes { display:flex; border:1px solid var(--border-color); border-radius:var(--border-radius-md,6px); overflow:hidden; margin-bottom:8px; }
+.pmo-cap-mode-btn { flex:1; border:0; background:var(--card-bg); color:var(--text-color); padding:4px 8px; font-size:var(--text-xs); cursor:pointer; border-right:1px solid var(--border-color); }
+.pmo-cap-mode-btn:last-child { border-right:0; }
+.pmo-cap-mode-btn:hover { background:var(--fg-hover-color,var(--bg-color)); }
+.pmo-cap-mode-btn.is-active { background:var(--bg-blue,#e7efff); color:var(--blue-600,#2b52c9); font-weight:600; }
 .pmo-cap-search { margin-bottom:8px; }
 .pmo-cap-side-actions { font-size:var(--text-xs); margin-bottom:8px; }
 .pmo-cap-side-actions a { cursor:pointer; color:var(--text-muted); }
