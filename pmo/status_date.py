@@ -271,10 +271,21 @@ def build_status_report(project: str, status_date: str | None = None) -> dict:
 	"""Reporte de control a fecha de corte (ADR-0006). P4: exige READ sobre el Project.
 
 	Compone Baseline (vigente a la fecha) + Current (plan de hoy) + Actual (Timesheet a la fecha) e indicadores
-	D5. Si no hay baseline efectiva a la fecha, `baseline` es None con `note`."""
+	D5. Si no hay baseline efectiva a la fecha, `baseline` es None con `note`.
+
+	Endpoint whitelisted (contrato público intacto): delega en `_build_status_report`. NO expone el parámetro
+	interno `current_snapshot` a HTTP."""
+	return _build_status_report(project, status_date)
+
+
+def _build_status_report(project: str, status_date=None, _return_snapshot: bool = False):
+	"""Cuerpo del reporte. P4 y existencia se imponen ANTES de leer cualquier dato (nunca se construye el
+	snapshot sin permiso). `_return_snapshot=True` (SOLO callers server-side) devuelve `(sr, current_snapshot)`
+	para reutilizar en la misma petición el snapshot ya construido (P3: evita un segundo `build_snapshot`);
+	por defecto devuelve solo `sr` (contrato del endpoint whitelisted intacto)."""
 	if not frappe.db.exists("Project", project):
 		frappe.throw(_("Project {0} does not exist.").format(project))
-	frappe.has_permission("Project", ptype="read", doc=project, throw=True)  # P4
+	frappe.has_permission("Project", ptype="read", doc=project, throw=True)  # P4 — antes de todo acceso
 
 	sd = _resolve_status_date(project, status_date)
 
@@ -294,7 +305,7 @@ def build_status_report(project: str, status_date: str | None = None) -> dict:
 	else:
 		note = _("No baseline in effect at the cutoff date: showing Current and Actual.")
 
-	current_snapshot = build_snapshot(project)
+	current_snapshot = build_snapshot(project)  # tras P4: seguro leer el plan vigente
 	actual_hours = _actual_hours_to_date(project, sd)
 
 	completed_map = {}
@@ -318,7 +329,7 @@ def build_status_report(project: str, status_date: str | None = None) -> dict:
 		project_status=project_status,
 	)
 
-	return {
+	sr = {
 		"project": project,
 		"status_date": str(sd),
 		"baseline": baseline_meta,
@@ -327,3 +338,4 @@ def build_status_report(project: str, status_date: str | None = None) -> dict:
 		"note": note,
 		"indicators": indicators,
 	}
+	return (sr, current_snapshot) if _return_snapshot else sr

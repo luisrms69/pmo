@@ -87,10 +87,30 @@ def resolve_holiday_list(project: str, meta: dict | None = None) -> str | None:
 	return None
 
 
-def _is_holiday(holiday_list: str, d) -> bool:
-	from erpnext.setup.doctype.holiday_list.holiday_list import is_holiday
+def _holiday_set(holiday_list: str) -> set:
+	"""Fechas festivas (`is_half_day=0`) del calendario, cargadas UNA sola vez por PETICIÓN en `frappe.local`.
 
-	return bool(is_holiday(holiday_list, getdate(d)))
+	Sustituye las consultas por-día de `is_holiday` (una `db.exists` por cada fecha de cada tarea en cada
+	pass, sin deduplicación con filtros dict) por una única lectura del calendario a un `set` en memoria. Semántica
+	IDÉNTICA a `erpnext...is_holiday`: solo festivos con `is_half_day=0` (los de medio día NO son no
+	laborables). La caché vive en `frappe.local`, que el framework reinicia por petición → NO persiste entre
+	peticiones (un cambio de calendario se refleja en la siguiente petición). Keyed por `holiday_list` para
+	no mezclar calendarios de distintos proyectos/compañías dentro de la misma petición."""
+	cache = getattr(frappe.local, "_pmo_holiday_cache", None)
+	if cache is None:
+		cache = {}
+		frappe.local._pmo_holiday_cache = cache
+	if holiday_list not in cache:
+		rows = frappe.get_all(
+			"Holiday", filters={"parent": holiday_list, "is_half_day": 0}, pluck="holiday_date"
+		)
+		cache[holiday_list] = {getdate(r) for r in rows}
+	return cache[holiday_list]
+
+
+def _is_holiday(holiday_list: str, d) -> bool:
+	# Misma respuesta que erpnext.is_holiday (festivos is_half_day=0), sin una consulta por fecha.
+	return getdate(d) in _holiday_set(holiday_list)
 
 
 def working_days(start, end, holiday_list: str | None) -> int:
@@ -694,11 +714,16 @@ def _critical_branches(cset: set, cedges: list, nodes_by: dict):
 	return paths, truncated
 
 
-def analyze_critical_path(project: str, status_date=None) -> dict:
+def analyze_critical_path(project: str, status_date=None, slack=None) -> dict:
 	"""Ruta crítica (ADR-0017, I.3). READ-ONLY: compone sobre `analyze_schedule_slack` (I.2) — NO recalcula
 	CPM ni añade semántica. Devuelve las tareas críticas (ES/EF/LS/LF, slack 0), las rutas/ramas críticas
-	legibles (sin inventar una cadena única) y los totales (ventana y duración hábil de la ruta)."""
-	slack = analyze_schedule_slack(project, status_date)
+	legibles (sin inventar una cadena única) y los totales (ventana y duración hábil de la ruta).
+
+	`slack` opcional: resultado de `analyze_schedule_slack` ya calculado por el caller (Project Control lo
+	computa una vez por petición). Si se provee, se REUTILIZA en vez de recomputar el CPM (forward+backward);
+	si es None/vacío, se calcula aquí. El resultado es idéntico en ambos casos."""
+	if not slack:
+		slack = analyze_schedule_slack(project, status_date)
 	cal = slack["calendar_available"]
 	base = {
 		"evaluable": False,
