@@ -1,5 +1,30 @@
 # Changelog — pmo
 
+## [0.30.1] — 2026-12-26
+
+### Performance
+- **Project Control (Resumen y Estado del cronograma) — optimización de rendimiento sin cambio funcional.**
+  Las dos pestañas más pesadas pasan de segundos a decenas/centenas de milisegundos en proyectos grandes con
+  calendario laboral y cronogramas de varios meses. Medición local (50/100/150 tareas): 150 tareas ~4.5 s →
+  ~0.25 s (~18×) y ~95% menos consultas; las consultas por día al calendario se reducen a cero.
+  - **Calendario por petición:** `pmo.scheduling` carga los días festivos (`is_half_day=0`) del calendario a
+    un `set` en memoria **una sola vez por petición** (en `frappe.local`, sin persistencia entre peticiones),
+    en lugar de una consulta `is_holiday` por cada día de cada tarea en cada pasada. Semántica idéntica
+    (incluye el filtro de medio día).
+  - **Reuso del CPM:** `analyze_critical_path` acepta el `slack` ya calculado y evita recomputar el
+    forward/backward pass cuando Project Control ya lo resolvió en la misma petición.
+  - **Reuso de `sr`/snapshot:** el Resumen calcula `build_status_report` una sola vez y lo reutiliza en el
+    compositor y en el PHI; el Estado construye el snapshot del plan vigente una sola vez (tras el gate P4)
+    y lo reutiliza.
+
+### Notes
+- **Comportamiento preservado:** indicadores, PHI, líneas base, snapshots, permisos (P4), contratos
+  whitelisted y el HTML renderizado son **idénticos** antes y después (verificado por equivalencia y por
+  validación funcional). Sin cambios de metadata/fixtures/schema; sin patches; sin tocar
+  Frappe/ERPNext/HRMS. Firmas públicas intactas (solo parámetros internos opcionales, retrocompatibles).
+- **Tests:** +41 pruebas nuevas/adaptadas (referencia, equivalencia, aislamiento y vigencia del calendario,
+  P4 en los endpoints); suite PMO 803 → 844, todo OK.
+
 ## [0.30.0] — 2026-12-25
 
 ### Added

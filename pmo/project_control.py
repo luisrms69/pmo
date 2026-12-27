@@ -23,7 +23,7 @@ from frappe import N_, _
 from frappe.utils import cint, flt, getdate, today
 
 from pmo.actual import get_actual_hours_by_task_asof
-from pmo.baseline import build_snapshot, get_effective_baseline
+from pmo.baseline import get_effective_baseline
 from pmo.compare import compare_snapshots
 from pmo.governance import build_expediente, count_open_change_requests, governance_flags
 from pmo.governance_inbox import (
@@ -43,7 +43,7 @@ from pmo.project_economics import (
 	get_authorized_economics,
 	get_native_real_cost,
 )
-from pmo.status_date import build_status_report
+from pmo.status_date import _build_status_report, build_status_report
 
 SECTION_PROJECT = "project"
 SECTION_EXECUTIVE = "executive"
@@ -204,20 +204,27 @@ _TEMPLATE_STRINGS = (
 )
 
 
-def build_project_control(project: str, cutoff=None, sections=None, audience: str = "internal") -> dict:
+def build_project_control(
+	project: str, cutoff=None, sections=None, audience: str = "internal", sr=None
+) -> dict:
 	"""Contexto canónico de Project Control (ADR-0011). Compone; no recalcula.
 
 	- `cutoff=None` → `Project.pmo_status_date` o hoy (ADR-0006).
 	- `sections=None` → contexto completo soportado; lista explícita → subconjunto (performance).
 	- `audience` ∈ {internal, portal}: exposición/composición, no permisos (P4 la impone el motor).
+	- `sr` opcional: `build_status_report` ya calculado por el caller en la MISMA petición (P3); se reutiliza
+	  en vez de recomputarlo. Si es None se construye aquí. P4 queda impuesta igual (el caller que inyecta
+	  `sr` ya pasó por `build_status_report`, que es el chokepoint).
 	"""
 	wanted = set(sections) if sections else set(DEFAULT_SECTIONS)
 	# `build_status_report` exige `status_date: str | None` (la validación de tipos del whitelist lo impone en
 	# contexto HTTP). `Project.pmo_status_date` nativo es `datetime.date`: se normaliza a `str` SIEMPRE (no solo
 	# en la rama `cutoff`) para no propagar un `date` que dispara 417 al abrir Resumen o imprimir.
 	sd = str(cutoff) if cutoff else str(frappe.db.get_value("Project", project, "pmo_status_date") or today())
-	# build_status_report es el chokepoint P4 (has_permission read, throw). Se llama siempre.
-	sr = build_status_report(project, sd)
+	# build_status_report es el chokepoint P4 (has_permission read, throw). Se llama una vez por petición
+	# (reutilizado si el caller lo inyecta vía `sr`).
+	if sr is None:
+		sr = build_status_report(project, sd)
 	ind = sr.get("indicators") or {}
 
 	ctx = {"audience": audience, "cutoff": sr.get("status_date"), "note": sr.get("note")}
@@ -684,10 +691,14 @@ def get_summary_html(project: str, cutoff: str | None = None) -> str:
 	# `get_phi_view` → `build_status_report` exige `str | None` (la validación de tipos del whitelist lo impone
 	# en HTTP). Resolverlo aquí y pasarlo a AMBOS consumidores evita el 417 al abrir Resumen sin tocar PHI.
 	cutoff = cutoff or str(frappe.db.get_value("Project", project, "pmo_status_date") or today())
+	# build_status_report (chokepoint P4) se calcula UNA vez y se reutiliza en el builder y en PHI (P3):
+	# evita reconstruir el status report + su snapshot dentro de get_phi_view.
+	sr = build_status_report(project, cutoff)
 	ctx = build_project_control(
 		project,
 		cutoff=cutoff,
 		audience="internal",
+		sr=sr,
 		sections=[
 			SECTION_PROJECT,
 			SECTION_EXECUTIVE,
@@ -708,15 +719,17 @@ def get_summary_html(project: str, cutoff: str | None = None) -> str:
 	# detalle vive en Estado/Cronograma. Read-only y degrada seguro ({} si falla).
 	ctx["schedule_integrity"] = _schedule_integrity(project, cutoff).get("summary") or {}
 	# Holgura de red (ADR-0017, I.2): solo el resumen compacto; el detalle (tabla ES/EF/LS/LF) vive en Estado.
-	ctx["schedule_slack"] = _schedule_slack(project, cutoff).get("summary") or {}
+	# Se calcula el CPM UNA vez y se reutiliza en la ruta crítica (P2): evita recomputar forward+backward.
+	_slack_full = _schedule_slack(project, cutoff)
+	ctx["schedule_slack"] = _slack_full.get("summary") or {}
 	# Ruta crítica (ADR-0017, I.3): resumen compacto (ventana + duración + nº ramas); detalle en Estado.
-	ctx["critical_path"] = _schedule_critical(project, cutoff).get("summary") or {}
+	ctx["critical_path"] = _schedule_critical(project, cutoff, slack=_slack_full or None).get("summary") or {}
 	# Calendario del cronograma (Schedule Readiness): estado/label/sev ya resueltos en el dominio.
 	ctx["schedule_calendar"] = _schedule_readiness(project)
 	# PHI (ADR-0013): bloque de salud integral. Compone (no recalcula); decorado con etiquetas de usuario.
 	from pmo.phi import get_phi_view
 
-	ctx["phi"] = get_phi_view(project, cutoff)
+	ctx["phi"] = get_phi_view(project, cutoff, sr=sr)
 	# Financial Health (ADR-0013b): indicador financiero SEPARADO del PHI. Solo con acceso económico
 	# (muestra costo consumido); sin acceso → no se compone (no aparece en el payload).
 	if can_see_project_economics(project):
@@ -1115,7 +1128,9 @@ def _schedule_view(project: str, cutoff=None) -> dict:
 	cutoff = (
 		str(cutoff) if cutoff else (frappe.db.get_value("Project", project, "pmo_status_date") or today())
 	)
-	sr = build_status_report(project, cutoff)  # P4 + validación de corte + indicadores
+	# _build_status_report impone P4 y construye el snapshot del plan vigente UNA vez (tras el permiso); lo
+	# devuelve para reutilizarlo aquí (P3: evita un segundo build_snapshot por petición, sin leer datos sin P4).
+	sr, current_snap = _build_status_report(project, cutoff, _return_snapshot=True)
 	ind = sr.get("indicators") or {}
 	sd = sr.get("status_date")
 	baseline_name = get_effective_baseline(project, as_of=sd)  # baseline EFECTIVA al corte (no "la última")
@@ -1125,7 +1140,6 @@ def _schedule_view(project: str, cutoff=None) -> dict:
 		snap = frappe.db.get_value("PMO Project Baseline", baseline_name, "snapshot")
 		baseline_snap = frappe.parse_json(snap) if snap else None
 		baseline_rev = frappe.db.get_value("PMO Project Baseline", baseline_name, "revision") or baseline_name
-	current_snap = build_snapshot(project)
 	meta = (
 		frappe.db.get_value(
 			"Project", project, ["project_name", "status", "customer", "expected_start_date"], as_dict=True
@@ -1138,6 +1152,8 @@ def _schedule_view(project: str, cutoff=None) -> dict:
 		else None
 	)
 	tvb_map = {t["name"]: t for t in (ind.get("tasks_vs_baseline") or [])}
+	# CPM calculado UNA vez y reutilizado por la ruta crítica (P2): evita recomputar forward+backward.
+	_slack = _schedule_slack(project, sd)
 	return {
 		"header": {
 			"name": project,
@@ -1177,9 +1193,9 @@ def _schedule_view(project: str, cutoff=None) -> dict:
 		# Sección 6 (ADR-0017, I.1): diagnóstico de integridad del programa (read-only, degrada seguro).
 		"integrity": _schedule_integrity(project, sd),
 		# Sección 7 (ADR-0017, I.2): holgura / slack de la red (read-only, degrada seguro).
-		"slack": _schedule_slack(project, sd),
+		"slack": _slack,
 		# Sección 8 (ADR-0017, I.3): ruta crítica (interpretación del CPM; read-only, degrada seguro).
-		"critical": _schedule_critical(project, sd),
+		"critical": _schedule_critical(project, sd, slack=_slack or None),
 		# Calendario del cronograma (ADR-0017, Schedule Readiness): ¿cálculo confiable en días hábiles?
 		"calendar": _schedule_readiness(project),
 	}
@@ -1209,13 +1225,14 @@ def _schedule_slack(project: str, cutoff=None) -> dict:
 		return {}
 
 
-def _schedule_critical(project: str, cutoff=None) -> dict:
+def _schedule_critical(project: str, cutoff=None, slack=None) -> dict:
 	"""Envoltura read-only de `pmo.scheduling.analyze_critical_path` (I.3). Misma política: nunca escribe,
-	nunca lanza; si falla, degrada a {} y lo registra (no rompe Estado)."""
+	nunca lanza; si falla, degrada a {} y lo registra (no rompe Estado). `slack` (opcional) reutiliza el CPM
+	ya calculado en la misma petición (P2); None → `analyze_critical_path` lo computa."""
 	from pmo.scheduling import analyze_critical_path
 
 	try:
-		return analyze_critical_path(project, status_date=cutoff)
+		return analyze_critical_path(project, status_date=cutoff, slack=slack)
 	except Exception:
 		frappe.logger("pmo").warning(f"critical_path failed for {project}", exc_info=True)
 		return {}

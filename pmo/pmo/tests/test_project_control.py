@@ -629,6 +629,9 @@ class TestSummaryView(IntegrationTestCase):
 			"open_change_requests": 1,
 		}
 		with (
+			# P3: get_summary_html calcula build_status_report UNA vez y lo inyecta en el builder y en PHI.
+			# El builder sigue mockeado (verificamos sections/derivación); el sr mockeado solo se pasa adelante.
+			patch("pmo.project_control.build_status_report", return_value=_sr()),
 			patch("pmo.project_control.build_project_control", return_value=self._ctx()) as b,
 			patch("pmo.project_control.governance_flags", return_value=flags),
 			patch("pmo.phi.get_phi_view", return_value=None),

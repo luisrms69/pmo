@@ -458,6 +458,25 @@ Access`, `System Manager` (abren el reporte; las filas las restringe `pqc`). **P
 - **Fuera (ADR-0006 D6):** EVM/forecast, CPM (#9), reservas de capacidad (#10), Planned-vs-Actual completo
   de horas, avance % histórico y fecha futura.
 
+### Rendimiento — composición por petición (v0.30.1, sin cambio funcional)
+Las pestañas **Resumen** (`get_summary_html`) y **Estado/Cronograma** (`get_schedule_html`) componen varios
+motores por petición; se evita recomputar lo mismo dentro de una misma petición (salida **idéntica**:
+indicadores, PHI, snapshots, P4 y HTML sin cambios). No hay segundo motor ni caché persistente.
+- **Calendario laboral — `set` por petición (`pmo.scheduling._holiday_set`):** los días festivos
+  (`is_half_day=0`) del `holiday_list` se cargan **una sola vez por petición** a un `set` en `frappe.local`
+  (keyed por lista; el framework reinicia `frappe.local` entre peticiones, así que **no persiste** y un
+  cambio de calendario se refleja en la siguiente petición). Sustituye la consulta `is_holiday` por cada día
+  de cada tarea en cada pasada (forward/backward/integridad), que no deduplicaba al usar filtros dict. La
+  semántica es idéntica a `erpnext…is_holiday` (incluye el filtro de medio día).
+- **CPM reutilizado:** `analyze_critical_path(project, status_date, slack=…)` acepta el `slack` ya calculado
+  por `analyze_schedule_slack` en la misma petición en vez de recomputar forward+backward; `None` → lo
+  calcula (resultado idéntico). `_schedule_view` y `get_summary_html` calculan el slack una sola vez.
+- **`sr`/snapshot reutilizados:** `get_summary_html` calcula `build_status_report` **una vez** y lo inyecta
+  en `build_project_control(sr=…)` y en `get_phi_view(sr=…)`. `build_status_report` es la envoltura
+  whitelisted (contrato intacto) de `_build_status_report`, que **impone P4 antes** de construir el snapshot
+  y puede devolverlo (`_return_snapshot=True`, solo server-side) para que `_schedule_view` reutilice el mismo
+  snapshot del plan vigente sin un segundo `build_snapshot`. El gate P4 nunca lee datos sin permiso.
+
 ### Forecast vigente y desviaciones (ADR-0009, amplía el Status Report)
 El **forecast vigente es el plan vivo de ERPNext** (`expected_end_date`/`exp_end_date`); PMO **no** crea un
 segundo motor predictivo, solo agrega señales de desviación. `compute_status`/`build_status_report` se amplían

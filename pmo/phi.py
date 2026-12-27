@@ -207,9 +207,19 @@ def decorate_phi(r: dict) -> dict:
 	return r
 
 
-def get_phi_view(project: str, cutoff: str | None = None) -> dict:
-	"""PHI decorado para PRESENTACIÓN (Project Control → Resumen). P4 + pesos de Settings + etiquetas."""
-	return decorate_phi(get_project_phi(project, cutoff))
+def get_phi_view(project: str, cutoff: str | None = None, sr: dict | None = None) -> dict:
+	"""PHI decorado para PRESENTACIÓN (Project Control → Resumen). P4 + pesos de Settings + etiquetas.
+
+	`sr` opcional: reporte de `build_status_report` ya calculado por el caller en la MISMA petición (P3);
+	se reutiliza en `gather_phi_signals` en vez de reconstruirlo. Mantiene P4 (has_permission READ, throw)
+	igual que `get_project_phi`; con `sr=None` el comportamiento es idéntico al anterior."""
+	from pmo.pmo.doctype.pmo_settings.pmo_settings import get_phi_weights
+
+	frappe.has_permission("Project", ptype="read", doc=project, throw=True)
+	company = frappe.db.get_value("Project", project, "company")
+	return decorate_phi(
+		compute_phi(gather_phi_signals(project, cutoff, sr=sr), weights=get_phi_weights(company))
+	)
 
 
 def phi_for_row(project: str, sr: dict, cutoff: str | None = None) -> dict:
