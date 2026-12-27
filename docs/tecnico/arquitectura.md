@@ -477,6 +477,24 @@ indicadores, PHI, snapshots, P4 y HTML sin cambios). No hay segundo motor ni cac
   y puede devolverlo (`_return_snapshot=True`, solo server-side) para que `_schedule_view` reutilice el mismo
   snapshot del plan vigente sin un segundo `build_snapshot`. El gate P4 nunca lee datos sin permiso.
 
+### Clasificación de avisos — información vs advertencia vs problema (v0.30.2)
+La severidad de cada señal la decide el dominio (`pmo.scheduling` + `pmo.health`), SSOT; los templates solo
+mapean el token a color. Ajustes de clasificación (ADR-0017), **sin** motores ni métricas nuevas:
+- **Ruta crítica = información** (`_sev_critical_count` → siempre `ok`): toda red evaluable tiene ruta crítica
+  (holgura 0 es normal), no es una advertencia.
+- **Divergencia días hábiles vs naturales** (`natural_vs_working`) y **divergencia de fechas de fin**
+  (`ends.diverges`): **fuera del listado de incidencias** del diagnóstico; se presentan como notas
+  informativas (cruzar fines de semana/feriados es normal con calendario). Conservan su conteo; **no** suman
+  al `total` de problemas.
+- **Incoherencias** = nº de **tareas distintas** afectadas (unión de `incoherent` ∪ `multi_predecessor`),
+  sin doble conteo por fila.
+- **Fecha comprometida — dos lentes conservados y diferenciados:** `deadline_exceeded` (integridad: fin del
+  plan vigente `exp_end` > `pmo_deadline`) y `deadline_breach` (holgura: early finish del CPM > deadline).
+- **Riesgo (PHI):** el cap `high_exposure_risk_unmanaged` se evalúa **por riesgo** (`risk_signals.
+  high_exposure_unmanaged`: alto Y sin dueño/respuesta), no por el cruce de conteos separados → sin falso
+  positivo cuando el riesgo alto está gestionado y la falta de gestión es de otro riesgo.
+- **Planeación:** `schedule_incomplete` excluye terminadas/canceladas y, en hitos, no exige esfuerzo.
+
 ### Forecast vigente y desviaciones (ADR-0009, amplía el Status Report)
 El **forecast vigente es el plan vivo de ERPNext** (`expected_end_date`/`exp_end_date`); PMO **no** crea un
 segundo motor predictivo, solo agrega señales de desviación. `compute_status`/`build_status_report` se amplían

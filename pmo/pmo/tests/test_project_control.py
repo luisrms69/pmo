@@ -287,6 +287,68 @@ class TestPlanningSection(IntegrationTestCase):
 		self.assertEqual(c["in_baseline_pct"], 75)  # T1,T2,T3 / 4 (T4 nueva, no en baseline)
 		self.assertEqual(pl["maturity_pct"], round((50 + 75 + 50 + 25 + 75) / 5))  # 55
 
+	def test_schedule_incomplete_excludes_milestones_and_completed(self):
+		# `schedule_incomplete` (pendientes de planeación): un HITO con fechas y esfuerzo 0 NO cuenta (esfuerzo
+		# 0 es legítimo en hitos); una tarea COMPLETADA sin estimación NO cuenta; sí cuentan las activas con
+		# programación realmente incompleta (hito sin fecha, o tarea activa sin estimación/fechas).
+		leaves = [
+			frappe._dict(
+				name="M1",
+				subject="M1",
+				status="Open",
+				is_milestone=1,
+				exp_start_date="2026-09-01",
+				exp_end_date="2026-09-01",
+				expected_time=0,
+			),  # hito completo → NO
+			frappe._dict(
+				name="M2",
+				subject="M2",
+				status="Open",
+				is_milestone=1,
+				exp_start_date="2026-09-02",
+				exp_end_date=None,
+				expected_time=0,
+			),  # hito sin fin → SÍ
+			frappe._dict(
+				name="D1",
+				subject="D1",
+				status="Completed",
+				is_milestone=0,
+				exp_start_date="2026-09-01",
+				exp_end_date="2026-09-05",
+				expected_time=0,
+			),  # terminada → NO
+			frappe._dict(
+				name="T1",
+				subject="T1",
+				status="Open",
+				is_milestone=0,
+				exp_start_date="2026-09-01",
+				exp_end_date="2026-09-05",
+				expected_time=5,
+			),  # completa → NO
+			frappe._dict(
+				name="T2",
+				subject="T2",
+				status="Open",
+				is_milestone=0,
+				exp_start_date="2026-09-01",
+				exp_end_date="2026-09-05",
+				expected_time=0,
+			),  # sin estimación → SÍ
+		]
+		gl, ga, gv = self._mocks(leaves, assigned=[], baseline_names=None)
+		with (
+			patch("pmo.project_control.frappe.get_list", side_effect=gl),
+			patch("pmo.project_control.frappe.get_all", side_effect=ga),
+			patch("pmo.project_control.frappe.db.get_value", side_effect=gv),
+		):
+			pl = _planning_section("X", {"baseline": None, "status_date": "2026-09-30"})
+		self.assertEqual(
+			pl["schedule_incomplete"], 2
+		)  # M2 + T2 (hito completo, terminada y completa excluidos)
+
 	def test_unassigned_excludes_completed(self):
 		gl, ga, gv = self._mocks(self._leaves(), assigned=["T1", "T2"], baseline_names=["T1"])
 		with (

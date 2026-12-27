@@ -47,6 +47,7 @@ def _healthy() -> dict:
 		"gov_fulfilled": 3,
 		"risk_assessment_exists": True,
 		"risk_high_exposure": 0,
+		"risk_high_exposure_unmanaged": 0,
 		"risk_no_owner": 0,
 		"risk_no_response": 0,
 	}
@@ -108,11 +109,11 @@ class TestPHIEngine(unittest.TestCase):
 		self.assertEqual(r["band"], HEALTH_AT_RISK)
 		self.assertIn("economic_reference_inconsistent", r["cap_applied"]["conditions"])
 
-	# 6) Riesgo de exposición alta no gestionado → cap At Risk
+	# 6) Riesgo de exposición alta no gestionado (POR RIESGO) → cap At Risk
 	def test_high_exposure_risk_caps_band(self):
 		s = _healthy()
 		s["risk_high_exposure"] = 2
-		s["risk_no_owner"] = 1
+		s["risk_high_exposure_unmanaged"] = 1  # al menos un riesgo alto sin dueño/respuesta
 		r = compute_phi(s)
 		self.assertEqual(r["phi"], 100)
 		self.assertEqual(r["band"], HEALTH_AT_RISK)
@@ -121,7 +122,7 @@ class TestPHIEngine(unittest.TestCase):
 	# 6b) Riesgo alto gestionado (dueño + respuesta) → no condición, no cap
 	def test_high_exposure_risk_managed_no_cap(self):
 		s = _healthy()
-		s["risk_high_exposure"] = 2
+		s["risk_high_exposure"] = 2  # altos pero gestionados → unmanaged = 0 (default)
 		r = compute_phi(s)
 		self.assertEqual(r["band"], HEALTH_ON_TRACK)
 		self.assertIsNone(r["cap_applied"])
@@ -132,7 +133,23 @@ class TestPHIEngine(unittest.TestCase):
 		s = _healthy()
 		s["risk_assessment_exists"] = False  # existe item de riesgo pero sin evaluación establecida
 		s["risk_high_exposure"] = 2
-		s["risk_no_owner"] = 1
+		s["risk_high_exposure_unmanaged"] = (
+			1  # aun con alto sin gestionar, el gate de evaluación bloquea el cap
+		)
+		r = compute_phi(s)
+		codes = [c["code"] for c in r["critical_conditions"]]
+		self.assertNotIn("high_exposure_risk_unmanaged", codes)
+		self.assertIsNone(r["cap_applied"])
+		self.assertEqual(r["band"], HEALTH_ON_TRACK)
+
+	# 6d) REGRESIÓN (falso positivo corregido): el riesgo ALTO está gestionado, pero OTRO riesgo distinto
+	# (de baja exposición) está sin dueño → high_exposure>0 y no_owner>0, pero NINGÚN riesgo alto sin
+	# gestionar (`risk_high_exposure_unmanaged == 0`) → NO cap. Antes ANDeaba conteos separados y capaba mal.
+	def test_high_exposure_managed_other_risk_unmanaged_no_cap(self):
+		s = _healthy()
+		s["risk_high_exposure"] = 2  # altos, gestionados
+		s["risk_no_owner"] = 1  # el sin-dueño pertenece a OTRO riesgo (no alto)
+		s["risk_high_exposure_unmanaged"] = 0  # ningún riesgo alto sin gestionar
 		r = compute_phi(s)
 		codes = [c["code"] for c in r["critical_conditions"]]
 		self.assertNotIn("high_exposure_risk_unmanaged", codes)
@@ -163,6 +180,7 @@ class TestPHIEngine(unittest.TestCase):
 		s = _healthy()
 		s["financial_inconsistent"] = True
 		s["risk_high_exposure"] = 2
+		s["risk_high_exposure_unmanaged"] = 1
 		s["risk_no_response"] = 1
 		s["comparable_cost"] = 1500.0
 		s["actual_hours"] = 150.0

@@ -339,7 +339,9 @@
 {%- set en = it.ends or {} -%}
 <div class="sec">{{ _("6. Schedule review") }}</div>
 {% if it %}
-  {%- set has_findings = (dg.incomplete_dates or dg.incoherent or dg.multi_predecessor or dg.cycles or dg.deadline_exceeded or dg.fnlt_violation or dg.snet_violation or dg.non_working_day or dg.natural_vs_working) -%}
+  {#- La divergencia hábil/natural NO es una incidencia: cruzar fines de semana/feriados es lo normal con
+      calendario. Se saca del listado de hallazgos y se presenta como NOTA informativa (abajo). -#}
+  {%- set has_findings = (dg.incomplete_dates or dg.incoherent or dg.multi_predecessor or dg.cycles or dg.deadline_exceeded or dg.fnlt_violation or dg.snet_violation or dg.non_working_day) -%}
   {% if has_findings %}
   <div class="xwrap">
   <table class="x">
@@ -384,19 +386,19 @@
           <td><span class="tlink" data-task="{{ r.task }}">{{ r.subject }}</span></td>
           <td>{{ _("The {0} falls on a non-working day ({1}).").format(_('start') if r.which == 'start' else _('finish'), d(r.date)) }}</td></tr>
     {% endfor %}
-    {% for r in dg.natural_vs_working %}
-      <tr><td><span class="typ"><span class="dot shift"></span>{{ _("Working vs calendar-day divergence") }}</span></td>
-          <td><span class="tlink" data-task="{{ r.task }}">{{ r.subject }}</span></td>
-          <td>{{ _("{0} calendar days (native cascade) vs {1} working days.").format(r.calendar_days, r.working_days) }}</td></tr>
-    {% endfor %}
     </tbody>
   </table>
   </div>
   {% else %}
   <div class="empty">{{ _("No planning issues detected as of the cutoff.") }}</div>
   {% endif %}
+  {#- NOTA informativa (no incidencia): divergencia hábil vs natural. Cruzar días no laborables es normal
+      con calendario; se informa el conteo sin tratarlo como problema (estilo muted/neutro). -#}
+  {% if dg.natural_vs_working %}
+  <div class="empty" style="color:var(--text-muted)">{{ _("For reference: {0} task(s) span non-working days (weekends/holidays) — normal with a working calendar, not an issue.").format(dg.natural_vs_working | length) }}</div>
+  {% endif %}
   {% if en.diverges %}
-  <div class="empty" style="border-left:3px solid #d97706">{{ _("Finish dates that do not match: computed finish {0} · latest current plan finish {1} · project finish {2}.").format(d(en.max_ef) or '—', d(en.max_exp_end) or '—', d(en.project_expected_end) or '—') }}</div>
+  <div class="empty" style="color:var(--text-muted)">{{ _("For reference — finish dates that do not match: computed finish {0} · latest current plan finish {1} · project finish {2}.").format(d(en.max_ef) or '—', d(en.max_exp_end) or '—', d(en.project_expected_end) or '—') }}</div>
   {% endif %}
 {% else %}
 <div class="empty">{{ _("Schedule review unavailable.") }}</div>

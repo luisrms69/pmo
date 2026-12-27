@@ -121,6 +121,7 @@ def gather_phi_signals(project: str, cutoff: str | None = None, sr: dict | None 
 		# Risk (critical condition/cap) — el cap exige evaluación establecida (no finge riesgo sin registro).
 		"risk_assessment_exists": bool(risk.get("assessment_exists")),
 		"risk_high_exposure": cint(risk.get("high_exposure")),
+		"risk_high_exposure_unmanaged": cint(risk.get("high_exposure_unmanaged")),
 		"risk_no_owner": cint(risk.get("no_owner")),
 		"risk_no_response": cint(risk.get("no_response")),
 	}

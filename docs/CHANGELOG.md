@@ -1,5 +1,32 @@
 # Changelog — pmo
 
+## [0.30.2] — 2026-12-27
+
+### Fixed
+- **PHI — falso positivo del cap de riesgo corregido.** El cap "High-exposure risk pending management" ya no
+  se dispara cuando el riesgo de alta exposición **sí** está gestionado y la ausencia de dueño/respuesta
+  corresponde a **otro** riesgo distinto. Se evalúa **por riesgo** (nueva señal derivada
+  `high_exposure_unmanaged` en `risk_signals`); mismos pesos, bandas y caps del PHI (sin recalibración).
+- **Dependencias incoherentes — se elimina el doble conteo.** `incoherencias` del diagnóstico de cronograma
+  cuenta ahora **tareas distintas** afectadas (unión de `incoherent` y `multi_predecessor`), no la suma de
+  filas; el detalle por fila se conserva.
+- **Planeación — hitos y tareas terminadas dejan de generar pendientes espurios.** `schedule_incomplete`
+  (Calidad de Planeación) excluye tareas Completed/Cancelled y, para hitos, no exige esfuerzo (solo fechas).
+
+### Changed
+- **Avisos de cronograma: clasificación información vs advertencia.** La **ruta crítica** (tener holgura 0 es
+  normal) pasa a severidad **informativa** (ya no advertencia). La **divergencia días hábiles vs naturales**
+  (tareas que cruzan fines de semana/feriados) y la divergencia de fechas de fin salen del **listado de
+  incidencias** y se presentan como **notas informativas** (conservan su valor, sin tratarse como problema).
+- Los **dos cálculos de incumplimiento de fecha comprometida se conservan y diferencian**: fin del plan
+  vigente (`exp_end` > `pmo_deadline`) vs forecast calculado por CPM (early finish > deadline).
+
+### Notes
+- Alcance acotado: sin nuevos DocTypes/campos/parámetros, sin recalibración del PHI, sin cambios de
+  esquema/fixtures/patches; sin tocar Frappe/ERPNext/HRMS. Solo clasificación/presentación y correcciones.
+- Tests: suite PMO 844 → 849, todo OK (regresión de no-duplicidad, severidades, divergencia informativa,
+  falso positivo del PHI y planeación de hitos/terminadas).
+
 ## [0.30.1] — 2026-12-26
 
 ### Performance
