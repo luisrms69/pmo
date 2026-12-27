@@ -55,8 +55,9 @@ def _sev_min_slack(x) -> str:
 
 
 def _sev_critical_count(n: int) -> str:
-	"""Nº de tareas en ruta crítica: informativo → warn si hay alguna (atención), ok si ninguna."""
-	return SEV_WARN if n else SEV_OK
+	"""Nº de tareas en ruta crítica: INFORMATIVO, no es advertencia. Toda red evaluable tiene ruta crítica
+	(holgura 0 es lo normal, coherente con `_sev_min_slack`); tenerla no es un problema → siempre `ok`."""
+	return SEV_OK
 
 
 def _sev_flag(flag: bool) -> str:
@@ -456,7 +457,11 @@ def analyze_schedule_integrity(project: str, status_date=None) -> dict:
 		"diverges": len(distinct) > 1,
 	}
 
-	incoherencias = len(diag["incoherent"]) + len(diag["multi_predecessor"])
+	# Incoherencias = nº de TAREAS distintas afectadas. Una misma sucesora puede aparecer varias veces en
+	# `incoherent` (una fila por predecesora en conflicto) y además en `multi_predecessor`; se cuenta UNA sola
+	# vez (antes se sumaban las longitudes → doble/triple conteo del mismo problema).
+	incoher_tasks = {r["task"] for r in diag["incoherent"]} | {r["task"] for r in diag["multi_predecessor"]}
+	incoherencias = len(incoher_tasks)
 	fnlt = len(diag["fnlt_violation"])
 	snet = len(diag["snet_violation"])
 	total = (

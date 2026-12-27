@@ -117,6 +117,25 @@ class TestRiskSignals(IntegrationTestCase):
 		_risk(p, status="Open", high=False, response="Plan A")  # con tratamiento
 		self.assertEqual(compute_risk_signals(p)["no_response"], 1)
 
+	def test_high_exposure_unmanaged_counts_only_high_unmanaged(self):
+		# Un riesgo ALTO sin dueño ni respuesta → es alto Y sin gestionar.
+		p = _project("RS HiUnmanaged")
+		_risk(p, status="Open", high=True)  # alto, sin dueño/respuesta
+		s = compute_risk_signals(p)
+		self.assertEqual(s["high_exposure"], 1)
+		self.assertEqual(s["high_exposure_unmanaged"], 1)
+
+	def test_high_exposure_unmanaged_false_positive_guard(self):
+		# El riesgo ALTO está gestionado (dueño + respuesta); OTRO riesgo DISTINTO (baja exposición) está sin
+		# dueño. Conteos separados: high_exposure=1 y no_owner=1, pero NINGÚN riesgo alto sin gestionar.
+		p = _project("RS HiManaged")
+		_risk(p, status="Open", high=True, risk_owner="Administrator", response="Plan")  # alto, gestionado
+		_risk(p, status="Open", high=False)  # bajo, sin dueño
+		s = compute_risk_signals(p)
+		self.assertEqual(s["high_exposure"], 1)
+		self.assertEqual(s["no_owner"], 1)
+		self.assertEqual(s["high_exposure_unmanaged"], 0)  # no hay riesgo ALTO sin gestionar
+
 	def test_identified_pending_evaluation(self):
 		# Riesgo identificado SIN evaluar (en blanco): visible como pendiente, NUNCA como abierto ni como
 		# exposición baja/alta, y exige atención (no queda excluido del seguimiento).

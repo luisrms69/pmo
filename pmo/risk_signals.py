@@ -38,6 +38,17 @@ def compute_risk_signals(project: str) -> dict:
 	high_exposure = frappe.db.count(RISK_DT, {**active, "exposure": _HIGH_EXPOSURE})
 	no_owner = frappe.db.count(RISK_DT, {**active, "risk_owner": ("in", (None, ""))})
 	no_response = frappe.db.count(RISK_DT, {**active, "response": ("in", (None, ""))})
+	# Riesgos que son ALTA exposición **y** están sin gestionar (sin dueño O sin respuesta), evaluado POR
+	# RIESGO (no el cruce de conteos separados). Es la señal que capa el PHI: evita el falso positivo de un
+	# riesgo alto bien gestionado + otro riesgo DISTINTO (p. ej. de baja exposición) sin dueño/respuesta.
+	high_exposure_unmanaged = len(
+		frappe.get_all(
+			RISK_DT,
+			filters={**active, "exposure": _HIGH_EXPOSURE},
+			or_filters={"risk_owner": ("in", (None, "")), "response": ("in", (None, ""))},
+			pluck="name",
+		)
+	)
 	# Riesgos IDENTIFICADOS pendientes de evaluar (registrados, aún sin prob/impacto). NO se cuentan como
 	# "open" (evaluados) ni como exposición (no tienen); se exponen como señal propia para que NUNCA queden
 	# excluidos del seguimiento ni se interpreten como riesgo bajo.
@@ -52,6 +63,7 @@ def compute_risk_signals(project: str) -> dict:
 		"open": open_count,
 		"pending_evaluation": pending_evaluation,
 		"high_exposure": high_exposure,
+		"high_exposure_unmanaged": high_exposure_unmanaged,
 		"no_owner": no_owner,
 		"no_response": no_response,
 		"needs_attention": needs_attention,

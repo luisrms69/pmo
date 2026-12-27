@@ -311,6 +311,19 @@ class TestScheduleIntegrity(IntegrationTestCase):
 		res = analyze_schedule_integrity(p)
 		self.assertEqual(len(res["diagnostics"]["multi_predecessor"]), 1)
 
+	def test_incoherencias_count_distinct_tasks(self):
+		# C depende de A y B e inicia (01-07) antes de que AMBAS terminen (A 01-09, B 01-13): 2 filas en
+		# `incoherent` (una por predecesora) + 1 en `multi_predecessor`, TODAS sobre C. `incoherencias` debe
+		# contar la TAREA una sola vez (dedup), no sumar filas (antes daría 3).
+		p = _project("Sched Dedup")
+		a = _task(p, "A", "2026-01-05", "2026-01-09")
+		b = _task(p, "B", "2026-01-05", "2026-01-13")
+		_task(p, "C", "2026-01-07", "2026-01-20", deps=[a, b])
+		res = analyze_schedule_integrity(p)
+		self.assertGreaterEqual(len(res["diagnostics"]["incoherent"]), 2)  # el detalle conserva ambas filas
+		self.assertEqual(len(res["diagnostics"]["multi_predecessor"]), 1)
+		self.assertEqual(res["summary"]["incoherencias"], 1)  # dedup por tarea afectada
+
 	def test_cycle_detection(self):
 		# A→B y B→A (ciclo). Se reporta y se omite el forward pass (max_ef None).
 		p = _project("Sched Cycle")
@@ -373,6 +386,9 @@ class TestScheduleIntegrity(IntegrationTestCase):
 		self.assertEqual(len(rows), 1)
 		self.assertEqual(rows[0]["calendar_days"], 5)
 		self.assertEqual(rows[0]["working_days"], 4)
+		# INFORMATIVA, no incidencia: cruzar días no laborables es normal → NO cuenta como problema.
+		self.assertEqual(res["summary"]["divergencia_calendario"], 1)  # se conserva el valor informativo
+		self.assertEqual(res["summary"]["total"], 0)  # pero no incrementa el total de problemas
 
 	def test_deadline_exceeded_and_met(self):
 		# T1 excede su pmo_deadline (fin > deadline); T2 lo cumple.
@@ -531,7 +547,8 @@ class TestScheduleSlack(IntegrationTestCase):
 		self.assertEqual(nodes[c]["slack_sev"], SEV_OK)  # con holgura → ok
 		# Holgura mínima es 0 (hay ruta crítica): NORMAL → ok, NO rojo (corrección del <= 0).
 		self.assertEqual(res["summary"]["sev"]["min_total_slack"], SEV_OK)
-		self.assertEqual(res["summary"]["sev"]["critical_count"], SEV_WARN)
+		# Nº de tareas en ruta crítica: INFORMATIVO, no advertencia (toda red evaluable tiene ruta crítica).
+		self.assertEqual(res["summary"]["sev"]["critical_count"], SEV_OK)
 		self.assertEqual(res["margin_vs_committed"]["severity"], SEV_OK)  # +margen
 		self.assertEqual(res["summary"]["sev"]["committed_margin"], SEV_OK)
 		# SSOT: labels de presentación ya resueltos por el dominio.

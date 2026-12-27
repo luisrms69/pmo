@@ -33,6 +33,7 @@ def _healthy() -> dict:
 		"gov_fulfilled": 3,
 		"risk_assessment_exists": True,
 		"risk_high_exposure": 0,
+		"risk_high_exposure_unmanaged": 0,
 		"risk_no_owner": 0,
 		"risk_no_response": 0,
 	}
@@ -66,7 +67,7 @@ class TestPHIView(unittest.TestCase):
 	def test_conditions_translated_no_internal_codes(self):
 		s = _healthy()
 		s["risk_high_exposure"] = 2
-		s["risk_no_owner"] = 1
+		s["risk_high_exposure_unmanaged"] = 1
 		v = _view(s)
 		# Mensaje de usuario, NO el código interno.
 		self.assertIn("High-exposure risk pending management", v["condition_labels"])

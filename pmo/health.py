@@ -286,15 +286,13 @@ def _phi_conditions(signals: dict) -> list:
 			)
 		)
 
-	# Risk — exposición alta activa y materialmente no gestionada (sin dueño/respuesta) → cap At Risk.
+	# Risk — existe AL MENOS UN riesgo que es de alta exposición Y está sin gestionar (sin dueño/respuesta),
+	# evaluado POR RIESGO (`risk_high_exposure_unmanaged`), no el cruce de conteos separados: así NO capea
+	# cuando el riesgo alto SÍ está gestionado y la ausencia de gestión corresponde a otro riesgo distinto.
 	# EXIGE evaluación de riesgos establecida (`risk_assessment_exists`): sin evaluación, la ausencia de
 	# gestión es una carencia de GOBERNANZA (CONTROL_RISK pendiente ya baja Governance), NO un "riesgo
 	# crítico" — no se finge un riesgo crítico donde no hay registro formal de riesgos (ADR-0013).
-	if (
-		signals.get("risk_assessment_exists")
-		and int(signals.get("risk_high_exposure") or 0) > 0
-		and (int(signals.get("risk_no_owner") or 0) > 0 or int(signals.get("risk_no_response") or 0) > 0)
-	):
+	if signals.get("risk_assessment_exists") and int(signals.get("risk_high_exposure_unmanaged") or 0) > 0:
 		conditions.append(
 			_cond(
 				"high_exposure_risk_unmanaged",

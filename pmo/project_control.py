@@ -488,7 +488,15 @@ def _planning_section(project: str, sr: dict) -> dict:
 	leaves = frappe.get_list(
 		"Task",
 		filters={"project": project, "is_group": 0},
-		fields=["name", "subject", "status", "exp_start_date", "exp_end_date", "expected_time"],
+		fields=[
+			"name",
+			"subject",
+			"status",
+			"is_milestone",
+			"exp_start_date",
+			"exp_end_date",
+			"expected_time",
+		],
 		limit=0,
 	)
 	total = len(leaves)
@@ -546,12 +554,20 @@ def _planning_section(project: str, sr: dict) -> dict:
 		and t.exp_start_date
 		and getdate(t.exp_start_date) <= cutoff
 	]
-	# Aditivo (Orientación PMO): nº de tareas hoja DISTINTAS con programación incompleta = sin inicio, sin
-	# fin o sin estimación positiva. Una tarea a la que le falten los tres cuenta UNA sola vez (no suma de
-	# faltantes). Deriva de las mismas `leaves` ya consultadas; NO toca componentes/pct/unassigned.
-	schedule_incomplete = sum(
-		1 for t in leaves if not (t.exp_start_date and t.exp_end_date and flt(t.expected_time) > 0)
-	)
+
+	# Aditivo (Orientación PMO): nº de tareas hoja con programación incompleta (pendientes de planeación).
+	# EXCLUYE las terminadas/canceladas (ya no son pendientes de planear) y, para HITOS, NO exige esfuerzo
+	# (un hito legítimamente tiene `expected_time=0`): al hito solo se le exige inicio y fin. Resto de hojas:
+	# inicio + fin + estimación positiva. Una tarea cuenta UNA sola vez. NO toca componentes/pct/unassigned.
+	def _plan_incomplete(t):
+		if t.status in _INACTIVE_STATUSES:  # Completed/Cancelled: no es pendiente de planeación
+			return False
+		has_dates = bool(t.exp_start_date and t.exp_end_date)
+		if int(t.is_milestone or 0):  # hito: esfuerzo 0 es legítimo; solo exige fechas
+			return not has_dates
+		return not (has_dates and flt(t.expected_time) > 0)
+
+	schedule_incomplete = sum(1 for t in leaves if _plan_incomplete(t))
 	return {
 		"maturity_pct": maturity,
 		"components": components,
